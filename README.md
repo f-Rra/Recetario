@@ -116,7 +116,7 @@ El porqué de cada una está en [`docs/decisiones-tecnicas.md`](docs/decisiones-
 
 ## Tests y CI
 
-141 tests de xUnit sobre costeo, comandas, stock (incluida la concurrencia), dashboard y el manejo de la hora. Corren en cada push con GitHub Actions.
+195 tests de xUnit sobre costeo, comandas, stock (incluida la concurrencia), dashboard y el manejo de la hora. Corren en cada push con GitHub Actions.
 
 ## Autor
 

@@ -10,7 +10,7 @@ Un servidor en la nube corre en UTC, tres horas adelantado. Toda la aplicación 
 
 ## La lógica en servicios
 
-La lógica de negocio vive en `Services/`, con interfaces e inyección de dependencias; los controladores son delgados. Los servicios críticos (costeo, comandas y stock) están cubiertos por **141 tests** que corren en cada push y que, entre otras cosas, verifican paridad con el sistema original.
+La lógica de negocio vive en `Services/`, con interfaces e inyección de dependencias; los controladores son delgados. Los servicios críticos (costeo, comandas y stock) están cubiertos por tests. Son **195** en total, corren en cada push y, entre otras cosas, verifican paridad con el sistema original.
 
 ## Sin claves en el repositorio
 
