@@ -40,6 +40,10 @@ public class AccesoController : Controller
         var usuario = await _userManager.FindByEmailAsync(modelo.Email);
         if (usuario is null || !usuario.Activo)
         {
+            // Verificar una contraseña tarda: si acá se saliera de inmediato, la demora de la
+            // respuesta delataría qué emails existen aunque el mensaje sea el mismo. Se hace
+            // el mismo trabajo y se descarta.
+            _userManager.PasswordHasher.HashPassword(new ApplicationUser(), modelo.Password);
             ModelState.AddModelError(string.Empty, "Email o contraseña incorrectos.");
             return View(modelo);
         }
