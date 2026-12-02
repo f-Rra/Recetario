@@ -21,8 +21,9 @@ WORKDIR /app
 
 # QuestPDF dibuja los PDF con Skia, que en Linux necesita fontconfig para buscar las
 # tipografías. La imagen base no lo trae, y sin él los PDF fallan recién al generarse.
+# Tampoco trae ninguna tipografía: fonts-liberation es la que usan los PDF fuera de Windows.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libfontconfig1 \
+    && apt-get install -y --no-install-recommends libfontconfig1 fonts-liberation \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=construir /publicado ./

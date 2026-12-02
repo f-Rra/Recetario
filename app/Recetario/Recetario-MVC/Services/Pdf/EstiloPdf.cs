@@ -13,6 +13,11 @@ public static class EstiloPdf
     public const string GrisTexto = "#2B3A45";
     public const string GrisSuave = "#6C7A85";
 
+    // Segoe UI viene con Windows y no existe en Linux, donde corre el contenedor. Si la
+    // primera no está, se prueba la siguiente: Liberation Sans es la que instala el
+    // Dockerfile. Sin alternativas, el PDF dependía de lo que el sistema tuviera a mano.
+    public static readonly string[] Tipografia = ["Segoe UI", "Liberation Sans", "Arial"];
+
     public static void Encabezado(IContainer contenedor, string titulo, string subtitulo)
     {
         contenedor.Column(columna =>

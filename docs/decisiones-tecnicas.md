@@ -10,7 +10,11 @@ Un servidor en la nube corre en UTC, tres horas adelantado. Toda la aplicación 
 
 ## La lógica en servicios
 
-La lógica de negocio vive en `Services/`, con interfaces e inyección de dependencias; los controladores son delgados. Los servicios críticos (costeo, comandas y stock) están cubiertos por tests. Son **201** en total, corren en cada push y, entre otras cosas, verifican paridad con el sistema original.
+La lógica de negocio vive en `Services/`, con interfaces e inyección de dependencias; los controladores son delgados. Los servicios críticos (costeo, comandas y stock) están cubiertos por tests. Son **203** en total, corren en cada push y, entre otras cosas, verifican paridad con el sistema original, los permisos de cada pantalla y que los PDF se dibujen.
+
+## El costeo y la comanda no redondean igual
+
+El costeo calcula con la cantidad exacta de la receta, porque sirve para fijar un precio sobre la receta ideal. La comanda y el stock usan la cantidad redondeada a lo que se puede pesar o contar (`RedondeoCocina`), porque es lo que se cocina y se descuenta. Si el redondeo sube una cantidad, el gasto real de ese día puede ser un poco mayor al costeado.
 
 ## Sin claves en el repositorio
 

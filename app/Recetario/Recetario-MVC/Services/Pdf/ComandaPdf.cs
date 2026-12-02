@@ -23,7 +23,7 @@ public static class ComandaPdf
                 {
                     pagina.Size(PageSizes.A4);
                     pagina.Margin(40);
-                    pagina.DefaultTextStyle(t => t.FontFamily("Segoe UI").FontSize(12).FontColor(EstiloPdf.GrisTexto));
+                    pagina.DefaultTextStyle(t => t.FontFamily(EstiloPdf.Tipografia).FontSize(12).FontColor(EstiloPdf.GrisTexto));
 
                     pagina.Header().Element(e => EstiloPdf.Encabezado(e,
                         seccion.Receta,
