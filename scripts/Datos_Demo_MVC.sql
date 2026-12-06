@@ -4,7 +4,6 @@
     Port de Datos_Prueba.sql (sistema WinForms) al schema nuevo:
       · TiposMovimiento / TiposModificacion son enums, no tablas
       · Usuarios los maneja Identity (el seeder crea admin@recetario.local)
-      · PrecioxIngrediente pasó a PreciosIngrediente con clave propia
       · El stock inicial de cada ingrediente queda auditado como movimiento
 
     Requiere que la app haya corrido al menos una vez (crea catálogos y admin).
@@ -17,15 +16,11 @@ GO
 -- ---------- Limpieza (orden seguro por claves foráneas) ----------
 DELETE FROM Modificaciones;
 DELETE FROM Comandas;
-DELETE FROM CostosDetalle;
-DELETE FROM Costos;
 DELETE FROM MovimientosStock;
 DELETE FROM IngredientesReceta;
 DELETE FROM Procedimientos;
-DELETE FROM PreciosIngrediente;
 DELETE FROM Recetas;
 DELETE FROM Ingredientes;
-DELETE FROM Proveedores;
 DELETE FROM Personas;
 GO
 
@@ -40,15 +35,6 @@ INSERT INTO Personas (IdPersona, Nombre, Apellido, Email, Telefono, IdClasificac
 (6, N'Facundo', N'Herrera',   N'facundo.herrera@recetario.com',  NULL, 2),
 (7, N'Ana',     N'Martínez',  N'ana.martinez@recetario.com',     NULL, NULL);
 SET IDENTITY_INSERT Personas OFF;
-GO
-
--- ---------- Proveedores ----------
-SET IDENTITY_INSERT Proveedores ON;
-INSERT INTO Proveedores (IdProveedor, Nombre, Contacto, Telefono, Email, Direccion) VALUES
-(1, N'Distribuidor Central', N'Roberto Díaz',   N'011-4567-8901', N'ventas@distcentral.com',     N'Av. Belgrano 1200, CABA'),
-(2, N'Verduras del Sur',     N'Graciela Pérez', N'011-3456-7890', N'info@verdurasdelsur.com',    N'Mercado Central, Puesto 45'),
-(3, N'Lácteos Frescos',      N'Miguel Torres',  N'011-5678-9012', N'pedidos@lacteosfrescos.com', N'Ruta 8 km 32, GBA');
-SET IDENTITY_INSERT Proveedores OFF;
 GO
 
 -- ---------- Ingredientes ----------
@@ -97,37 +83,6 @@ INSERT INTO Recetas (IdReceta, Codigo, Nombre, IdClasificacion, PorcionesBase, A
 -- 100 porciones, no para 1 (con base 1 pedía 750 kg de zanahorias)
 (6, 'REC006', N'Mayonesa de zanahorias',   4, 100, 1);
 SET IDENTITY_INSERT Recetas OFF;
-GO
-
--- ---------- Precios por proveedor ----------
-INSERT INTO PreciosIngrediente (IdIngrediente, IdProveedor, Precio, FechaVigencia) VALUES
-( 1, 2,   800.0000, '2026-05-01'),
-( 2, 1,  1200.0000, '2026-05-01'),
-( 3, 1,  4500.0000, '2026-05-01'),
-( 4, 3,  6500.0000, '2026-05-01'),
-( 5, 3,     2.8000, '2026-05-01'),
-( 6, 2,   400.0000, '2026-05-01'),
-( 7, 1,     3.2000, '2026-05-01'),
-( 8, 1,     0.8000, '2026-05-01'),
-( 9, 1,    12.0000, '2026-05-01'),
-(10, 2,   350.0000, '2026-05-01'),
-(11, 2,   650.0000, '2026-05-01'),
-(12, 2,   280.0000, '2026-05-01'),
-(13, 1,     4.0000, '2026-05-01'),
-(14, 1,     2.2000, '2026-05-01'),
-(15, 1,   380.0000, '2026-05-01'),
-(16, 3,  1400.0000, '2026-05-01'),
-(17, 3,  8000.0000, '2026-05-01'),
-(18, 1,    80.0000, '2026-05-01'),
-(19, 2,  1200.0000, '2026-05-01'),
-(20, 2,   500.0000, '2026-05-01'),
-(21, 1,   290.0000, '2026-05-01'),
-(22, 2,   750.0000, '2026-05-01'),
-(23, 1,   250.0000, '2026-05-01'),
-(24, 1,   180.0000, '2026-05-01'),
-(25, 1,     8.0000, '2026-05-01'),
-(26, 2,   350.0000, '2026-05-01'),
-(27, 2,     0.6000, '2026-05-01');
 GO
 
 -- ---------- Ingredientes de cada receta ----------

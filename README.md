@@ -6,26 +6,26 @@
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-EF%20Core-CC2927)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED)
 
-Sistema de recetas, costeo y comandas para cocina. Nació como trabajo práctico en WinForms y se migró a ASP.NET Core MVC.
+Sistema de recetas, stock y comandas para cocina. Nació como trabajo práctico en WinForms y se migró a ASP.NET Core MVC.
 
 ## Funcionalidades
 
-- **Costeo de recetas**: calcula el costo con el precio vigente de cada ingrediente, escalado a las porciones que se necesiten, y lo exporta a PDF.
+- **Recetas** con sus ingredientes (cantidad neta, rendimiento y bruta) y el procedimiento paso a paso.
 - **Comandas con stock automático**: se elige la receta y los comensales, se pueden sustituir, sumar o sacar ingredientes, y el stock se descuenta solo. La comanda sale en PDF.
 - **Stock auditado**: cada entrada, salida o ajuste queda como un movimiento con usuario y fecha, y el dashboard avisa qué ingredientes están por agotarse.
-- **Ingredientes y proveedores** con el historial de precios de cada uno.
+- **Ingredientes** con su depósito, su stock y su mínimo, y las recetas donde se usan.
 - **Dos perfiles**: administrador y cocina, con permisos distintos.
 
 ## Capturas
 
 Una copia local con datos de demostración.
 
-| | | | |
-|---|---|---|---|
-| <img src="docs/capturas/01-dashboard.png" width="200"> | <img src="docs/capturas/07-comandera.png" width="200"> | <img src="docs/capturas/04-costeo.png" width="200"> | <img src="docs/capturas/03-receta.png" width="200"> |
-| Dashboard con métricas y actividad de stock | Comandera: escala a los comensales y descuenta stock | Costeo escalado por porciones | Receta con su procedimiento paso a paso |
-| <img src="docs/capturas/02-ingredientes.png" width="200"> | <img src="docs/capturas/05-stock.png" width="200"> | <img src="docs/capturas/06-historial-comandas.png" width="200"> | |
-| Ingredientes con stock e historial de precios | Movimientos de stock, filtrables y auditados | Historial de comandas | |
+| | | |
+|---|---|---|
+| <img src="docs/capturas/01-dashboard.png" width="200"> | <img src="docs/capturas/07-comandera.png" width="200"> | <img src="docs/capturas/03-receta.png" width="200"> |
+| Dashboard con métricas y actividad de stock | Comandera: escala a los comensales y descuenta stock | Receta con su procedimiento paso a paso |
+| <img src="docs/capturas/02-ingredientes.png" width="200"> | <img src="docs/capturas/05-stock.png" width="200"> | <img src="docs/capturas/06-historial-comandas.png" width="200"> |
+| Ingredientes con su stock | Movimientos de stock, filtrables y auditados | Historial de comandas |
 
 ## Stack
 
@@ -40,15 +40,10 @@ erDiagram
     INGREDIENTE ||--o{ INGREDIENTE_RECETA : "se usa en"
     RECETA ||--o{ PROCEDIMIENTO : "se hace en pasos"
     UNIDAD ||--o{ INGREDIENTE : "se mide en"
-    INGREDIENTE ||--o{ PRECIO_INGREDIENTE : "tiene precios"
-    PROVEEDOR ||--o{ PRECIO_INGREDIENTE : cotiza
     INGREDIENTE ||--o{ MOVIMIENTO_STOCK : mueve
     RECETA ||--o{ COMANDA : "se cocina en"
     PERSONA ||--o{ COMANDA : "es responsable de"
     COMANDA ||--o{ MODIFICACION : "se modifica con"
-    RECETA ||--o{ COSTO : "se costea en"
-    COSTO ||--|{ COSTO_DETALLE : detalla
-    INGREDIENTE ||--o{ COSTO_DETALLE : "se cuenta en"
 
     RECETA {
         string Codigo
@@ -66,10 +61,6 @@ erDiagram
         decimal Rendimiento
         decimal CantBruta
     }
-    PRECIO_INGREDIENTE {
-        decimal Precio
-        date FechaVigencia
-    }
     COMANDA {
         date Fecha
         int Porciones
@@ -83,14 +74,9 @@ erDiagram
         decimal Cantidad
         datetime Fecha
     }
-    COSTO {
-        int Porciones
-        decimal CostoTotal
-        decimal CostoUnitario
-    }
 ```
 
-Cada ingrediente de una receta lleva su cantidad neta, su rendimiento y su cantidad bruta. Cada costeo guarda su propio detalle con el costo unitario que se usó, así que un cambio de precio posterior no lo altera. Los usuarios del sistema son las tablas de ASP.NET Core Identity. El esquema completo, con todas las columnas y restricciones, está en [`docs/DER.md`](docs/DER.md).
+Cada ingrediente de una receta lleva su cantidad neta, su rendimiento y su cantidad bruta. Los usuarios del sistema son las tablas de ASP.NET Core Identity. El esquema completo, con todas las columnas y restricciones, está en [`docs/DER.md`](docs/DER.md).
 
 ## Arquitectura
 
@@ -99,7 +85,7 @@ flowchart LR
     Usuario["Administrador o cocina<br/>(navegador)"] -->|cookie de Identity| MVC
     subgraph App["Aplicación ASP.NET Core"]
         MVC["Controladores MVC"] --> Serv
-        Serv["Servicios<br/>costeo · comandas · stock · recetas"] --> PDF["PDF (QuestPDF)"]
+        Serv["Servicios<br/>comandas · stock · recetas"] --> PDF["PDF (QuestPDF)"]
     end
     Serv --> DB[("SQL Server")]
 ```
@@ -116,7 +102,7 @@ El porqué de cada una está en [`docs/decisiones-tecnicas.md`](docs/decisiones-
 
 ## Tests y CI
 
-203 tests de xUnit sobre costeo, comandas, stock (incluida la concurrencia), dashboard, el manejo de la hora, los permisos de cada pantalla y la generación de los PDF. Corren en cada push con GitHub Actions.
+186 tests de xUnit sobre comandas, stock (incluida la concurrencia), dashboard, el manejo de la hora, los permisos de cada pantalla y la generación de los PDF. Corren en cada push con GitHub Actions.
 
 ## Autor
 
