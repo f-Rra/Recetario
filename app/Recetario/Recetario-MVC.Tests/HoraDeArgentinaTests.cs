@@ -33,15 +33,12 @@ public class HoraDeArgentinaTests
         context.AddRange(
             kg, principal,
             new Ingrediente { IdIngrediente = Harina, Codigo = "ING001", Descripcion = "Harina 000", IdUnidad = 1, Unidad = kg, Deposito = Deposito.Bodega, StockActual = 10m },
-            new Proveedor { IdProveedor = 1, Nombre = "Molinos del Sur" },
             new Receta { IdReceta = Noquis, Codigo = "REC001", Nombre = "Ñoquis", IdClasificacion = 1, Clasificacion = principal, PorcionesBase = 6, Activo = true },
             new Persona { IdPersona = 1, Nombre = "María", Apellido = "López", IdClasificacion = 1 },
             new ApplicationUser { Id = "u1", Nombre = "Cocina", Apellido = "Test" });
 
         context.IngredientesReceta.Add(
             new IngredienteReceta { IdReceta = Noquis, IdIngrediente = Harina, CantNeta = 0.5m, Rendimiento = 80m, CantBruta = 0.625m, IdUnidad = 1 });
-        context.PreciosIngrediente.Add(
-            new PrecioIngrediente { IdPrecio = 1, IdIngrediente = Harina, IdProveedor = 1, Precio = 1200.50m, FechaVigencia = new DateOnly(2026, 3, 1) });
 
         context.SaveChanges();
         return context;

@@ -48,22 +48,6 @@
             }
         </div>
     </div>
-
-    @* El único que habla de plata: va en azul pleno *@
-    <div class="dsh-kpi destacada">
-        <div class="lbl">VALOR DEL INVENTARIO</div>
-        <div class="val">$ @Model.ValorInventario.ToString("N0")</div>
-        <div class="pie">
-            @if (Model.IngredientesValorizados < Model.TotalIngredientes)
-            {
-                <text>@Model.IngredientesValorizados de @Model.TotalIngredientes con precio</text>
-            }
-            else
-            {
-                <text>los @Model.TotalIngredientes valorizados</text>
-            }
-        </div>
-    </div>
 </div>
 
 @* ---------- Los dos paneles ---------- *@

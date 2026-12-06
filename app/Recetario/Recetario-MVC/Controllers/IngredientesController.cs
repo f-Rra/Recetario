@@ -9,22 +9,19 @@ using RecetarioMVC.ViewModels;
 
 namespace RecetarioMVC.Controllers;
 
-// Una sola pantalla: la lista, la ficha del elegido y sus precios. Las altas y
+// Una sola pantalla: la lista y la ficha del elegido. Las altas y
 // ediciones son modales, así que todo vuelve siempre al Index.
 [Authorize(Roles = DbSeeder.RolAdmin)]
 public class IngredientesController : Controller
 {
     private readonly IIngredienteService _ingredientes;
-    private readonly IPrecioIngredienteService _precios;
     private readonly UserManager<ApplicationUser> _userManager;
 
     public IngredientesController(
         IIngredienteService ingredientes,
-        IPrecioIngredienteService precios,
         UserManager<ApplicationUser> userManager)
     {
         _ingredientes = ingredientes;
-        _precios = precios;
         _userManager = userManager;
     }
 
@@ -95,38 +92,6 @@ public class IngredientesController : Controller
         return RedirectToAction(nameof(Index), new { busqueda, pagina, id = error is null ? null : (int?)id });
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AgregarPrecio(PrecioFormViewModel nuevoPrecio, string? busqueda, int pagina = 1)
-    {
-        if (!ModelState.IsValid)
-        {
-            var vista = await ArmarPaginaAsync(busqueda, nuevoPrecio.IdIngrediente, pagina);
-            if (vista.Seleccionado is not null)
-                vista.Seleccionado.NuevoPrecio = nuevoPrecio;
-            vista.ModalAbierto = "modalPrecio";
-            return View(nameof(Index), vista);
-        }
-
-        if (!await _precios.AgregarAsync(nuevoPrecio))
-            return NotFound();
-
-        TempData["Exito"] = "Precio registrado.";
-        return RedirectToAction(nameof(Index), new { busqueda, pagina, id = nuevoPrecio.IdIngrediente });
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EliminarPrecio(int idPrecio, int idIngrediente, string? busqueda, int pagina = 1)
-    {
-        if (await _precios.EliminarAsync(idPrecio))
-            TempData["Exito"] = "Precio eliminado.";
-        else
-            TempData["Error"] = "El precio no existe.";
-
-        return RedirectToAction(nameof(Index), new { busqueda, pagina, id = idIngrediente });
-    }
-
     // ================= Auxiliares =================
 
     /// <summary>
@@ -154,11 +119,6 @@ public class IngredientesController : Controller
         if (elegido.HasValue)
         {
             vista.Seleccionado = await _ingredientes.ObtenerDetalleAsync(elegido.Value);
-
-            // Los precios y su noción de "vigente" siguen viviendo en su servicio
-            var historial = await _precios.ObtenerHistorialAsync(elegido.Value);
-            if (vista.Seleccionado is not null && historial is not null)
-                vista.Seleccionado.Precios = historial.Historial;
         }
 
         await CargarCombosAsync();
@@ -170,11 +130,6 @@ public class IngredientesController : Controller
         var unidades = await _ingredientes.ListarUnidadesAsync();
         ViewBag.Unidades = unidades
             .Select(u => new SelectListItem($"{u.Nombre} ({u.Abreviatura})", u.IdUnidad.ToString()))
-            .ToList();
-
-        var proveedores = await _precios.ListarProveedoresAsync();
-        ViewBag.Proveedores = proveedores
-            .Select(p => new SelectListItem(p.Nombre, p.IdProveedor.ToString()))
             .ToList();
     }
 }

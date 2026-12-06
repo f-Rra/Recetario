@@ -24,55 +24,14 @@ public class DashboardServiceTests
             kg, clasificacion,
             new ApplicationUser { Id = "u1", Nombre = "Admin", Apellido = "Test" },
             new Persona { IdPersona = 1, Nombre = "Juan", Apellido = "Pérez", IdClasificacion = 1 },
-            new Proveedor { IdProveedor = 1, Nombre = "Proveedor Uno" },
-            // 10 kg × $100 = $1.000
             new Ingrediente { IdIngrediente = 1, Codigo = "ING001", Descripcion = "Harina", IdUnidad = 1, Unidad = kg, Deposito = Deposito.Bodega, StockActual = 10m, StockMinimo = 4m },
-            // 2 kg × $50 = $100, y está bajo el mínimo
+            // Está bajo el mínimo
             new Ingrediente { IdIngrediente = 2, Codigo = "ING002", Descripcion = "Lechuga", IdUnidad = 1, Unidad = kg, Deposito = Deposito.Camara, StockActual = 2m, StockMinimo = 5m },
-            // Sin precio: no se puede valorizar
             new Ingrediente { IdIngrediente = 3, Codigo = "ING003", Descripcion = "Sal", IdUnidad = 1, Unidad = kg, Deposito = Deposito.Bodega, StockActual = 8m, StockMinimo = 1m },
             new Receta { IdReceta = 1, Codigo = "REC001", Nombre = "Sopa", IdClasificacion = 1, Clasificacion = clasificacion, PorcionesBase = 10, Activo = true });
 
-        context.PreciosIngrediente.AddRange(
-            new PrecioIngrediente { IdPrecio = 1, IdIngrediente = 1, IdProveedor = 1, Precio = 80m, FechaVigencia = Hoy.AddMonths(-2) },
-            // Más reciente: es el que manda
-            new PrecioIngrediente { IdPrecio = 2, IdIngrediente = 1, IdProveedor = 1, Precio = 100m, FechaVigencia = Hoy },
-            new PrecioIngrediente { IdPrecio = 3, IdIngrediente = 2, IdProveedor = 1, Precio = 50m, FechaVigencia = Hoy });
-
         context.SaveChanges();
         return context;
-    }
-
-    [Fact]
-    public async Task Resumen_ValorizaElInventarioAlPrecioVigente()
-    {
-        using var context = CrearContexto();
-        var servicio = new DashboardService(context, RelojDePrueba.Cualquiera());
-
-        var resumen = await servicio.ObtenerResumenAsync();
-
-        // 10 × $100 + 2 × $50 = $1.100. La sal no entra: no tiene precio
-        Assert.Equal(1100m, resumen.ValorInventario);
-        Assert.Equal(2, resumen.IngredientesValorizados);
-        Assert.Equal(3, resumen.TotalIngredientes);
-    }
-
-    [Fact]
-    public async Task Resumen_NoValorizaConUnPrecioDeFechaFutura()
-    {
-        using var context = CrearContexto();
-        // Un aumento de la Harina que rige desde mañana, y el primer precio de la Sal, también a futuro
-        context.PreciosIngrediente.AddRange(
-            new PrecioIngrediente { IdPrecio = 4, IdIngrediente = 1, IdProveedor = 1, Precio = 900m, FechaVigencia = Hoy.AddDays(1) },
-            new PrecioIngrediente { IdPrecio = 5, IdIngrediente = 3, IdProveedor = 1, Precio = 30m, FechaVigencia = Hoy.AddDays(1) });
-        context.SaveChanges();
-        var servicio = new DashboardService(context, RelojDePrueba.Cualquiera());
-
-        var resumen = await servicio.ObtenerResumenAsync();
-
-        // Igual que sin esos precios: la Harina sigue a $100 y la Sal sigue sin valorizar
-        Assert.Equal(1100m, resumen.ValorInventario);
-        Assert.Equal(2, resumen.IngredientesValorizados);
     }
 
     [Fact]

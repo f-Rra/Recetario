@@ -127,7 +127,6 @@ public class IngredienteService : IIngredienteService
             StockMinimo = ingrediente.StockMinimo,
             Estado = StockEstado.De(ingrediente.StockActual, ingrediente.StockMinimo),
             Recetas = recetas,
-            NuevoPrecio = new PrecioFormViewModel { IdIngrediente = id, FechaVigencia = _reloj.Hoy() },
             Datos = new IngredienteFormViewModel
             {
                 IdIngrediente = ingrediente.IdIngrediente,
@@ -226,7 +225,7 @@ public class IngredienteService : IIngredienteService
             return null;
 
         // Las cantidades ya cargadas no se convierten: 5 kg de stock pasarían a ser 5 g,
-        // y lo mismo con las recetas, los precios y el historial
+        // y lo mismo con las recetas y el historial
         string? uso = null;
 
         var recetas = await _context.IngredientesReceta.CountAsync(x => x.IdIngrediente == id);
@@ -236,8 +235,6 @@ public class IngredienteService : IIngredienteService
             uso = "tiene stock cargado";
         else if (await _context.MovimientosStock.AnyAsync(m => m.IdIngrediente == id))
             uso = "tiene movimientos de stock";
-        else if (await _context.PreciosIngrediente.AnyAsync(p => p.IdIngrediente == id))
-            uso = "tiene precios cargados";
         else if (await _context.IngredientesComanda.AnyAsync(c => c.IdIngrediente == id) ||
                  await _context.Modificaciones.AnyAsync(m =>
                      m.IdIngredienteOriginal == id || m.IdIngredienteReemplazo == id))
@@ -267,7 +264,6 @@ public class IngredienteService : IIngredienteService
         if (tieneHistorial)
             return "No se puede eliminar: tiene movimientos o historial asociado.";
 
-        // Sus precios (PreciosIngrediente) se borran en cascada
         _context.Ingredientes.Remove(ingrediente);
         await _context.SaveChangesAsync();
         return null;

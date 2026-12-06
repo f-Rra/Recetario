@@ -36,14 +36,11 @@ public class HoraDeArgentinaEnPantallasTests
         context.AddRange(
             kg, principal,
             new Ingrediente { IdIngrediente = 1, Codigo = "ING001", Descripcion = "Harina 000", IdUnidad = 1, Unidad = kg, Deposito = Deposito.Bodega, StockActual = 10m },
-            new Proveedor { IdProveedor = 1, Nombre = "Molinos del Sur" },
             new Receta { IdReceta = 1, Codigo = "REC001", Nombre = "Ñoquis", IdClasificacion = 1, Clasificacion = principal, PorcionesBase = 6, Activo = true },
             new ApplicationUser { Id = "u1", Nombre = "Cocina", Apellido = "Test" });
 
         context.IngredientesReceta.Add(
             new IngredienteReceta { IdReceta = 1, IdIngrediente = 1, CantNeta = 0.5m, Rendimiento = 80m, CantBruta = 0.625m, IdUnidad = 1 });
-        context.PreciosIngrediente.Add(
-            new PrecioIngrediente { IdPrecio = 1, IdIngrediente = 1, IdProveedor = 1, Precio = 1200.50m, FechaVigencia = new DateOnly(2026, 3, 1) });
 
         context.SaveChanges();
         return context;
@@ -93,16 +90,5 @@ public class HoraDeArgentinaEnPantallasTests
         var archivo = Assert.IsType<FileContentResult>(controlador.DescargarPdf());
 
         Assert.Equal("comanda-20260310-2330.pdf", archivo.FileDownloadName);
-    }
-
-    [Fact]
-    public async Task DetalleDeIngrediente_ElFormularioDePreciosProponeElDiaDeArgentina()
-    {
-        using var context = CrearContexto();
-        var servicio = new IngredienteService(context, RelojDeLaNoche());
-
-        var detalle = await servicio.ObtenerDetalleAsync(1);
-
-        Assert.Equal(new DateOnly(2026, 3, 10), detalle!.NuevoPrecio.FechaVigencia);
     }
 }

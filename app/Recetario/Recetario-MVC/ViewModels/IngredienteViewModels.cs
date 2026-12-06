@@ -60,7 +60,7 @@ public class IngredientesPaginaViewModel
     public string? ModalAbierto { get; set; }
 }
 
-/// <summary>Todo lo del ingrediente elegido, junto: datos, precios y dónde se usa.</summary>
+/// <summary>Todo lo del ingrediente elegido, junto: datos, stock y dónde se usa.</summary>
 public class IngredienteDetalleViewModel
 {
     public int IdIngrediente { get; set; }
@@ -74,9 +74,6 @@ public class IngredienteDetalleViewModel
 
     /// <summary>Recetas que llevan este ingrediente.</summary>
     public List<string> Recetas { get; set; } = new();
-
-    public List<PrecioListaItem> Precios { get; set; } = new();
-    public PrecioFormViewModel NuevoPrecio { get; set; } = new();
 
     /// <summary>Los mismos datos en formato de formulario, para el modal de edición.</summary>
     public IngredienteFormViewModel Datos { get; set; } = new();

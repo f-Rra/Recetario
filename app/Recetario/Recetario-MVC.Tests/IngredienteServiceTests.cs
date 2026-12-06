@@ -91,7 +91,6 @@ public class IngredienteServiceTests
         Assert.Equal(1, detalle.Datos.IdUnidad);
         Assert.Equal(Deposito.Camara, detalle.Datos.Deposito);
         Assert.Equal(5m, detalle.Datos.StockMinimo);
-        Assert.Equal(Lechuga, detalle.NuevoPrecio.IdIngrediente);
     }
 
     [Fact]

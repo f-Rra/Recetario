@@ -11,5 +11,4 @@ public class Ingrediente
     public decimal StockMinimo { get; set; }
 
     public Unidad Unidad { get; set; } = null!;
-    public ICollection<PrecioIngrediente> Precios { get; set; } = new List<PrecioIngrediente>();
 }

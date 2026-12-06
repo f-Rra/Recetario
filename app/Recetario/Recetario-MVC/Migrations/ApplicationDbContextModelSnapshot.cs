@@ -564,39 +564,6 @@ namespace RecetarioMVC.Migrations
                     b.ToTable("Personas", (string)null);
                 });
 
-            modelBuilder.Entity("RecetarioMVC.Models.PrecioIngrediente", b =>
-                {
-                    b.Property<int>("IdPrecio")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdPrecio"));
-
-                    b.Property<DateOnly>("FechaVigencia")
-                        .HasColumnType("date");
-
-                    b.Property<int>("IdIngrediente")
-                        .HasColumnType("int");
-
-                    b.Property<int>("IdProveedor")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("Precio")
-                        .HasPrecision(12, 4)
-                        .HasColumnType("decimal(12,4)");
-
-                    b.HasKey("IdPrecio");
-
-                    b.HasIndex("IdProveedor");
-
-                    b.HasIndex("IdIngrediente", "FechaVigencia");
-
-                    b.ToTable("PreciosIngrediente", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_PreciosIngrediente_Precio", "Precio > 0");
-                        });
-                });
-
             modelBuilder.Entity("RecetarioMVC.Models.Procedimiento", b =>
                 {
                     b.Property<int>("IdProcedimiento")
@@ -624,40 +591,6 @@ namespace RecetarioMVC.Migrations
                         {
                             t.HasCheckConstraint("CK_Procedimientos_NroPaso", "NroPaso > 0");
                         });
-                });
-
-            modelBuilder.Entity("RecetarioMVC.Models.Proveedor", b =>
-                {
-                    b.Property<int>("IdProveedor")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdProveedor"));
-
-                    b.Property<string>("Contacto")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("Direccion")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.Property<string>("Email")
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<string>("Nombre")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("Telefono")
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.HasKey("IdProveedor");
-
-                    b.ToTable("Proveedores", (string)null);
                 });
 
             modelBuilder.Entity("RecetarioMVC.Models.Receta", b =>
@@ -953,25 +886,6 @@ namespace RecetarioMVC.Migrations
                     b.Navigation("Clasificacion");
                 });
 
-            modelBuilder.Entity("RecetarioMVC.Models.PrecioIngrediente", b =>
-                {
-                    b.HasOne("RecetarioMVC.Models.Ingrediente", "Ingrediente")
-                        .WithMany("Precios")
-                        .HasForeignKey("IdIngrediente")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("RecetarioMVC.Models.Proveedor", "Proveedor")
-                        .WithMany("Precios")
-                        .HasForeignKey("IdProveedor")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Ingrediente");
-
-                    b.Navigation("Proveedor");
-                });
-
             modelBuilder.Entity("RecetarioMVC.Models.Procedimiento", b =>
                 {
                     b.HasOne("RecetarioMVC.Models.Receta", "Receta")
@@ -1008,16 +922,6 @@ namespace RecetarioMVC.Migrations
                     b.Navigation("Modificaciones");
 
                     b.Navigation("Pasos");
-                });
-
-            modelBuilder.Entity("RecetarioMVC.Models.Ingrediente", b =>
-                {
-                    b.Navigation("Precios");
-                });
-
-            modelBuilder.Entity("RecetarioMVC.Models.Proveedor", b =>
-                {
-                    b.Navigation("Precios");
                 });
 
             modelBuilder.Entity("RecetarioMVC.Models.Receta", b =>

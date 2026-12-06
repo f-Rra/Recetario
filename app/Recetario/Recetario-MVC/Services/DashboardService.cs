@@ -30,8 +30,6 @@ public class DashboardService : IDashboardService
         var inicioMes = new DateOnly(hoy.Year, hoy.Month, 1);
         var inicioMesAnterior = inicioMes.AddMonths(-1);
 
-        var (valor, valorizados) = await ValorizarInventarioAsync();
-
         return new DashboardViewModel
         {
             RecetasActivas = await _context.Recetas.CountAsync(r => r.Activo),
@@ -45,9 +43,6 @@ public class DashboardService : IDashboardService
             PorcionesDelMes = await SumarPorcionesAsync(inicioMes, hoy),
             PorcionesMesAnterior = await SumarPorcionesAsync(inicioMesAnterior, inicioMes.AddDays(-1)),
 
-            ValorInventario = valor,
-            IngredientesValorizados = valorizados,
-
             StockBajo = await ObtenerStockBajoAsync(),
             UltimasComandas = await ObtenerUltimasComandasAsync(),
             Actividad = await ObtenerActividadAsync()
@@ -59,46 +54,6 @@ public class DashboardService : IDashboardService
         await _context.Comandas
             .Where(c => c.Fecha >= desde && c.Fecha <= hasta)
             .SumAsync(c => (int?)c.Porciones) ?? 0;
-
-    /// <summary>
-    /// Stock actual × precio vigente. Los ingredientes sin ningún precio no se
-    /// pueden valorizar, así que se cuentan aparte para no mentir el total.
-    /// </summary>
-    private async Task<(decimal Valor, int Valorizados)> ValorizarInventarioAsync()
-    {
-        var stocks = await _context.Ingredientes
-            .Select(i => new { i.IdIngrediente, i.StockActual })
-            .ToListAsync();
-
-        // Vigente = fecha más reciente que ya haya llegado, desempate por id: la misma
-        // semántica que usa el costeo
-        var hoy = _reloj.Hoy();
-        var precios = await _context.PreciosIngrediente
-            .Where(p => p.FechaVigencia <= hoy)
-            .GroupBy(p => p.IdIngrediente)
-            .Select(g => new
-            {
-                IdIngrediente = g.Key,
-                Precio = g.OrderByDescending(p => p.FechaVigencia)
-                          .ThenByDescending(p => p.IdPrecio)
-                          .First().Precio
-            })
-            .ToDictionaryAsync(x => x.IdIngrediente, x => x.Precio);
-
-        var valor = 0m;
-        var valorizados = 0;
-
-        foreach (var stock in stocks)
-        {
-            if (!precios.TryGetValue(stock.IdIngrediente, out var precio))
-                continue;
-
-            valor += stock.StockActual * precio;
-            valorizados++;
-        }
-
-        return (Math.Round(valor, 2), valorizados);
-    }
 
     private Task<List<IngredienteStockItem>> ObtenerStockBajoAsync() =>
         _context.Ingredientes

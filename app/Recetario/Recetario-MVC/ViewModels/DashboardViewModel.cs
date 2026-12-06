@@ -2,7 +2,7 @@ namespace RecetarioMVC.ViewModels;
 
 public class DashboardViewModel
 {
-    // ---------- Las cuatro tarjetas ----------
+    // ---------- Las tarjetas ----------
 
     public int RecetasActivas { get; set; }
 
@@ -20,12 +20,6 @@ public class DashboardViewModel
     public int PorcionesDelMes { get; set; }
 
     public int PorcionesMesAnterior { get; set; }
-
-    /// <summary>Stock actual valorizado al precio vigente de cada ingrediente.</summary>
-    public decimal ValorInventario { get; set; }
-
-    /// <summary>Cuántos entraron en ese valor: sin precio no se puede valorizar.</summary>
-    public int IngredientesValorizados { get; set; }
 
     /// <summary>Cuánto cambió la producción contra el mes pasado. Null si no hay con qué comparar.</summary>
     public decimal? VariacionPorciones => PorcionesMesAnterior == 0
@@ -60,8 +54,8 @@ public class ComandaRecienteItem
 
 /// <summary>
 /// Una línea del registro de actividad. Se arma con lo que el sistema audita
-/// de verdad: comandas generadas y movimientos de stock. Precios y ediciones
-/// de recetas no guardan cuándo se hicieron, así que no aparecen.
+/// de verdad: comandas generadas y movimientos de stock. Las ediciones de
+/// recetas no guardan cuándo se hicieron, así que no aparecen.
 /// </summary>
 public class ActividadItem
 {

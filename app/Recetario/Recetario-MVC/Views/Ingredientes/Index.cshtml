@@ -88,67 +88,6 @@ else
                 </div>
 
                 <div class="mdt-panel">
-                    <h4>PRECIOS</h4>
-                    @if (sel.Precios.Count == 0)
-                    {
-                        <p class="text-muted mb-0">
-                            Todavía no tiene precios cargados: sin al menos uno, el costeo de las
-                            recetas que lo llevan no se puede calcular.
-                        </p>
-                    }
-                    else
-                    {
-                        <table class="table table-sm align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Proveedor</th>
-                                    <th>Vigencia</th>
-                                    <th class="num">Precio por @sel.Unidad</th>
-                                    <th class="text-end"></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var precio in sel.Precios)
-                                {
-                                    <tr>
-                                        <td>@precio.Proveedor</td>
-                                        <td class="text-muted">@precio.FechaVigencia.ToString("dd/MM/yyyy")</td>
-                                        <td class="num fw-semibold">$ @precio.Precio.ToString("N2")</td>
-                                        <td class="text-end">
-                                            @if (precio.EsVigente)
-                                            {
-                                                <span class="badge rounded-pill badge-estado-ok">Vigente</span>
-                                            }
-                                            else if (precio.EsFuturo)
-                                            {
-                                                <span class="badge rounded-pill badge-estado-bajo">Todavía no rige</span>
-                                            }
-                                            <form asp-action="EliminarPrecio" method="post" class="d-inline"
-                                                  onsubmit="return confirm('¿Eliminar este precio del historial?');">
-                                                <input type="hidden" name="idPrecio" value="@precio.IdPrecio" />
-                                                <input type="hidden" name="idIngrediente" value="@sel.IdIngrediente" />
-                                                <input type="hidden" name="busqueda" value="@Model.Busqueda" />
-                <input type="hidden" name="pagina" value="@Model.Lista.Pagina" />
-                                                <button type="submit" class="btn btn-sm btn-link text-danger p-0 ms-2"
-                                                        title="Quitar del historial">
-                                                    <i class="bi bi-x-circle"></i>
-                                                </button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    }
-                    <div class="mt-3">
-                        <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3"
-                                data-bs-toggle="modal" data-bs-target="#modalPrecio">
-                            <i class="bi bi-plus-lg"></i> Cargar precio
-                        </button>
-                    </div>
-                </div>
-
-                <div class="mdt-panel">
                     <h4>SE USA EN</h4>
                     @if (sel.Recetas.Count == 0)
                     {
@@ -211,61 +150,6 @@ else
                     <div class="modal-footer">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
                         <button type="submit" class="btn btn-primary">Guardar</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    @* ============ Cargar precio ============ *@
-    <div class="modal fade" id="modalPrecio" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <form asp-action="AgregarPrecio" method="post">
-                    <input type="hidden" name="busqueda" value="@Model.Busqueda" />
-                <input type="hidden" name="pagina" value="@Model.Lista.Pagina" />
-                    <input type="hidden" name="NuevoPrecio.IdIngrediente" value="@sel.IdIngrediente" />
-                    <div class="modal-header">
-                        <h5 class="modal-title">Cargar precio · @sel.Descripcion</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <label class="form-label" for="precioProveedor">
-                                <span class="req text-danger">*</span> Proveedor
-                            </label>
-                            <select name="NuevoPrecio.IdProveedor" id="precioProveedor"
-                                    asp-items="ViewBag.Proveedores" class="form-select">
-                                <option value="">Elegí un proveedor…</option>
-                            </select>
-                            <div class="form-text">
-                                ¿Falta el proveedor? <a asp-controller="Proveedores" asp-action="Index">Cargalo acá</a>.
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col mb-1">
-                                <label class="form-label" for="precioMonto">
-                                    <span class="req text-danger">*</span> Precio por @sel.Unidad
-                                </label>
-                                <input name="NuevoPrecio.Precio" id="precioMonto" value="@sel.NuevoPrecio.Precio"
-                                       class="form-control" placeholder="0,00" />
-                            </div>
-                            <div class="col mb-1">
-                                <label class="form-label" for="precioFecha">
-                                    <span class="req text-danger">*</span> Vigencia
-                                </label>
-                                <input name="NuevoPrecio.FechaVigencia" id="precioFecha" type="date"
-                                       value="@sel.NuevoPrecio.FechaVigencia.ToString("yyyy-MM-dd")"
-                                       class="form-control" />
-                            </div>
-                        </div>
-                        <div class="form-text mt-2">
-                            El precio más reciente es el que usa el costeo.
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-primary">Registrar</button>
                     </div>
                 </form>
             </div>
