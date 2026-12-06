@@ -19,7 +19,7 @@ public class RecetaService : IRecetaService
 
     private const int RecetasPorPagina = 12;
 
-    /// <summary>Todas las que coinciden, sin paginar: lo necesita el selector del costeo.</summary>
+    /// <summary>Todas las que coinciden, sin paginar: </summary>
     public async Task<List<RecetaListaItem>> ListarAsync(string? busqueda, int? idClasificacion)
     {
         var texto = Normalizar(busqueda);
@@ -207,10 +207,8 @@ public class RecetaService : IRecetaService
         if (receta is null)
             return "La receta no existe.";
 
-        var comandas = await _context.Comandas.CountAsync(c => c.IdReceta == id);
-        var costos = await _context.Costos.CountAsync(c => c.IdReceta == id);
-        if (comandas > 0 || costos > 0)
-            return "No se puede eliminar: tiene comandas o costeos históricos. Podés desactivarla para sacarla de circulación.";
+        if (await _context.Comandas.AnyAsync(c => c.IdReceta == id))
+            return "No se puede eliminar: tiene comandas históricas. Podés desactivarla para sacarla de circulación.";
 
         // Ingredientes y procedimientos se borran en cascada
         _context.Recetas.Remove(receta);

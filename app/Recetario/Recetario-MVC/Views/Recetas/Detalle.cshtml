@@ -27,8 +27,6 @@
     </div>
     @if (esAdmin)
     {
-        <a asp-controller="Costos" asp-action="Costear" asp-route-id="@Model.IdReceta"
-           class="btn btn-outline-primary btn-sm rounded-pill px-3">Costear</a>
         <a asp-action="Editar" asp-route-id="@Model.IdReceta"
            class="btn btn-outline-primary btn-sm rounded-pill px-3">Editar</a>
     }

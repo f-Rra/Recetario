@@ -292,82 +292,6 @@ namespace RecetarioMVC.Migrations
                         });
                 });
 
-            modelBuilder.Entity("RecetarioMVC.Models.Costo", b =>
-                {
-                    b.Property<int>("IdCosto")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdCosto"));
-
-                    b.Property<decimal>("CostoTotal")
-                        .HasPrecision(12, 4)
-                        .HasColumnType("decimal(12,4)");
-
-                    b.Property<decimal>("CostoUnitario")
-                        .HasPrecision(12, 4)
-                        .HasColumnType("decimal(12,4)");
-
-                    b.Property<DateOnly>("Fecha")
-                        .HasColumnType("date");
-
-                    b.Property<int>("IdReceta")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Porciones")
-                        .HasColumnType("int");
-
-                    b.Property<string>("UsuarioId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.HasKey("IdCosto");
-
-                    b.HasIndex("IdReceta");
-
-                    b.HasIndex("UsuarioId");
-
-                    b.ToTable("Costos", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_Costos_Porciones", "Porciones > 0");
-                        });
-                });
-
-            modelBuilder.Entity("RecetarioMVC.Models.CostoDetalle", b =>
-                {
-                    b.Property<int>("IdCostoDetalle")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdCostoDetalle"));
-
-                    b.Property<decimal>("CantBruta")
-                        .HasPrecision(10, 4)
-                        .HasColumnType("decimal(10,4)");
-
-                    b.Property<decimal>("CostoUnitario")
-                        .HasPrecision(12, 4)
-                        .HasColumnType("decimal(12,4)");
-
-                    b.Property<int>("IdCosto")
-                        .HasColumnType("int");
-
-                    b.Property<int>("IdIngrediente")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("Subtotal")
-                        .HasPrecision(12, 4)
-                        .HasColumnType("decimal(12,4)");
-
-                    b.HasKey("IdCostoDetalle");
-
-                    b.HasIndex("IdCosto");
-
-                    b.HasIndex("IdIngrediente");
-
-                    b.ToTable("CostosDetalle", (string)null);
-                });
-
             modelBuilder.Entity("RecetarioMVC.Models.Ingrediente", b =>
                 {
                     b.Property<int>("IdIngrediente")
@@ -883,44 +807,6 @@ namespace RecetarioMVC.Migrations
                     b.Navigation("Usuario");
                 });
 
-            modelBuilder.Entity("RecetarioMVC.Models.Costo", b =>
-                {
-                    b.HasOne("RecetarioMVC.Models.Receta", "Receta")
-                        .WithMany()
-                        .HasForeignKey("IdReceta")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("RecetarioMVC.Models.ApplicationUser", "Usuario")
-                        .WithMany()
-                        .HasForeignKey("UsuarioId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Receta");
-
-                    b.Navigation("Usuario");
-                });
-
-            modelBuilder.Entity("RecetarioMVC.Models.CostoDetalle", b =>
-                {
-                    b.HasOne("RecetarioMVC.Models.Costo", "Costo")
-                        .WithMany("Detalles")
-                        .HasForeignKey("IdCosto")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("RecetarioMVC.Models.Ingrediente", "Ingrediente")
-                        .WithMany()
-                        .HasForeignKey("IdIngrediente")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Costo");
-
-                    b.Navigation("Ingrediente");
-                });
-
             modelBuilder.Entity("RecetarioMVC.Models.Ingrediente", b =>
                 {
                     b.HasOne("RecetarioMVC.Models.Unidad", "Unidad")
@@ -1122,11 +1008,6 @@ namespace RecetarioMVC.Migrations
                     b.Navigation("Modificaciones");
 
                     b.Navigation("Pasos");
-                });
-
-            modelBuilder.Entity("RecetarioMVC.Models.Costo", b =>
-                {
-                    b.Navigation("Detalles");
                 });
 
             modelBuilder.Entity("RecetarioMVC.Models.Ingrediente", b =>

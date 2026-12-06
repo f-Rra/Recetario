@@ -24,8 +24,6 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Modificacion> Modificaciones => Set<Modificacion>();
     public DbSet<IngredienteComanda> IngredientesComanda => Set<IngredienteComanda>();
     public DbSet<PasoComanda> PasosComanda => Set<PasoComanda>();
-    public DbSet<Costo> Costos => Set<Costo>();
-    public DbSet<CostoDetalle> CostosDetalle => Set<CostoDetalle>();
     public DbSet<MovimientoStock> MovimientosStock => Set<MovimientoStock>();
 
     protected override void OnModelCreating(ModelBuilder builder)

@@ -96,23 +96,6 @@ public class HoraDeArgentinaEnPantallasTests
     }
 
     [Fact]
-    public async Task PdfDeCosteo_ElPieDiceLaHoraDeArgentina()
-    {
-        using var context = CrearContexto();
-        var reloj = RelojDeLaNoche();
-        var costeos = new CosteoService(context, reloj);
-        var idCosto = await costeos.RegistrarAsync(idReceta: 1, porciones: 6, usuarioId: "u1");
-        var controlador = new CostosController(costeos, null!, null!, reloj);
-
-        var archivo = Assert.IsType<FileContentResult>(await controlador.Pdf(idCosto!.Value));
-
-        // Se lee el texto del PDF generado, como lo vería quien lo abre
-        using var documento = PdfDocument.Open(archivo.FileContents);
-        var texto = string.Join(" ", documento.GetPages().Select(p => p.Text));
-        Assert.Contains("10/03/2026 23:30", texto);
-    }
-
-    [Fact]
     public async Task DetalleDeIngrediente_ElFormularioDePreciosProponeElDiaDeArgentina()
     {
         using var context = CrearContexto();

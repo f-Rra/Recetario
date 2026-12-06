@@ -4,7 +4,7 @@ using RecetarioMVC.ViewModels;
 
 namespace RecetarioMVC.Tests;
 
-// Los números de una comanda y de un costeo se prueban en sus servicios. Acá se prueba lo
+// Los números de una comanda se prueban en su servicio. Acá se prueba lo
 // que ellos no tocan: que el PDF se dibuje de verdad, con tildes y con la letra de ñ, sin
 // fallar por una tipografía o una librería que falte en la máquina donde corre.
 public class GeneracionDePdfTests
@@ -35,28 +35,6 @@ public class GeneracionDePdfTests
         };
 
         AssertEsUnPdf(ComandaPdf.Generar(comanda));
-    }
-
-    [Fact]
-    public void ElCosteo_SeDibujaConSusIngredientes()
-    {
-        var costeo = new CosteoRegistradoViewModel
-        {
-            Receta = "Ñoquis de papa",
-            Codigo = "REC001",
-            Fecha = new DateOnly(2026, 12, 1),
-            Porciones = 10,
-            CostoTotal = 9250.5m,
-            CostoUnitario = 925.05m,
-            Usuario = "Facundo Herrera",
-            Detalles =
-            [
-                new() { Ingrediente = "Papa", CantBruta = 3, Unidad = "kg", PrecioUnitario = 1200m, Subtotal = 3600m },
-                new() { Ingrediente = "Harina 000", CantBruta = 1.5m, Unidad = "kg", PrecioUnitario = 900m, Subtotal = 1350m }
-            ]
-        };
-
-        AssertEsUnPdf(CosteoPdf.Generar(costeo, new DateTime(2026, 12, 1, 10, 30, 0)));
     }
 
     private static SeccionComandaPdf UnaSeccion(string receta, string responsable) => new()

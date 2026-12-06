@@ -82,10 +82,6 @@ else
                        class="btn btn-outline-primary btn-sm rounded-pill px-3">Ver receta</a>
                     @if (esAdmin)
                     {
-                        <a asp-controller="Costos" asp-action="Costear" asp-route-id="@item.IdReceta"
-                           class="btn btn-outline-primary btn-sm" title="Costear">
-                            <i class="bi bi-currency-dollar"></i>
-                        </a>
                         <a asp-action="Editar" asp-route-id="@item.IdReceta"
                            class="btn btn-outline-primary btn-sm" title="Editar">
                             <i class="bi bi-pencil"></i>

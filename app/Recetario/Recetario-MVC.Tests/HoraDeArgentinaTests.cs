@@ -121,18 +121,6 @@ public class HoraDeArgentinaTests
     }
 
     [Fact]
-    public async Task RegistrarCosteo_GuardaLaFechaDeArgentina()
-    {
-        using var context = CrearContexto();
-        var servicio = new CosteoService(context, RelojDeLaNoche());
-
-        var idCosto = await servicio.RegistrarAsync(Noquis, 6, "u1");
-
-        Assert.NotNull(idCosto);
-        Assert.Equal(new DateOnly(2026, 3, 10), (await context.Costos.SingleAsync()).Fecha);
-    }
-
-    [Fact]
     public async Task Resumen_CuentaLasPorcionesDelMesDeArgentinaAunqueEnUtcYaSeaElSiguiente()
     {
         // Es el último día de julio a las 23:30 en Argentina, pero en UTC ya son las 02:30 del
