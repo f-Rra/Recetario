@@ -48,6 +48,25 @@
             }
         </div>
     </div>
+
+    <div class="dsh-kpi">
+        <div class="lbl">BAJO EL MÍNIMO</div>
+        <div class="val">@Model.IngredientesCriticos</div>
+        <div class="pie">
+            @if (Model.IngredientesCriticos > 0)
+            {
+                <span class="rojo">@(Model.IngredientesCriticos == 1 ? "ingrediente crítico" : "ingredientes críticos")</span>
+            }
+            else
+            {
+                <text>todo por encima del mínimo</text>
+            }
+            @if (Model.IngredientesBajos > 0)
+            {
+                <text> · </text><span class="ambar">@Model.IngredientesBajos cerca</span>
+            }
+        </div>
+    </div>
 </div>
 
 @* ---------- Los dos paneles ---------- *@

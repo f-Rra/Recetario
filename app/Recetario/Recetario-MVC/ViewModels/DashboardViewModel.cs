@@ -21,6 +21,12 @@ public class DashboardViewModel
 
     public int PorcionesMesAnterior { get; set; }
 
+    /// <summary>Ingredientes con menos stock que su mínimo.</summary>
+    public int IngredientesCriticos { get; set; }
+
+    /// <summary>Todavía sobre el mínimo, pero dentro del margen de aviso.</summary>
+    public int IngredientesBajos { get; set; }
+
     /// <summary>Cuánto cambió la producción contra el mes pasado. Null si no hay con qué comparar.</summary>
     public decimal? VariacionPorciones => PorcionesMesAnterior == 0
         ? null

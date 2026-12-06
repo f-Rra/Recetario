@@ -47,6 +47,27 @@ public class DashboardServiceTests
     }
 
     [Fact]
+    public async Task Resumen_CuentaLosIngredientesCriticosYLosCercanosAlMinimo()
+    {
+        using var context = CrearContexto();
+        var servicio = new DashboardService(context, RelojDePrueba.Cualquiera());
+
+        // Lechuga: 2 de 5. Harina y Sal están bien
+        var resumen = await servicio.ObtenerResumenAsync();
+        Assert.Equal(1, resumen.IngredientesCriticos);
+        Assert.Equal(0, resumen.IngredientesBajos);
+
+        // La Sal baja a 1,1 con mínimo 1: sigue sobre el mínimo, pero dentro del margen de aviso
+        context.Ingredientes.Single(i => i.IdIngrediente == 3).StockActual = 1.1m;
+        // y la Harina justo en el mínimo no es crítica: crítico es estar por debajo
+        context.Ingredientes.Single(i => i.IdIngrediente == 1).StockActual = 4m;
+        context.SaveChanges();
+
+        var despues = await servicio.ObtenerResumenAsync();
+        Assert.Equal(1, despues.IngredientesCriticos);
+        Assert.Equal(2, despues.IngredientesBajos);
+    }
+    [Fact]
     public async Task Resumen_MarcaLasRecetasIncompletas()
     {
         using var context = CrearContexto();

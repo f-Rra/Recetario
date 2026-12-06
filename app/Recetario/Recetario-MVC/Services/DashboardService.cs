@@ -43,6 +43,11 @@ public class DashboardService : IDashboardService
             PorcionesDelMes = await SumarPorcionesAsync(inicioMes, hoy),
             PorcionesMesAnterior = await SumarPorcionesAsync(inicioMesAnterior, inicioMes.AddDays(-1)),
 
+            IngredientesCriticos = await _context.Ingredientes
+                .CountAsync(i => i.StockActual < i.StockMinimo),
+            IngredientesBajos = await _context.Ingredientes
+                .CountAsync(i => i.StockActual >= i.StockMinimo && i.StockActual < i.StockMinimo * StockEstado.MargenBajo),
+
             StockBajo = await ObtenerStockBajoAsync(),
             UltimasComandas = await ObtenerUltimasComandasAsync(),
             Actividad = await ObtenerActividadAsync()
