@@ -25,6 +25,13 @@
         <b>@Model.PorcionesBase</b>
         <span>PORCIONES BASE</span>
     </div>
+    @if (Model.PorcentajeEleccion is int eleccion)
+    {
+        <div class="dtc-numero">
+            <b>@eleccion %</b>
+            <span>LA ELIGE</span>
+        </div>
+    }
     @if (esAdmin)
     {
         <a asp-action="Editar" asp-route-id="@Model.IdReceta"

@@ -131,7 +131,8 @@ public class ComandaService : IComandaService
                 Nombre = r.Nombre,
                 Clasificacion = r.Clasificacion.Nombre,
                 IdClasificacion = r.IdClasificacion,
-                PorcionesBase = r.PorcionesBase
+                PorcionesBase = r.PorcionesBase,
+                PorcentajeEleccion = r.PorcentajeEleccion
             })
             .FirstOrDefaultAsync();
     }

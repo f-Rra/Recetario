@@ -11,6 +11,8 @@ public class RecetaConfiguracion : IEntityTypeConfiguration<Receta>
         builder.ToTable("Recetas", t =>
         {
             t.HasCheckConstraint("CK_Recetas_PorcionesBase", "PorcionesBase > 0");
+            t.HasCheckConstraint("CK_Recetas_PorcentajeEleccion",
+                "PorcentajeEleccion IS NULL OR (PorcentajeEleccion BETWEEN 1 AND 100)");
         });
         builder.HasKey(r => r.IdReceta);
         builder.Property(r => r.Codigo).HasMaxLength(20).IsRequired();

@@ -155,7 +155,8 @@
                         <input type="hidden" name="idReceta" value="@item.IdReceta" />
                         <label for="estimado-@item.IdReceta">Comensales estimados</label>
                         <input type="number" min="1" id="estimado-@item.IdReceta" name="comensales"
-                               value="@item.Comensales" placeholder="@Model.Carrito.Comensales"
+                               value="@item.Comensales" placeholder="@Model.Carrito.ComensalesSugeridos(item)"
+                               title="@(item.PorcentajeEleccion is int p ? $"La suele elegir el {p} % de los que ingresan" : "Sin cargar: todos los que ingresaron")"
                                onchange="this.form.submit()" />
                     </form>
                     @for (var i = 0; i < item.Modificaciones.Count; i++)

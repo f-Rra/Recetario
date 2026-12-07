@@ -124,6 +124,66 @@ public class ComandaServiceTests
         Assert.Equal(6, resultado.Secciones.Single(s => s.Receta == "Guarnición").Comensales);
     }
 
+    [Theory]
+    [InlineData(100, 40, 40)]
+    [InlineData(25, 40, 10)]
+    [InlineData(10, 25, 3)]   // 2,5 redondea para arriba: mejor que sobre a que falte
+    [InlineData(1, 10, 1)]    // nunca baja de uno
+    [InlineData(80, 100, 80)]
+    public void ElSugerido_EsLaParteQueLaEligeDeLosQueIngresaron(int ingresaron, int porcentaje, int esperado)
+    {
+        var item = ItemNoquis();
+        item.PorcentajeEleccion = porcentaje;
+
+        Assert.Equal(esperado, Carrito(ingresaron, item).ComensalesSugeridos(item));
+    }
+
+    [Fact]
+    public void SinPorcentaje_ElSugeridoSonTodosLosQueIngresaron()
+    {
+        var item = ItemNoquis();
+
+        Assert.Equal(80, Carrito(80, item).ComensalesSugeridos(item));
+    }
+
+    [Fact]
+    public void ElEstimadoCargadoGanaSobreElSugerido()
+    {
+        var item = ItemNoquis();
+        item.PorcentajeEleccion = 40;
+        item.Comensales = 55;
+
+        Assert.Equal(55, Carrito(100, item).ComensalesDe(item));
+    }
+
+    [Fact]
+    public async Task ObtenerParaCarrito_TraeElPorcentajeDeLaReceta()
+    {
+        using var context = CrearContexto();
+        context.Recetas.Single(r => r.IdReceta == Noquis).PorcentajeEleccion = 40;
+        context.SaveChanges();
+        var servicio = new ComandaService(context, RelojDePrueba.Cualquiera());
+
+        var item = await servicio.ObtenerParaCarritoAsync(Noquis);
+
+        Assert.Equal(40, item!.PorcentajeEleccion);
+    }
+
+    [Fact]
+    public async Task Generar_SinEstimadoPropio_UsaElSugeridoPorElPorcentaje()
+    {
+        using var context = CrearContexto();
+        var servicio = new ComandaService(context, RelojDePrueba.Cualquiera());
+        var item = ItemNoquis();
+        item.PorcentajeEleccion = 50; // de 24 ingresaron: 12
+
+        var resultado = await servicio.GenerarAsync(Carrito(24, item), "u1");
+
+        Assert.True(resultado.Ok);
+        Assert.Equal(12, (await context.Comandas.SingleAsync()).Porciones);
+        Assert.Equal(8.5m, (await context.Ingredientes.FindAsync(Harina))!.StockActual); // 12 comensales: 1,5 kg
+    }
+
     [Fact]
     public async Task Revisar_UsaElEstimadoDeLaReceta_ParaAvisarQueFaltaStock()
     {

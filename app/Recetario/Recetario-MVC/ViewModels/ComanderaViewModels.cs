@@ -15,8 +15,17 @@ public class CarritoComanda
 
     public bool EstaVacio => Items.Count == 0;
 
-    /// <summary>Para cuántos se cocina una receta: su estimado, o los que ingresaron hoy.</summary>
-    public int ComensalesDe(CarritoItem item) => item.Comensales ?? Comensales;
+    /// <summary>
+    /// Lo que se sugiere para una receta: la parte que suele elegirla de los que ingresaron
+    /// (redondeada para arriba, que es más seguro que quedarse corto). Sin porcentaje, todos.
+    /// </summary>
+    public int ComensalesSugeridos(CarritoItem item) =>
+        item.PorcentajeEleccion is int porcentaje
+            ? Math.Max(1, (int)Math.Ceiling(Comensales * porcentaje / 100m))
+            : Comensales;
+
+    /// <summary>Para cuántos se cocina una receta: su estimado, o si no lo sugerido.</summary>
+    public int ComensalesDe(CarritoItem item) => item.Comensales ?? ComensalesSugeridos(item);
 }
 
 public class CarritoItem
@@ -39,6 +48,9 @@ public class CarritoItem
     /// "los que ingresaron hoy".
     /// </summary>
     public int? Comensales { get; set; }
+
+    /// <summary>Del catálogo: qué parte de los que ingresan suele elegirla, para sugerir el estimado.</summary>
+    public int? PorcentajeEleccion { get; set; }
 
     public List<ModificacionCarrito> Modificaciones { get; set; } = new();
 }
