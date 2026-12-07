@@ -9,6 +9,14 @@ public static class DbSeeder
     public const string RolAdmin = "Admin";
     public const string RolCocina = "Cocina";
 
+    // Los sectores de la cocina. Se agregan los que falten por nombre, así una base que ya existía
+    // recibe los sectores nuevos sin tocar los que tiene (las recetas y las personas los referencian)
+    public static readonly string[] Sectores =
+    [
+        "Entrada", "Plato Principal", "Postre", "Decoración", "Ensalada", "Salsa",
+        "Guarnición", "Opcional", "Parrilla"
+    ];
+
     public static async Task SeedAsync(IServiceProvider services)
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
@@ -69,16 +77,9 @@ public static class DbSeeder
 
     private static async Task SeedCatalogosAsync(ApplicationDbContext context)
     {
-        if (!await context.Clasificaciones.AnyAsync())
-        {
-            context.Clasificaciones.AddRange(
-                new Clasificacion { Nombre = "Entrada" },
-                new Clasificacion { Nombre = "Plato Principal" },
-                new Clasificacion { Nombre = "Postre" },
-                new Clasificacion { Nombre = "Decoración" },
-                new Clasificacion { Nombre = "Ensalada" },
-                new Clasificacion { Nombre = "Salsa" });
-        }
+        var existentes = await context.Clasificaciones.Select(c => c.Nombre).ToListAsync();
+        foreach (var sector in Sectores.Where(s => !existentes.Contains(s)))
+            context.Clasificaciones.Add(new Clasificacion { Nombre = sector });
 
         if (!await context.Unidades.AnyAsync())
         {

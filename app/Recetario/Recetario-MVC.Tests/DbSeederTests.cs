@@ -77,6 +77,43 @@ public class DbSeederTests
     }
 
     [Fact]
+    public async Task LosSectoresDeLaCocina_IncluyenGuarnicionesOpcionalesYParrilla()
+    {
+        using var servicios = CrearServicios(ConClave("ClaveDePrueba1"));
+
+        await DbSeeder.SeedAsync(servicios);
+
+        var nombres = await servicios.GetRequiredService<ApplicationDbContext>()
+            .Clasificaciones.Select(c => c.Nombre).ToListAsync();
+        Assert.Equal(DbSeeder.Sectores.Order(), nombres.Order());
+        Assert.Contains("Guarnición", nombres);
+        Assert.Contains("Opcional", nombres);
+        Assert.Contains("Parrilla", nombres);
+    }
+
+    [Fact]
+    public async Task UnaBaseYaCreada_RecibeLosSectoresNuevos_SinDuplicarLosQueTenia()
+    {
+        // Una base de antes de que existieran las guarniciones: solo tiene los seis sectores viejos
+        var baseDeDatos = Guid.NewGuid().ToString();
+        using var servicios = CrearServicios(ConClave("ClaveDePrueba1"), baseDeDatos);
+        var contexto = servicios.GetRequiredService<ApplicationDbContext>();
+        contexto.Clasificaciones.AddRange(
+            new Clasificacion { Nombre = "Entrada" }, new Clasificacion { Nombre = "Plato Principal" });
+        await contexto.SaveChangesAsync();
+        var entradaOriginal = contexto.Clasificaciones.Single(c => c.Nombre == "Entrada").IdClasificacion;
+
+        await DbSeeder.SeedAsync(servicios);
+        await DbSeeder.SeedAsync(servicios);
+
+        var nombres = await contexto.Clasificaciones.Select(c => c.Nombre).ToListAsync();
+        Assert.Equal(DbSeeder.Sectores.Length, nombres.Count);
+        Assert.Equal(nombres.Count, nombres.Distinct().Count());
+        // Los que ya estaban conservan su id: las recetas y las personas los referencian
+        Assert.Equal(entradaOriginal, contexto.Clasificaciones.Single(c => c.Nombre == "Entrada").IdClasificacion);
+    }
+
+    [Fact]
     public async Task ConElAdminYaCreado_NoPideLaClaveDeNuevo()
     {
         // Es lo que pasa en un servidor que ya arrancó una vez, o en tu base de desarrollo
