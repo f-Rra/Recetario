@@ -23,7 +23,7 @@ public class DashboardServiceTests
         context.AddRange(
             kg, clasificacion,
             new ApplicationUser { Id = "u1", Nombre = "Admin", Apellido = "Test" },
-            new Persona { IdPersona = 1, Nombre = "Juan", Apellido = "Pérez", IdClasificacion = 1 },
+            new Persona { IdPersona = 1, Nombre = "Juan", Apellido = "Pérez", Sectores = [clasificacion] },
             new Ingrediente { IdIngrediente = 1, Codigo = "ING001", Descripcion = "Harina", IdUnidad = 1, Unidad = kg, Deposito = Deposito.Bodega, StockActual = 10m, StockMinimo = 4m },
             // Está bajo el mínimo
             new Ingrediente { IdIngrediente = 2, Codigo = "ING002", Descripcion = "Lechuga", IdUnidad = 1, Unidad = kg, Deposito = Deposito.Camara, StockActual = 2m, StockMinimo = 5m },

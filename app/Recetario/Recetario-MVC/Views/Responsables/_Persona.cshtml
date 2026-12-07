@@ -7,6 +7,10 @@
 <div class="rsp-persona">
     <div class="datos">
         <div class="nombre">@Model.NombreCompleto</div>
+        @if (Model.Sectores.Count > 1)
+        {
+            <div class="contacto">También cubre: @string.Join(", ", Model.Sectores)</div>
+        }
         <div class="contacto">
             @(Model.Telefono ?? "sin teléfono") ·
             @(Model.Email ?? "sin email")
@@ -20,7 +24,7 @@
                 data-bs-toggle="modal" data-bs-target="#modalEditar"
                 data-id="@Model.IdPersona" data-completo="@Model.NombreCompleto"
                 data-nombre="@Model.Nombre" data-apellido="@Model.Apellido"
-                data-sector="@Model.IdClasificacion" data-email="@Model.Email"
+                data-sectores="@string.Join(",", Model.IdsSectores)" data-email="@Model.Email"
                 data-telefono="@Model.Telefono">
             <i class="bi bi-pencil"></i>
         </button>

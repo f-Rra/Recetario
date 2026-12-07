@@ -178,13 +178,16 @@ public class ComandaService : IComandaService
 
         var sectores = carrito.Items.Select(i => i.IdClasificacion).Distinct().ToList();
         var personas = await _context.Personas
-            .Where(p => p.IdClasificacion != null && sectores.Contains(p.IdClasificacion.Value))
+            .Include(p => p.Sectores)
+            .Where(p => p.Sectores.Any(s => sectores.Contains(s.IdClasificacion)))
             .OrderBy(p => p.IdPersona)
             .ToListAsync();
 
-        var porSector = personas
-            .GroupBy(p => p.IdClasificacion!.Value)
-            .ToDictionary(g => g.Key, g => g.First());
+        // De cada sector, la primera persona cargada que lo cubre
+        var porSector = new Dictionary<int, Persona>();
+        foreach (var persona in personas)
+            foreach (var sector in persona.Sectores)
+                porSector.TryAdd(sector.IdClasificacion, persona);
 
         Persona? principal = null;
         foreach (var item in carrito.Items)

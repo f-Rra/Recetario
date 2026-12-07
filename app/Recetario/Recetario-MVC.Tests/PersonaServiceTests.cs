@@ -19,15 +19,17 @@ public class PersonaServiceTests
 
         var context = new ApplicationDbContext(opciones);
 
+        var entrada = new Clasificacion { IdClasificacion = Entrada, Nombre = "Entrada" };
+        var postre = new Clasificacion { IdClasificacion = Postre, Nombre = "Postre" };
+        var ensalada = new Clasificacion { IdClasificacion = Ensalada, Nombre = "Ensalada" };
+
         context.AddRange(
-            new Clasificacion { IdClasificacion = Entrada, Nombre = "Entrada" },
-            new Clasificacion { IdClasificacion = Postre, Nombre = "Postre" },
-            new Clasificacion { IdClasificacion = Ensalada, Nombre = "Ensalada" },
-            new Persona { IdPersona = 1, Nombre = "Juan", Apellido = "Pérez", IdClasificacion = Entrada },
-            new Persona { IdPersona = 2, Nombre = "Ana", Apellido = "Ruiz", IdClasificacion = Entrada },
-            new Persona { IdPersona = 3, Nombre = "María", Apellido = "López", IdClasificacion = Ensalada },
+            entrada, postre, ensalada,
+            new Persona { IdPersona = 1, Nombre = "Juan", Apellido = "Pérez", Sectores = [entrada] },
+            new Persona { IdPersona = 2, Nombre = "Ana", Apellido = "Ruiz", Sectores = [entrada] },
+            new Persona { IdPersona = 3, Nombre = "María", Apellido = "López", Sectores = [ensalada] },
             // Cargada sin sector: no se le asigna ninguna comanda
-            new Persona { IdPersona = 4, Nombre = "Carlos", Apellido = "Gómez", IdClasificacion = null });
+            new Persona { IdPersona = 4, Nombre = "Carlos", Apellido = "Gómez" });
 
         context.SaveChanges();
         return context;
@@ -75,6 +77,80 @@ public class PersonaServiceTests
         Assert.Equal("Carlos Gómez", Assert.Single(datos.SinSector).NombreCompleto);
         // El total los cuenta igual: son responsables cargados
         Assert.Equal(4, datos.Total);
+    }
+
+    [Fact]
+    public async Task UnaPersonaPuedeCubrirVariosSectores_YApareceEnCadaUno()
+    {
+        using var context = CrearContexto();
+        var servicio = new PersonaService(context);
+
+        // Ana, además de la entrada, hace las ensaladas
+        var ana = (await servicio.ObtenerAsync(2))!;
+        ana.IdsSectores = [Entrada, Ensalada];
+        Assert.True(await servicio.EditarAsync(ana));
+
+        var datos = await servicio.ListarPorSectorAsync();
+
+        Assert.Contains(datos.Sectores.Single(s => s.IdClasificacion == Entrada).Responsables, r => r.IdPersona == 2);
+        Assert.Contains(datos.Sectores.Single(s => s.IdClasificacion == Ensalada).Responsables, r => r.IdPersona == 2);
+        Assert.DoesNotContain(datos.Sectores.Single(s => s.IdClasificacion == Postre).Responsables, r => r.IdPersona == 2);
+        // Cuenta una sola vez en el total de la pantalla de arriba: es una persona, no dos
+        Assert.Equal(4, datos.Total);
+    }
+
+    [Fact]
+    public async Task AlEditar_LosSectoresSeReemplazanPorLosNuevos()
+    {
+        using var context = CrearContexto();
+        var servicio = new PersonaService(context);
+
+        var juan = (await servicio.ObtenerAsync(1))!;
+        juan.IdsSectores = [Postre];
+        await servicio.EditarAsync(juan);
+
+        var despues = (await servicio.ObtenerAsync(1))!;
+        Assert.Equal(new[] { Postre }, despues.IdsSectores);
+    }
+
+    [Fact]
+    public async Task AlEditar_SinNingunSector_LaPersonaQuedaSinSector()
+    {
+        using var context = CrearContexto();
+        var servicio = new PersonaService(context);
+
+        var juan = (await servicio.ObtenerAsync(1))!;
+        juan.IdsSectores = [];
+        await servicio.EditarAsync(juan);
+
+        var datos = await servicio.ListarPorSectorAsync();
+        Assert.Contains(datos.SinSector, p => p.IdPersona == 1);
+    }
+
+    [Fact]
+    public async Task AlCrear_SeGuardanTodosLosSectoresElegidos_YSeIgnoranLosQueNoExisten()
+    {
+        using var context = CrearContexto();
+        var servicio = new PersonaService(context);
+
+        await servicio.CrearAsync(new ViewModels.PersonaFormViewModel
+        {
+            Nombre = "Lucía", Apellido = "Díaz", IdsSectores = [Postre, Ensalada, 999]
+        });
+
+        var lucia = context.Personas.Include(p => p.Sectores).Single(p => p.Nombre == "Lucía");
+        Assert.Equal(new[] { Postre, Ensalada }.Order(), lucia.Sectores.Select(s => s.IdClasificacion).Order());
+    }
+
+    [Fact]
+    public async Task AlEliminarUnaPersona_SeVanSusSectores_PeroNoLosSectores()
+    {
+        using var context = CrearContexto();
+        var servicio = new PersonaService(context);
+
+        Assert.Null(await servicio.EliminarAsync(3));
+
+        Assert.Equal(3, context.Clasificaciones.Count());
     }
 
     [Fact]

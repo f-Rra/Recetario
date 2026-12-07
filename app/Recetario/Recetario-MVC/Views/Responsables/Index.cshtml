@@ -144,8 +144,10 @@
         // "Asignar" abre el alta con ese sector ya elegido
         document.getElementById("modalCrear").addEventListener("show.bs.modal", function (evento) {
             const boton = evento.relatedTarget;
-            const sector = document.getElementById("IdClasificacion");
-            if (boton && boton.dataset.sector) sector.value = boton.dataset.sector;
+            if (!boton || !boton.dataset.sector) return;
+            document.querySelectorAll("#modalCrear [data-sectores] input").forEach(function (casilla) {
+                casilla.checked = casilla.value === boton.dataset.sector;
+            });
         });
 
         // Un solo modal de edición para todos: el que se toca le pasa sus datos
@@ -158,7 +160,10 @@
             poner("IdPersona", boton.dataset.id);
             poner("Nombre", boton.dataset.nombre);
             poner("Apellido", boton.dataset.apellido);
-            poner("IdClasificacion", boton.dataset.sector);
+            const sectores = (boton.dataset.sectores || "").split(",");
+            document.querySelectorAll("#modalEditar [data-sectores] input").forEach(function (casilla) {
+                casilla.checked = sectores.includes(casilla.value);
+            });
             poner("Email", boton.dataset.email);
             poner("Telefono", boton.dataset.telefono);
         });

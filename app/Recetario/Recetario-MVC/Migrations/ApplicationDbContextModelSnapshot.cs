@@ -155,6 +155,21 @@ namespace RecetarioMVC.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("PersonasSectores", b =>
+                {
+                    b.Property<int>("IdClasificacion")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdPersona")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdClasificacion", "IdPersona");
+
+                    b.HasIndex("IdPersona");
+
+                    b.ToTable("PersonasSectores");
+                });
+
             modelBuilder.Entity("RecetarioMVC.Models.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
@@ -545,9 +560,6 @@ namespace RecetarioMVC.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<int?>("IdClasificacion")
-                        .HasColumnType("int");
-
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -558,8 +570,6 @@ namespace RecetarioMVC.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.HasKey("IdPersona");
-
-                    b.HasIndex("IdClasificacion");
 
                     b.ToTable("Personas", (string)null);
                 });
@@ -709,6 +719,21 @@ namespace RecetarioMVC.Migrations
                     b.HasOne("RecetarioMVC.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PersonasSectores", b =>
+                {
+                    b.HasOne("RecetarioMVC.Models.Clasificacion", null)
+                        .WithMany()
+                        .HasForeignKey("IdClasificacion")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("RecetarioMVC.Models.Persona", null)
+                        .WithMany()
+                        .HasForeignKey("IdPersona")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -876,16 +901,6 @@ namespace RecetarioMVC.Migrations
                     b.Navigation("Comanda");
                 });
 
-            modelBuilder.Entity("RecetarioMVC.Models.Persona", b =>
-                {
-                    b.HasOne("RecetarioMVC.Models.Clasificacion", "Clasificacion")
-                        .WithMany("Personas")
-                        .HasForeignKey("IdClasificacion")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("Clasificacion");
-                });
-
             modelBuilder.Entity("RecetarioMVC.Models.Procedimiento", b =>
                 {
                     b.HasOne("RecetarioMVC.Models.Receta", "Receta")
@@ -910,8 +925,6 @@ namespace RecetarioMVC.Migrations
 
             modelBuilder.Entity("RecetarioMVC.Models.Clasificacion", b =>
                 {
-                    b.Navigation("Personas");
-
                     b.Navigation("Recetas");
                 });
 

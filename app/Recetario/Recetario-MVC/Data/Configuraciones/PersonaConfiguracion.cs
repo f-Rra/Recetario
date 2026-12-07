@@ -15,9 +15,14 @@ public class PersonaConfiguracion : IEntityTypeConfiguration<Persona>
         builder.Property(p => p.Email).HasMaxLength(150);
         builder.Property(p => p.Telefono).HasMaxLength(20);
 
-        builder.HasOne(p => p.Clasificacion)
+        // Una persona puede cubrir varios sectores y un sector tener varias personas
+        builder.HasMany(p => p.Sectores)
                .WithMany(c => c.Personas)
-               .HasForeignKey(p => p.IdClasificacion)
-               .OnDelete(DeleteBehavior.Restrict);
+               .UsingEntity<Dictionary<string, object>>(
+                   "PersonasSectores",
+                   union => union.HasOne<Clasificacion>().WithMany()
+                       .HasForeignKey("IdClasificacion").OnDelete(DeleteBehavior.Restrict),
+                   union => union.HasOne<Persona>().WithMany()
+                       .HasForeignKey("IdPersona").OnDelete(DeleteBehavior.Cascade));
     }
 }

@@ -34,7 +34,7 @@ public class HoraDeArgentinaTests
             kg, principal,
             new Ingrediente { IdIngrediente = Harina, Codigo = "ING001", Descripcion = "Harina 000", IdUnidad = 1, Unidad = kg, Deposito = Deposito.Bodega, StockActual = 10m },
             new Receta { IdReceta = Noquis, Codigo = "REC001", Nombre = "Ñoquis", IdClasificacion = 1, Clasificacion = principal, PorcionesBase = 6, Activo = true },
-            new Persona { IdPersona = 1, Nombre = "María", Apellido = "López", IdClasificacion = 1 },
+            new Persona { IdPersona = 1, Nombre = "María", Apellido = "López", Sectores = [principal] },
             new ApplicationUser { Id = "u1", Nombre = "Cocina", Apellido = "Test" });
 
         context.IngredientesReceta.Add(

@@ -26,8 +26,8 @@ public class PersonaService : IPersonaService
                 NombreCompleto = p.Nombre + " " + p.Apellido,
                 Email = p.Email,
                 Telefono = p.Telefono,
-                IdClasificacion = p.IdClasificacion,
-                Sector = p.Clasificacion != null ? p.Clasificacion.Nombre : "—",
+                IdsSectores = p.Sectores.Select(c => c.IdClasificacion).ToList(),
+                Sectores = p.Sectores.OrderBy(c => c.Nombre).Select(c => c.Nombre).ToList(),
                 CantidadComandas = _context.Comandas.Count(c => c.IdPersona == p.IdPersona)
             })
             .ToListAsync();
@@ -50,10 +50,10 @@ public class PersonaService : IPersonaService
                 {
                     IdClasificacion = c.IdClasificacion,
                     Nombre = c.Nombre,
-                    Responsables = personas.Where(p => p.IdClasificacion == c.IdClasificacion).ToList()
+                    Responsables = personas.Where(p => p.IdsSectores.Contains(c.IdClasificacion)).ToList()
                 })
                 .ToList(),
-            SinSector = personas.Where(p => p.IdClasificacion is null).ToList()
+            SinSector = personas.Where(p => p.IdsSectores.Count == 0).ToList()
         };
     }
 
@@ -68,7 +68,7 @@ public class PersonaService : IPersonaService
                 Apellido = p.Apellido,
                 Email = p.Email,
                 Telefono = p.Telefono,
-                IdClasificacion = p.IdClasificacion
+                IdsSectores = p.Sectores.Select(c => c.IdClasificacion).ToList()
             })
             .FirstOrDefaultAsync();
     }
@@ -84,14 +84,20 @@ public class PersonaService : IPersonaService
             Apellido = modelo.Apellido.Trim(),
             Email = Limpiar(modelo.Email),
             Telefono = Limpiar(modelo.Telefono),
-            IdClasificacion = modelo.IdClasificacion
+            Sectores = await BuscarSectoresAsync(modelo.IdsSectores)
         });
         await _context.SaveChangesAsync();
     }
 
+    /// <summary>Solo los sectores que existen: un id inventado se ignora en lugar de romper el guardado.</summary>
+    private Task<List<Clasificacion>> BuscarSectoresAsync(List<int> ids) =>
+        _context.Clasificaciones.Where(c => ids.Contains(c.IdClasificacion)).ToListAsync();
+
     public async Task<bool> EditarAsync(PersonaFormViewModel modelo)
     {
-        var persona = await _context.Personas.FindAsync(modelo.IdPersona);
+        var persona = await _context.Personas
+            .Include(p => p.Sectores)
+            .FirstOrDefaultAsync(p => p.IdPersona == modelo.IdPersona);
         if (persona is null)
             return false;
 
@@ -99,7 +105,9 @@ public class PersonaService : IPersonaService
         persona.Apellido = modelo.Apellido.Trim();
         persona.Email = Limpiar(modelo.Email);
         persona.Telefono = Limpiar(modelo.Telefono);
-        persona.IdClasificacion = modelo.IdClasificacion;
+        persona.Sectores.Clear();
+        foreach (var sector in await BuscarSectoresAsync(modelo.IdsSectores))
+            persona.Sectores.Add(sector);
         await _context.SaveChangesAsync();
         return true;
     }

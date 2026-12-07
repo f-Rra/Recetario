@@ -25,8 +25,8 @@ public class PersonaFormViewModel
     [Display(Name = "Teléfono")]
     public string? Telefono { get; set; }
 
-    [Display(Name = "Sector")]
-    public int? IdClasificacion { get; set; }
+    [Display(Name = "Sectores")]
+    public List<int> IdsSectores { get; set; } = new();
 }
 
 public class PersonaListaItem
@@ -37,8 +37,8 @@ public class PersonaListaItem
     public string NombreCompleto { get; set; } = string.Empty;
     public string? Email { get; set; }
     public string? Telefono { get; set; }
-    public int? IdClasificacion { get; set; }
-    public string Sector { get; set; } = string.Empty;
+    public List<int> IdsSectores { get; set; } = new();
+    public List<string> Sectores { get; set; } = new();
     public int CantidadComandas { get; set; }
 }
 
@@ -62,7 +62,9 @@ public class ResponsablesPorSector
     /// <summary>Gente cargada sin sector: no se le asigna ninguna comanda.</summary>
     public List<PersonaListaItem> SinSector { get; set; } = new();
 
-    public int Total => Sectores.Sum(s => s.Responsables.Count) + SinSector.Count;
+    /// <summary>Personas, no tarjetas: quien cubre dos sectores aparece en las dos y cuenta una vez.</summary>
+    public int Total => Sectores.SelectMany(s => s.Responsables).Select(p => p.IdPersona).Distinct().Count()
+        + SinSector.Count;
     public int SectoresSinCubrir => Sectores.Count(s => s.SinCubrir);
 }
 

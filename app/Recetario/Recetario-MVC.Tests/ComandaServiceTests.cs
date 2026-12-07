@@ -41,7 +41,7 @@ public class ComandaServiceTests
             new Ingrediente { IdIngrediente = Perejil, Codigo = "ING003", Descripcion = "Perejil", IdUnidad = 1, Unidad = kg, StockActual = 4m },
             new Receta { IdReceta = Noquis, Codigo = "REC001", Nombre = "Ñoquis", IdClasificacion = 1, Clasificacion = principal, PorcionesBase = 6, Activo = true },
             new Receta { IdReceta = Decoracion, Codigo = "REC002", Nombre = "Guarnición", IdClasificacion = 2, Clasificacion = deco, PorcionesBase = 6, Activo = true },
-            new Persona { IdPersona = 1, Nombre = "María", Apellido = "López", IdClasificacion = 1 },
+            new Persona { IdPersona = 1, Nombre = "María", Apellido = "López", Sectores = [principal] },
             new ApplicationUser { Id = "u1", Nombre = "Cocina", Apellido = "Test" });
 
         context.IngredientesReceta.AddRange(
@@ -115,6 +115,41 @@ public class ComandaServiceTests
         Assert.True(resultado.Ok);
         var comandas = await context.Comandas.ToListAsync();
         Assert.All(comandas, c => Assert.Equal(1, c.IdPersona)); // María López
+    }
+
+    [Fact]
+    public async Task Generar_UnaRecetaVaAQuienCubreSuSector_AunqueEsaPersonaCubraOtrosMas()
+    {
+        using var context = CrearContexto();
+        // Ana cubre la decoración y también el principal, pero María (cargada antes) ya cubre el principal
+        var decoracion = context.Clasificaciones.Single(c => c.IdClasificacion == 2);
+        var principal = context.Clasificaciones.Single(c => c.IdClasificacion == 1);
+        context.Personas.Add(new Persona { IdPersona = 2, Nombre = "Ana", Apellido = "Ruiz", Sectores = [decoracion, principal] });
+        context.SaveChanges();
+        var servicio = new ComandaService(context, RelojDePrueba.Cualquiera());
+
+        var resultado = await servicio.GenerarAsync(Carrito(6, ItemNoquis(), ItemDecoracion()), "u1");
+
+        Assert.True(resultado.Ok);
+        var comandas = await context.Comandas.Include(c => c.Receta).ToListAsync();
+        Assert.Equal(1, comandas.Single(c => c.Receta.Codigo == "REC001").IdPersona);  // ñoquis: María, la primera del sector
+        Assert.Equal(2, comandas.Single(c => c.Receta.Codigo == "REC002").IdPersona);  // decoración: Ana
+    }
+
+    [Fact]
+    public async Task Generar_UnaPersonaConDosSectores_RecibeLasComandasDeLosDos()
+    {
+        using var context = CrearContexto();
+        var decoracion = context.Clasificaciones.Single(c => c.IdClasificacion == 2);
+        // María pasa a cubrir también la decoración
+        context.Personas.Include(p => p.Sectores).Single(p => p.IdPersona == 1).Sectores.Add(decoracion);
+        context.SaveChanges();
+        var servicio = new ComandaService(context, RelojDePrueba.Cualquiera());
+
+        var resultado = await servicio.GenerarAsync(Carrito(6, ItemNoquis(), ItemDecoracion()), "u1");
+
+        Assert.True(resultado.Ok);
+        Assert.All(await context.Comandas.ToListAsync(), c => Assert.Equal(1, c.IdPersona));
     }
 
     [Fact]

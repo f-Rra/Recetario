@@ -1,4 +1,5 @@
 @model PersonaFormViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
 
 <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
 
@@ -18,12 +19,23 @@
     </div>
 </div>
 
+@* Una casilla por sector: una persona puede cubrir varios (el ayudante que hace las
+   guarniciones y la parrilla). Los nombres salen con el prefijo del formulario de edición *@
 <div class="mb-3">
-    <label asp-for="IdClasificacion" class="form-label"></label>
-    <select asp-for="IdClasificacion" asp-items="ViewBag.Sectores" class="form-select">
-        <option value="">Sin sector asignado</option>
-    </select>
-    <div class="form-text">El sector define qué comandas se le asignan automáticamente.</div>
+    <label class="form-label">Sectores</label>
+    <div class="rsp-sectores" data-sectores>
+        @foreach (var sector in (IEnumerable<SelectListItem>)ViewBag.Sectores)
+        {
+            var id = Html.IdFor(m => m.IdsSectores) + "_" + sector.Value;
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" id="@id"
+                       name="@Html.NameFor(m => m.IdsSectores)" value="@sector.Value"
+                       checked="@Model.IdsSectores.Contains(int.Parse(sector.Value))" />
+                <label class="form-check-label" for="@id">@sector.Text</label>
+            </div>
+        }
+    </div>
+    <div class="form-text">Los sectores definen qué comandas se le asignan automáticamente. Puede no tener ninguno.</div>
 </div>
 
 <div class="row">
