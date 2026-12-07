@@ -27,7 +27,7 @@ public static class ComandaPdf
 
                     pagina.Header().Element(e => EstiloPdf.Encabezado(e,
                         seccion.Receta,
-                        $"{comanda.Fecha:dd/MM/yyyy} · {comanda.Comensales} comensales"));
+                        $"{comanda.Fecha:dd/MM/yyyy} · {(seccion.Comensales > 0 ? seccion.Comensales : comanda.Comensales)} comensales"));
 
                     pagina.Content().PaddingVertical(16).Element(e => Contenido(e, seccion));
                 });

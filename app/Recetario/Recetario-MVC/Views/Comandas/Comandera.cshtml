@@ -150,6 +150,14 @@
                             </form>
                         </span>
                     </div>
+                    @* No todos eligen todo: cada receta puede tener su estimado *@
+                    <form asp-action="ElegirComensales" method="post" class="cmd-estimado">
+                        <input type="hidden" name="idReceta" value="@item.IdReceta" />
+                        <label for="estimado-@item.IdReceta">Comensales estimados</label>
+                        <input type="number" min="1" id="estimado-@item.IdReceta" name="comensales"
+                               value="@item.Comensales" placeholder="@Model.Carrito.Comensales"
+                               onchange="this.form.submit()" />
+                    </form>
                     @for (var i = 0; i < item.Modificaciones.Count; i++)
                     {
                         <span class="cmd-mod">
@@ -168,7 +176,7 @@
         <hr class="cmd-guiones">
 
         <form asp-action="ActualizarComensales" method="post" id="formComensales" class="cmd-comensales">
-            <span class="etiqueta">Comensales</span>
+            <span class="etiqueta">Ingresaron hoy</span>
             <span class="cmd-stepper">
                 <button type="button" data-paso="-1" aria-label="Menos comensales">−</button>
                 <input type="number" min="1" id="comensales" name="comensales" value="@Model.Carrito.Comensales" />
@@ -237,7 +245,7 @@
                         {
                             <li>
                                 @item.Nombre
-                                <span class="text-muted">· @item.Clasificacion</span>
+                                <span class="text-muted">· @item.Clasificacion · para @Model.Carrito.ComensalesDe(item)</span>
                                 @if (item.Modificaciones.Count > 0)
                                 {
                                     <span class="text-muted">

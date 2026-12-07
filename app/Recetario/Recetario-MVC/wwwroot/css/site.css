@@ -589,6 +589,25 @@ td.num + td {
   cursor: pointer;
 }
 
+.cmd-estimado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: var(--sx-gris-suave);
+}
+
+.cmd-estimado input {
+  width: 4.5em;
+  border: 0;
+  border-bottom: 1px dashed var(--sx-gris-suave);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+}
+
 .cmd-item-acciones {
   margin-left: auto;
   display: flex;

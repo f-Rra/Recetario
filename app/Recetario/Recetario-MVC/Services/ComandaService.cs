@@ -352,14 +352,14 @@ public class ComandaService : IComandaService
                 {
                     IdReceta = item.IdReceta,
                     Fecha = _reloj.Hoy(),
-                    Porciones = carrito.Comensales,
+                    Porciones = carrito.ComensalesDe(item),
                     UsuarioId = usuarioId,
                     IdPersona = responsables[item.IdReceta].IdPersona
                 };
                 _context.Comandas.Add(comanda);
                 await _context.SaveChangesAsync();
 
-                await PersistirModificacionesAsync(comanda.IdComanda, item, carrito.Comensales);
+                await PersistirModificacionesAsync(comanda.IdComanda, item, carrito.ComensalesDe(item));
 
                 foreach (var paso in pasosPorReceta[item.IdReceta])
                 {
@@ -410,6 +410,7 @@ public class ComandaService : IComandaService
                     Receta = item.Nombre,
                     Sector = item.Clasificacion,
                     Responsable = responsables[item.IdReceta].Nombre + " " + responsables[item.IdReceta].Apellido,
+                    Comensales = carrito.ComensalesDe(item),
                     Ingredientes = efectivos
                         .Select(e => new IngredienteEscaladoItem
                         {
@@ -567,7 +568,7 @@ public class ComandaService : IComandaService
         foreach (var item in carrito.Items)
         {
             var baseIngredientes = await ObtenerIngredientesBaseAsync(item.IdReceta);
-            var factor = carrito.Comensales / (decimal)item.PorcionesBase;
+            var factor = carrito.ComensalesDe(item) / (decimal)item.PorcionesBase;
             var efectivos = new List<IngredienteEfectivo>();
 
             foreach (var ing in baseIngredientes)

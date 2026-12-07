@@ -229,6 +229,25 @@ public class ComandasController : Controller
         return RedirectToAction(nameof(Comandera));
     }
 
+    /// <summary>
+    /// Estimado de comensales de una receta. Vacío (o cero) vuelve a "los que ingresaron hoy".
+    /// </summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult ElegirComensales(int idReceta, int? comensales)
+    {
+        var carrito = CarritoSesion.Obtener(HttpContext.Session);
+        var item = carrito.Items.FirstOrDefault(i => i.IdReceta == idReceta);
+
+        if (item is not null)
+        {
+            item.Comensales = comensales > 0 ? comensales : null;
+            CarritoSesion.Guardar(HttpContext.Session, carrito);
+        }
+
+        return RedirectToAction(nameof(Comandera));
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult QuitarModificacion(int idReceta, int indice)
@@ -348,6 +367,7 @@ public class ComandasController : Controller
                     Codigo = comanda.Codigo,
                     Sector = comanda.Clasificacion,
                     Responsable = comanda.Responsable,
+                    Comensales = comanda.Porciones,
                     Ingredientes = comanda.Ingredientes,
                     Modificaciones = comanda.Modificaciones.Select(m => m.Descripcion).ToList(),
                     Pasos = comanda.Pasos

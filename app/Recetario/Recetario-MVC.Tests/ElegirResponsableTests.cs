@@ -90,6 +90,48 @@ public class ElegirResponsableTests
     }
 
     [Fact]
+    public void ElegirComensales_QuedaGuardadoEnLaReceta_YNoCambiaLosQueIngresaron()
+    {
+        var (controlador, sesion, contexto) = Armar();
+        using var _ = contexto;
+
+        controlador.ElegirComensales(idReceta: 7, comensales: 4);
+
+        var carrito = CarritoSesion.Obtener(sesion);
+        Assert.Equal(4, carrito.Items.Single().Comensales);
+        Assert.Equal(10, carrito.Comensales);
+        Assert.Equal(4, carrito.ComensalesDe(carrito.Items.Single()));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(0)]
+    [InlineData(-3)]
+    public void ElegirComensales_VacioOInvalido_VuelveALosQueIngresaron(int? comensales)
+    {
+        var (controlador, sesion, contexto) = Armar();
+        using var _ = contexto;
+        controlador.ElegirComensales(idReceta: 7, comensales: 4);
+
+        controlador.ElegirComensales(idReceta: 7, comensales: comensales);
+
+        var carrito = CarritoSesion.Obtener(sesion);
+        Assert.Null(carrito.Items.Single().Comensales);
+        Assert.Equal(10, carrito.ComensalesDe(carrito.Items.Single()));
+    }
+
+    [Fact]
+    public void ElegirComensalesDeUnaRecetaQueNoEstaEnElCarrito_NoCambiaNada()
+    {
+        var (controlador, sesion, contexto) = Armar();
+        using var _ = contexto;
+
+        controlador.ElegirComensales(idReceta: 99, comensales: 4);
+
+        Assert.Null(CarritoSesion.Obtener(sesion).Items.Single().Comensales);
+    }
+
+    [Fact]
     public async Task ElegirParaUnaRecetaQueNoEstaEnElCarrito_NoCambiaNada()
     {
         var (controlador, sesion, contexto) = Armar();

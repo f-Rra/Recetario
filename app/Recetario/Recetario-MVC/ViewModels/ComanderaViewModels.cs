@@ -9,10 +9,14 @@ namespace RecetarioMVC.ViewModels;
 /// </summary>
 public class CarritoComanda
 {
+    /// <summary>Cuántos ingresaron hoy: es la cantidad de cada receta mientras no tenga la suya.</summary>
     public int Comensales { get; set; }
     public List<CarritoItem> Items { get; set; } = new();
 
     public bool EstaVacio => Items.Count == 0;
+
+    /// <summary>Para cuántos se cocina una receta: su estimado, o los que ingresaron hoy.</summary>
+    public int ComensalesDe(CarritoItem item) => item.Comensales ?? Comensales;
 }
 
 public class CarritoItem
@@ -28,6 +32,13 @@ public class CarritoItem
     /// sector. Los opcionales se reparten según el día, así que se elige al armar la comanda.
     /// </summary>
     public int? IdPersonaElegida { get; set; }
+
+    /// <summary>
+    /// Cuántos comensales se estiman para esta receta. No todos eligen todo (en el menú del día,
+    /// una parte pide cada opción), así que no siempre coincide con los que ingresaron. Null es
+    /// "los que ingresaron hoy".
+    /// </summary>
+    public int? Comensales { get; set; }
 
     public List<ModificacionCarrito> Modificaciones { get; set; } = new();
 }
@@ -250,6 +261,9 @@ public class SeccionComandaPdf
     public string Codigo { get; set; } = string.Empty;
     public string Sector { get; set; } = string.Empty;
     public string Responsable { get; set; } = string.Empty;
+
+    /// <summary>Para cuántos se cocina esta receta; 0 si la hoja no lo indica y vale el de la comanda.</summary>
+    public int Comensales { get; set; }
 
     /// <summary>Ingredientes con las modificaciones ya aplicadas.</summary>
     public List<IngredienteEscaladoItem> Ingredientes { get; set; } = new();
