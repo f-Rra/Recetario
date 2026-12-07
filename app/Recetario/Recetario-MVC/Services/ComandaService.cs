@@ -159,14 +159,32 @@ public class ComandaService : IComandaService
 
     // ================= Responsables =================
 
-    public async Task<Dictionary<int, string>> ResolverResponsablesAsync(CarritoComanda carrito)
+    public async Task<Dictionary<int, ResponsableAsignado>> ResolverResponsablesAsync(CarritoComanda carrito)
     {
         var asignaciones = await ResolverPersonasAsync(carrito);
-        return asignaciones.ToDictionary(a => a.Key, a => a.Value.Nombre + " " + a.Value.Apellido);
+        return asignaciones.ToDictionary(
+            a => a.Key,
+            a => new ResponsableAsignado
+            {
+                IdPersona = a.Value.IdPersona,
+                Nombre = a.Value.Nombre + " " + a.Value.Apellido,
+                Elegido = carrito.Items.First(i => i.IdReceta == a.Key).IdPersonaElegida == a.Value.IdPersona
+            });
     }
 
+    public Task<List<ResponsableOpcion>> ListarResponsablesPosiblesAsync() =>
+        _context.Personas
+            .OrderBy(p => p.Apellido).ThenBy(p => p.Nombre)
+            .Select(p => new ResponsableOpcion
+            {
+                IdPersona = p.IdPersona,
+                Nombre = p.Nombre + " " + p.Apellido,
+                IdsSectores = p.Sectores.Select(s => s.IdClasificacion).ToList()
+            })
+            .ToListAsync();
+
     /// <summary>
-    /// Un responsable por receta según su sector. Las recetas sin responsable
+    /// Un responsable por receta: el que eligió el cocinero, o el de su sector. Las recetas sin responsable
     /// propio (ej. decoraciones) heredan el de la primera que sí lo tenga,
     /// misma regla que el ucDashboardCocina original.
     /// </summary>
@@ -189,10 +207,22 @@ public class ComandaService : IComandaService
             foreach (var sector in persona.Sectores)
                 porSector.TryAdd(sector.IdClasificacion, persona);
 
+        // Los que el cocinero eligió a mano (si esa persona ya no existe, se ignora y vale el sector)
+        var elegidos = carrito.Items.Where(i => i.IdPersonaElegida.HasValue)
+            .Select(i => i.IdPersonaElegida!.Value).Distinct().ToList();
+        var personasElegidas = await _context.Personas
+            .Where(p => elegidos.Contains(p.IdPersona))
+            .ToDictionaryAsync(p => p.IdPersona);
+
         Persona? principal = null;
         foreach (var item in carrito.Items)
         {
-            if (porSector.TryGetValue(item.IdClasificacion, out var propio))
+            if (item.IdPersonaElegida is int idElegida && personasElegidas.TryGetValue(idElegida, out var elegida))
+            {
+                resultado[item.IdReceta] = elegida;
+                principal ??= elegida;
+            }
+            else if (porSector.TryGetValue(item.IdClasificacion, out var propio))
             {
                 resultado[item.IdReceta] = propio;
                 principal ??= propio;

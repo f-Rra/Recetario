@@ -22,6 +22,13 @@ public class CarritoItem
     public string Clasificacion { get; set; } = string.Empty;
     public int IdClasificacion { get; set; }
     public int PorcionesBase { get; set; }
+
+    /// <summary>
+    /// Quién la hace, si el cocinero lo cambió. Null es "el de siempre": el primero que cubre el
+    /// sector. Los opcionales se reparten según el día, así que se elige al armar la comanda.
+    /// </summary>
+    public int? IdPersonaElegida { get; set; }
+
     public List<ModificacionCarrito> Modificaciones { get; set; } = new();
 }
 
@@ -60,14 +67,35 @@ public class ComanderaViewModel
     public List<RecetaCatalogoItem> Catalogo { get; set; } = new();
     public CarritoComanda Carrito { get; set; } = new();
 
-    /// <summary>Responsable resuelto por sector para cada ítem del carrito.</summary>
-    public Dictionary<int, string> Responsables { get; set; } = new();
+    /// <summary>Responsable de cada receta del carrito: el elegido, o el de su sector.</summary>
+    public Dictionary<int, ResponsableAsignado> Responsables { get; set; } = new();
+
+    /// <summary>Todas las personas, para cambiar quién hace una receta.</summary>
+    public List<ResponsableOpcion> Opciones { get; set; } = new();
 
     /// <summary>Ingredientes de cada receta del carrito, para los selects del modal.</summary>
     public Dictionary<int, List<IngredienteEscaladoItem>> IngredientesPorItem { get; set; } = new();
 
     /// <summary>Lo que anda mal en el pedido tal como está, antes de generarlo.</summary>
     public RevisionComanda Revision { get; set; } = new();
+}
+
+/// <summary>Quién va a hacer una receta del carrito y si lo eligió el cocinero.</summary>
+public class ResponsableAsignado
+{
+    public int IdPersona { get; set; }
+    public string Nombre { get; set; } = string.Empty;
+
+    /// <summary>True si se cambió a mano; false si salió del sector de la receta.</summary>
+    public bool Elegido { get; set; }
+}
+
+/// <summary>Una persona que se puede elegir como responsable de una receta.</summary>
+public class ResponsableOpcion
+{
+    public int IdPersona { get; set; }
+    public string Nombre { get; set; } = string.Empty;
+    public List<int> IdsSectores { get; set; } = new();
 }
 
 /// <summary>

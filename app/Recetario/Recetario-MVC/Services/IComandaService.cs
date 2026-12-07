@@ -19,8 +19,11 @@ public interface IComandaService
     /// <summary>Ingredientes que la receta tiene hoy (para elegir cuál sustituir o quitar).</summary>
     Task<List<IngredienteEscaladoItem>> ListarIngredientesDeRecetaAsync(int idReceta);
 
-    /// <summary>Responsable resuelto por sector para cada receta del carrito.</summary>
-    Task<Dictionary<int, string>> ResolverResponsablesAsync(CarritoComanda carrito);
+    /// <summary>Responsable de cada receta del carrito: el que se eligió, o el de su sector.</summary>
+    Task<Dictionary<int, ResponsableAsignado>> ResolverResponsablesAsync(CarritoComanda carrito);
+
+    /// <summary>Todas las personas cargadas, para elegir quién hace una receta.</summary>
+    Task<List<ResponsableOpcion>> ListarResponsablesPosiblesAsync();
 
     /// <summary>
     /// Faltantes de stock y recetas incompletas del pedido tal como está, sin

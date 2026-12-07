@@ -41,6 +41,7 @@ public class ComandasController : Controller
             Catalogo = await _comandas.ListarCatalogoAsync(busqueda, clasificacion),
             Carrito = carrito,
             Responsables = await _comandas.ResolverResponsablesAsync(carrito),
+            Opciones = await _comandas.ListarResponsablesPosiblesAsync(),
             // Se avisa mientras se arma, no al apretar generar
             Revision = await _comandas.RevisarAsync(carrito)
         };
@@ -206,6 +207,25 @@ public class ComandasController : Controller
 
         CarritoSesion.Guardar(HttpContext.Session, carrito);
         TempData["Exito"] = "Modificación agregada a la receta.";
+        return RedirectToAction(nameof(Comandera));
+    }
+
+    /// <summary>Cambia quién hace una receta del carrito; sin persona vuelve al responsable del sector.</summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ElegirResponsable(int idReceta, int? idPersona)
+    {
+        var carrito = CarritoSesion.Obtener(HttpContext.Session);
+        var item = carrito.Items.FirstOrDefault(i => i.IdReceta == idReceta);
+
+        if (item is not null)
+        {
+            var personas = await _comandas.ListarResponsablesPosiblesAsync();
+            // Una persona que no existe no se guarda: el id viene del navegador
+            item.IdPersonaElegida = personas.Any(p => p.IdPersona == idPersona) ? idPersona : null;
+            CarritoSesion.Guardar(HttpContext.Session, carrito);
+        }
+
         return RedirectToAction(nameof(Comandera));
     }
 

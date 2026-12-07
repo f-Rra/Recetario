@@ -153,6 +153,73 @@ public class ComandaServiceTests
     }
 
     [Fact]
+    public async Task ElCocineroPuedeElegirQuienHaceUnaReceta_YLaComandaQuedaASuNombre()
+    {
+        using var context = CrearContexto();
+        context.Personas.Add(new Persona { IdPersona = 2, Nombre = "Ana", Apellido = "Ruiz" }); // sin sector
+        context.SaveChanges();
+        var servicio = new ComandaService(context, RelojDePrueba.Cualquiera());
+        var noquis = ItemNoquis();
+        noquis.IdPersonaElegida = 2;
+        var carrito = Carrito(6, noquis, ItemDecoracion());
+
+        var responsables = await servicio.ResolverResponsablesAsync(carrito);
+
+        Assert.True(responsables[Noquis].Elegido);
+        Assert.Equal("Ana Ruiz", responsables[Noquis].Nombre);
+        // La decoración no cambió: sigue con el responsable de siempre y no figura como elegida a mano
+        Assert.False(responsables[Decoracion].Elegido);
+
+        var resultado = await servicio.GenerarAsync(carrito, "u1");
+
+        Assert.True(resultado.Ok);
+        var comandas = await context.Comandas.Include(c => c.Receta).ToListAsync();
+        Assert.Equal(2, comandas.Single(c => c.IdReceta == Noquis).IdPersona);
+        Assert.Contains(resultado.Secciones, s => s.Receta == "Ñoquis" && s.Responsable == "Ana Ruiz");
+    }
+
+    [Fact]
+    public async Task SinEleccion_ElResponsableEsElDelSector_YNoFiguraComoElegido()
+    {
+        using var context = CrearContexto();
+        var servicio = new ComandaService(context, RelojDePrueba.Cualquiera());
+
+        var responsables = await servicio.ResolverResponsablesAsync(Carrito(6, ItemNoquis()));
+
+        Assert.Equal("María López", responsables[Noquis].Nombre);
+        Assert.False(responsables[Noquis].Elegido);
+    }
+
+    [Fact]
+    public async Task UnResponsableElegidoQueYaNoExiste_SeIgnora_YVaElDelSector()
+    {
+        using var context = CrearContexto();
+        var servicio = new ComandaService(context, RelojDePrueba.Cualquiera());
+        var noquis = ItemNoquis();
+        noquis.IdPersonaElegida = 999;
+
+        var responsables = await servicio.ResolverResponsablesAsync(Carrito(6, noquis));
+
+        Assert.Equal("María López", responsables[Noquis].Nombre);
+        Assert.False(responsables[Noquis].Elegido);
+    }
+
+    [Fact]
+    public async Task LasOpcionesDeResponsable_SonTodasLasPersonasConSusSectores()
+    {
+        using var context = CrearContexto();
+        context.Personas.Add(new Persona { IdPersona = 2, Nombre = "Ana", Apellido = "Ruiz" });
+        context.SaveChanges();
+        var servicio = new ComandaService(context, RelojDePrueba.Cualquiera());
+
+        var opciones = await servicio.ListarResponsablesPosiblesAsync();
+
+        Assert.Equal(new[] { "María López", "Ana Ruiz" }.Order(), opciones.Select(o => o.Nombre).Order());
+        Assert.Equal(new[] { 1 }, opciones.Single(o => o.IdPersona == 1).IdsSectores);
+        Assert.Empty(opciones.Single(o => o.IdPersona == 2).IdsSectores);
+    }
+
+    [Fact]
     public async Task Sustitucion_ConsumeElReemplazoYNoElOriginal()
     {
         using var context = CrearContexto();

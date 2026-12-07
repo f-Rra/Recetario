@@ -106,9 +106,37 @@
                 <div class="cmd-item">
                     <div class="cmd-item-nombre">@item.Nombre</div>
                     <div class="cmd-item-linea">
-                        <span>
+                        <span class="cmd-item-sector">
                             @item.Clasificacion ·
-                            @(Model.Responsables.TryGetValue(item.IdReceta, out var resp) ? resp : "sin responsable")
+                            @if (Model.Responsables.TryGetValue(item.IdReceta, out var resp))
+                            {
+                                @* Cambiar quién la hace: los opcionales se reparten según el día *@
+                                <form asp-action="ElegirResponsable" method="post" class="d-inline">
+                                    <input type="hidden" name="idReceta" value="@item.IdReceta" />
+                                    <select name="idPersona" class="cmd-responsable" aria-label="Responsable de @item.Nombre"
+                                            onchange="this.form.submit()">
+                                        <option value="" selected="@(!resp.Elegido)">
+                                            @(resp.Elegido ? "Por sector" : resp.Nombre)
+                                        </option>
+                                        <optgroup label="Cubren este sector">
+                                            @foreach (var op in Model.Opciones.Where(o => o.IdsSectores.Contains(item.IdClasificacion)))
+                                            {
+                                                <option value="@op.IdPersona" selected="@(resp.Elegido && resp.IdPersona == op.IdPersona)">@op.Nombre</option>
+                                            }
+                                        </optgroup>
+                                        <optgroup label="Otras personas">
+                                            @foreach (var op in Model.Opciones.Where(o => !o.IdsSectores.Contains(item.IdClasificacion)))
+                                            {
+                                                <option value="@op.IdPersona" selected="@(resp.Elegido && resp.IdPersona == op.IdPersona)">@op.Nombre</option>
+                                            }
+                                        </optgroup>
+                                    </select>
+                                </form>
+                            }
+                            else
+                            {
+                                <text>sin responsable</text>
+                            }
                         </span>
                         <span class="cmd-item-acciones">
                             <button type="button" class="btn-modificar" title="Modificar ingredientes"

@@ -578,6 +578,17 @@ td.num + td {
   gap: 4px;
 }
 
+.cmd-responsable {
+  border: 0;
+  border-bottom: 1px dashed var(--sx-gris-suave);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0 2px;
+  max-width: 11em;
+  cursor: pointer;
+}
+
 .cmd-item-acciones {
   margin-left: auto;
   display: flex;
