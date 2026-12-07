@@ -11,7 +11,9 @@ Sistema de recetas, stock y comandas para cocina. Nació como trabajo práctico 
 ## Funcionalidades
 
 - **Recetas** con sus ingredientes (cantidad neta, rendimiento y bruta) y el procedimiento paso a paso.
-- **Comandas con stock automático**: se elige la receta y los comensales, se pueden sustituir, sumar o sacar ingredientes, y el stock se descuenta solo. La comanda sale en PDF.
+- **Comandas con stock automático**: se elige la receta y los comensales, se pueden sustituir, sumar o sacar ingredientes, y el stock se descuenta solo. La comanda sale en PDF, una hoja por receta.
+- **Sectores y responsables**: la cocina se organiza por sectores (entrada, plato principal, guarnición, parrilla…) y una persona puede cubrir varios. Al armar la comanda se puede cambiar quién hace cada receta.
+- **Comensales por receta**: no todos eligen todo, así que cada receta tiene su estimado, sugerido a partir de qué parte de los comensales suele elegirla.
 - **Stock auditado**: cada entrada, salida o ajuste queda como un movimiento con usuario y fecha, y el dashboard avisa qué ingredientes están por agotarse.
 - **Ingredientes** con su depósito, su stock y su mínimo, y las recetas donde se usan.
 - **Dos perfiles**: administrador y cocina, con permisos distintos.
@@ -43,12 +45,14 @@ erDiagram
     INGREDIENTE ||--o{ MOVIMIENTO_STOCK : mueve
     RECETA ||--o{ COMANDA : "se cocina en"
     PERSONA ||--o{ COMANDA : "es responsable de"
+    PERSONA }o--o{ CLASIFICACION : "cubre sectores"
     COMANDA ||--o{ MODIFICACION : "se modifica con"
 
     RECETA {
         string Codigo
         string Nombre
         int PorcionesBase
+        int PorcentajeEleccion "nulo: qué parte de los comensales la elige"
     }
     INGREDIENTE {
         string Descripcion
@@ -102,7 +106,7 @@ El porqué de cada una está en [`docs/decisiones-tecnicas.md`](docs/decisiones-
 
 ## Tests y CI
 
-186 tests de xUnit sobre comandas, stock (incluida la concurrencia), dashboard, el manejo de la hora, los permisos de cada pantalla y la generación de los PDF. Corren en cada push con GitHub Actions.
+223 tests de xUnit sobre comandas, stock (incluida la concurrencia), dashboard, el manejo de la hora, los permisos de cada pantalla y la generación de los PDF. Corren en cada push con GitHub Actions.
 
 ## Autor
 

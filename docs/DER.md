@@ -1,6 +1,6 @@
 # Modelo de datos
 
-Diagrama entidad-relación de Recetario, armado a partir del modelo de EF Core (el último snapshot de las migraciones). Muestra las doce tablas del negocio y las tres de ASP.NET Core Identity que la aplicación usa para los usuarios y sus roles.
+Diagrama entidad-relación de Recetario, armado a partir del modelo de EF Core (el último snapshot de las migraciones). Muestra las trece tablas del negocio y las tres de ASP.NET Core Identity que la aplicación usa para los usuarios y sus roles.
 
 ```mermaid
 erDiagram
@@ -24,7 +24,8 @@ erDiagram
     INGREDIENTE ||--o{ MOVIMIENTO_STOCK : "mueve"
     UNIDAD ||--o{ MOVIMIENTO_STOCK : "mide"
     ASPNETUSERS ||--o{ MOVIMIENTO_STOCK : "registra"
-    CLASIFICACION |o--o{ PERSONA : "clasifica"
+    CLASIFICACION ||--o{ PERSONA_SECTOR : "tiene responsables"
+    PERSONA ||--o{ PERSONA_SECTOR : "cubre"
     RECETA ||--o{ PROCEDIMIENTO : "se hace en pasos"
     CLASIFICACION ||--o{ RECETA : "agrupa"
 
@@ -112,9 +113,12 @@ erDiagram
         int IdPersona PK
         nvarchar(100) Apellido
         nvarchar(150) Email "nulo"
-        int IdClasificacion FK "nulo"
         nvarchar(100) Nombre
         nvarchar(20) Telefono "nulo"
+    }
+    PERSONA_SECTOR {
+        int IdPersona PK, FK
+        int IdClasificacion PK, FK "el sector (PersonasSectores)"
     }
     PROCEDIMIENTO {
         int IdProcedimiento PK
@@ -129,6 +133,7 @@ erDiagram
         int IdClasificacion FK
         nvarchar(100) Nombre
         int PorcionesBase
+        int PorcentajeEleccion "nulo, de 1 a 100: qué parte de los comensales la suele elegir"
     }
     UNIDAD {
         int IdUnidad PK
@@ -145,9 +150,10 @@ erDiagram
 | `CHECK` en las cantidades y las porciones | `COMANDA`, `INGREDIENTE_RECETA`, `MODIFICACION`, `MOVIMIENTO_STOCK`, `PROCEDIMIENTO`, `RECETA` | Siempre mayores que cero. La única excepción es el movimiento de ajuste, que admite cero ("conté y no queda nada") |
 | `CHECK (StockMinimo >= 0)` | `INGREDIENTE` | El stock mínimo no puede ser negativo |
 | `CHECK (Rendimiento > 0 AND Rendimiento <= 100)` | `INGREDIENTE_RECETA` | El rendimiento es un porcentaje |
+| `CHECK (PorcentajeEleccion IS NULL OR PorcentajeEleccion BETWEEN 1 AND 100)` | `RECETA` | Es un porcentaje, o no se sabe |
 | Token de concurrencia en `StockActual` | `INGREDIENTE` | Si dos comandas tocan el stock a la vez, EF lo detecta y reintenta |
 | Claves foráneas con `ON DELETE RESTRICT` | Todas, salvo las de abajo | La base no deja borrar algo que tiene historial |
-| `ON DELETE CASCADE` | `INGREDIENTE_COMANDA` → `COMANDA`, `INGREDIENTE_RECETA` → `RECETA`, `MODIFICACION` → `COMANDA`, `PASO_COMANDA` → `COMANDA`, `PROCEDIMIENTO` → `RECETA` | Lo que cuelga de una receta o una comanda se va con ella |
+| `ON DELETE CASCADE` | `INGREDIENTE_COMANDA` → `COMANDA`, `INGREDIENTE_RECETA` → `RECETA`, `MODIFICACION` → `COMANDA`, `PASO_COMANDA` → `COMANDA`, `PROCEDIMIENTO` → `RECETA`, `PERSONA_SECTOR` → `PERSONA` | Lo que cuelga de una receta, una comanda o una persona se va con ella |
 
 Las cantidades llevan cuatro decimales (`decimal(10,4)`), y el rendimiento, dos (`decimal(5,2)`).
 

@@ -10,7 +10,13 @@ Un servidor en la nube corre en UTC, tres horas adelantado. Toda la aplicación 
 
 ## La lógica en servicios
 
-La lógica de negocio vive en `Services/`, con interfaces e inyección de dependencias; los controladores son delgados. Los servicios críticos (comandas y stock) están cubiertos por tests. Son **186** en total, corren en cada push y, entre otras cosas, verifican paridad con el sistema original, los permisos de cada pantalla y que los PDF se dibujen.
+La lógica de negocio vive en `Services/`, con interfaces e inyección de dependencias; los controladores son delgados. Los servicios críticos (comandas y stock) están cubiertos por tests. Son **223** en total, corren en cada push y, entre otras cosas, verifican paridad con el sistema original, los permisos de cada pantalla y que los PDF se dibujen.
+
+## Sectores y comensales como en una cocina de catering
+
+El modelo sigue cómo se trabaja de verdad. Una persona puede cubrir varios sectores (el cocinero del plato principal tiene ayudantes que hacen las guarniciones y los opcionales), así que la relación es de muchos a muchos, con la tabla `PersonasSectores`. La migración copia lo que ya había antes de borrar la columna vieja, y se probó hacia arriba y hacia abajo con datos.
+
+Al armar la comanda se puede cambiar quién hace cada receta (por defecto, el primero que cubre su sector) y para cuántos comensales. No todos eligen todo, así que cada receta tiene su estimado; si no se carga, se sugiere la parte que suele elegirla (`PorcentajeEleccion`) de los que ingresaron hoy, redondeada para arriba. Ese estimado define las cantidades, el stock que se descuenta, la revisión de faltantes y las porciones guardadas en la comanda.
 
 ## Sin claves en el repositorio
 
@@ -18,7 +24,7 @@ La clave del administrador inicial sale de `DefaultAdmin:Password` (user-secrets
 
 ## Una base de demostración reproducible
 
-Docker Compose levanta la aplicación con su propia base de SQL Server, y un script de datos de ejemplo (`scripts/Datos_Demo_MVC.sql`) la llena con 27 ingredientes, 6 recetas con su procedimiento.
+Docker Compose levanta la aplicación con su propia base de SQL Server, y un script de datos de ejemplo (`scripts/Datos_Demo_MVC.sql`) la llena con 32 ingredientes, 10 recetas con su procedimiento y 7 responsables repartidos en los sectores.
 
 ## La migración desde WinForms
 
