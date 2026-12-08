@@ -15,8 +15,12 @@ public interface IEntregaService
     Task<ResultadoEntrega> ConfirmarAsync(int idComanda, int? comensales);
 
     /// <summary>
-    /// Entrega la mercadería de una comanda confirmada y descuenta el stock. Si no alcanza el
-    /// stock de algún ingrediente no cambia nada y devuelve los faltantes.
+    /// Registra la entrega de una comanda confirmada y descuenta el stock por lo que se entregó de
+    /// verdad. <paramref name="entregado"/> trae la cantidad de cada ingrediente de la comanda
+    /// (por su <c>IdIngredienteComanda</c>); lo que no figure se da por entregado tal como se pidió, y
+    /// sin nada se entrega todo lo pedido. Si no alcanza el stock de algún ingrediente no cambia nada
+    /// y devuelve los faltantes.
     /// </summary>
-    Task<ResultadoEntrega> EntregarAsync(int idComanda, string usuarioId);
+    Task<ResultadoEntrega> EntregarAsync(
+        int idComanda, string usuarioId, IReadOnlyDictionary<int, decimal>? entregado = null);
 }

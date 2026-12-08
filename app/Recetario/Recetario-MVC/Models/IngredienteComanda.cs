@@ -13,6 +13,12 @@ public class IngredienteComanda
     public decimal Cantidad { get; set; }
     public int IdUnidad { get; set; }
 
+    /// <summary>
+    /// Lo que la bodega entregó de verdad, que puede no coincidir con lo pedido (un envase cerrado
+    /// de más, un faltante). El stock baja por esto y no por lo calculado. Nulo hasta que se entrega.
+    /// </summary>
+    public decimal? CantidadEntregada { get; set; }
+
     public Comanda Comanda { get; set; } = null!;
     public Ingrediente Ingrediente { get; set; } = null!;
     public Unidad Unidad { get; set; } = null!;

@@ -8,9 +8,14 @@ public class IngredienteComandaConfiguracion : IEntityTypeConfiguration<Ingredie
 {
     public void Configure(EntityTypeBuilder<IngredienteComanda> builder)
     {
-        builder.ToTable("IngredientesComanda");
+        builder.ToTable("IngredientesComanda", t =>
+        {
+            t.HasCheckConstraint("CK_IngredientesComanda_CantidadEntregada",
+                "CantidadEntregada IS NULL OR CantidadEntregada >= 0");
+        });
         builder.HasKey(i => i.IdIngredienteComanda);
         builder.Property(i => i.Cantidad).HasPrecision(10, 4);
+        builder.Property(i => i.CantidadEntregada).HasPrecision(10, 4);
 
         // Sin clave única por (comanda, ingrediente): el mismo ingrediente puede figurar
         // dos veces, por ejemplo si la receta ya lo lleva y además se agrega más

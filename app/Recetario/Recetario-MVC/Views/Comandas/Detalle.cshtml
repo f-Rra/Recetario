@@ -41,14 +41,23 @@
         <span class="text-muted small">Todavía no toca el stock.</span>
     </form>
 }
-else if (Model.Estado == EstadoComanda.Confirmada)
-{
-    @* El stock baja recién acá: cuando la bodega entrega la mercadería *@
-    <form asp-action="Entregar" asp-route-id="@Model.IdComanda" method="post" class="dtc-acciones">
-        <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Registrar entrega</button>
-        <span class="text-muted small">Descuenta el stock de los ingredientes. No se deshace.</span>
-    </form>
+
+@{
+    var seEntrega = Model.Estado == EstadoComanda.Confirmada;
 }
+
+@* El stock baja recién al registrar la entrega, y por lo que se entregó de verdad: cada
+   ingrediente trae lo pedido y se corrige si la bodega entregó otra cantidad (un envase de más) *@
+<form asp-action="Entregar" asp-route-id="@Model.IdComanda" method="post" id="formEntrega">
+    @if (seEntrega)
+    {
+        <div class="dtc-acciones">
+            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Registrar entrega</button>
+            <span class="text-muted small">
+                Descuenta del stock lo que se entregó. Corregí las cantidades si fue otra cosa. No se deshace.
+            </span>
+        </div>
+    }
 
 <div class="dtc-columnas">
     <div class="dtc-tarjeta">
@@ -66,7 +75,27 @@ else if (Model.Estado == EstadoComanda.Confirmada)
                     <div>
                         <span>@ing.Ingrediente</span>
                         <span class="pts"></span>
-                        <span>@FormatoCantidad.Formatear(ing.Cantidad, ing.Unidad)</span>
+                        @if (seEntrega)
+                        {
+                            <span class="dtc-entrega">
+                                <input type="text" inputmode="decimal" name="entregado[@ing.IdIngredienteComanda]"
+                                       value="@ing.Cantidad.ToString("0.####")"
+                                       aria-label="Entregado de @ing.Ingrediente" />
+                                <small>@ing.Unidad</small>
+                            </span>
+                        }
+                        else
+                        {
+                            <span>@FormatoCantidad.Formatear(ing.Cantidad, ing.Unidad)</span>
+                            @if (ing.CantidadEntregada is decimal entregada && entregada != ing.Cantidad)
+                            {
+                                @* Se entregó otra cosa de lo pedido: queda a la vista *@
+                                <span class="dtc-diferencia @(entregada > ing.Cantidad ? "de-mas" : "de-menos")"
+                                      title="Entregado: @FormatoCantidad.Formatear(entregada, ing.Unidad)">
+                                    entregado @FormatoCantidad.Formatear(entregada, ing.Unidad)
+                                </span>
+                            }
+                        }
                     </div>
                 }
             </div>
@@ -108,3 +137,4 @@ else if (Model.Estado == EstadoComanda.Confirmada)
         </div>
     </div>
 </div>
+</form>

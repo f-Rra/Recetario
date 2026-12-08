@@ -216,6 +216,99 @@ public class EntregaServiceTests
         Assert.Equal(9m, (await context.Ingredientes.FindAsync(Harina))!.StockActual); // 30 − 21
     }
 
+    private static async Task<(EntregaService Servicio, int Id, int Fila)> ConfirmadaAsync(ApplicationDbContext context)
+    {
+        var id = await BorradorAsync(context);
+        var servicio = Servicio(context);
+        await servicio.ConfirmarAsync(id, null);
+        var fila = (await context.IngredientesComanda.SingleAsync()).IdIngredienteComanda;
+        return (servicio, id, fila);
+    }
+
+    [Fact]
+    public async Task Entregar_SinCantidades_RegistraLoPedidoComoEntregado()
+    {
+        using var context = CrearContexto();
+        var (servicio, id, _) = await ConfirmadaAsync(context);
+
+        await servicio.EntregarAsync(id, "u1");
+
+        Assert.Equal(1.5m, (await context.IngredientesComanda.SingleAsync()).CantidadEntregada);
+    }
+
+    [Fact]
+    public async Task Entregar_ConOtraCantidad_DescuentaLoEntregadoYNoLoPedido()
+    {
+        using var context = CrearContexto();
+        var (servicio, id, fila) = await ConfirmadaAsync(context);
+
+        // Se pidieron 1,5 kg pero la bodega entregó un envase de 2
+        var resultado = await servicio.EntregarAsync(id, "u1", new Dictionary<int, decimal> { [fila] = 2m });
+
+        Assert.True(resultado.Ok);
+        Assert.Equal(8m, (await context.Ingredientes.FindAsync(Harina))!.StockActual);
+        var fila0 = await context.IngredientesComanda.SingleAsync();
+        Assert.Equal(2m, fila0.CantidadEntregada);
+        Assert.Equal(1.5m, fila0.Cantidad);
+        Assert.Equal(2m, (await context.MovimientosStock.SingleAsync()).Cantidad);
+    }
+
+    [Fact]
+    public async Task Entregar_ConCero_NoDescuentaNiDejaMovimiento()
+    {
+        using var context = CrearContexto();
+        var (servicio, id, fila) = await ConfirmadaAsync(context);
+
+        var resultado = await servicio.EntregarAsync(id, "u1", new Dictionary<int, decimal> { [fila] = 0m });
+
+        Assert.True(resultado.Ok);
+        Assert.Equal(10m, (await context.Ingredientes.FindAsync(Harina))!.StockActual);
+        Assert.Empty(context.MovimientosStock);
+        Assert.Equal(0m, (await context.IngredientesComanda.SingleAsync()).CantidadEntregada);
+        Assert.Equal(EstadoComanda.Entregada, (await context.Comandas.FindAsync(id))!.Estado);
+    }
+
+    [Fact]
+    public async Task Entregar_ConCantidadNegativa_FallaYNoCambiaNada()
+    {
+        using var context = CrearContexto();
+        var (servicio, id, fila) = await ConfirmadaAsync(context);
+
+        var resultado = await servicio.EntregarAsync(id, "u1", new Dictionary<int, decimal> { [fila] = -1m });
+
+        Assert.False(resultado.Ok);
+        Assert.Equal(EstadoComanda.Confirmada, (await context.Comandas.FindAsync(id))!.Estado);
+        Assert.Equal(10m, (await context.Ingredientes.FindAsync(Harina))!.StockActual);
+        Assert.Null((await context.IngredientesComanda.SingleAsync()).CantidadEntregada);
+    }
+
+    [Fact]
+    public async Task Entregar_ConUnaFilaQueNoEsDeLaComanda_Falla()
+    {
+        using var context = CrearContexto();
+        var (servicio, id, _) = await ConfirmadaAsync(context);
+
+        var resultado = await servicio.EntregarAsync(id, "u1", new Dictionary<int, decimal> { [9999] = 1m });
+
+        Assert.False(resultado.Ok);
+        Assert.Equal(EstadoComanda.Confirmada, (await context.Comandas.FindAsync(id))!.Estado);
+        Assert.Equal(10m, (await context.Ingredientes.FindAsync(Harina))!.StockActual);
+    }
+
+    [Fact]
+    public async Task Entregar_MasDeLoQueHayEnStock_FaltaPorLoEntregado()
+    {
+        using var context = CrearContexto();
+        var (servicio, id, fila) = await ConfirmadaAsync(context);
+
+        // Lo pedido (1,5) alcanzaría, pero lo que se quiere entregar (11) no
+        var resultado = await servicio.EntregarAsync(id, "u1", new Dictionary<int, decimal> { [fila] = 11m });
+
+        Assert.False(resultado.Ok);
+        Assert.Equal(11m, Assert.Single(resultado.Faltantes).Necesario);
+        Assert.Equal(10m, (await context.Ingredientes.FindAsync(Harina))!.StockActual);
+    }
+
     [Fact]
     public async Task Entregar_UnaQueNoExiste_Falla()
     {

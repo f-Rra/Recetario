@@ -374,6 +374,10 @@ namespace RecetarioMVC.Migrations
                         .HasPrecision(10, 4)
                         .HasColumnType("decimal(10,4)");
 
+                    b.Property<decimal?>("CantidadEntregada")
+                        .HasPrecision(10, 4)
+                        .HasColumnType("decimal(10,4)");
+
                     b.Property<int>("IdComanda")
                         .HasColumnType("int");
 
@@ -391,7 +395,10 @@ namespace RecetarioMVC.Migrations
 
                     b.HasIndex("IdUnidad");
 
-                    b.ToTable("IngredientesComanda", (string)null);
+                    b.ToTable("IngredientesComanda", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_IngredientesComanda_CantidadEntregada", "CantidadEntregada IS NULL OR CantidadEntregada >= 0");
+                        });
                 });
 
             modelBuilder.Entity("RecetarioMVC.Models.IngredienteReceta", b =>

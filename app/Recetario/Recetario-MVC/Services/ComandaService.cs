@@ -744,9 +744,11 @@ public class ComandaService : IComandaService
             .OrderBy(ic => ic.IdIngredienteComanda)
             .Select(ic => new IngredienteEscaladoItem
             {
+                IdIngredienteComanda = ic.IdIngredienteComanda,
                 IdIngrediente = ic.IdIngrediente,
                 Ingrediente = ic.Ingrediente.Descripcion,
                 Cantidad = ic.Cantidad,
+                CantidadEntregada = ic.CantidadEntregada,
                 Unidad = ic.Unidad.Abreviatura
             })
             .ToListAsync();

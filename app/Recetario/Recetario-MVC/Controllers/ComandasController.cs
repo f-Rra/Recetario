@@ -362,10 +362,17 @@ public class ComandasController : Controller
     /// <summary>Entrega la mercadería y descuenta el stock.</summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Entregar(int id)
+    public async Task<IActionResult> Entregar(int id, Dictionary<int, decimal>? entregado)
     {
+        // Una cantidad que no se pudo leer (texto, signo) no se interpreta: se pide de nuevo
+        if (!ModelState.IsValid)
+        {
+            TempData["Error"] = "Revisá las cantidades entregadas: alguna no es un número.";
+            return RedirectToAction(nameof(Detalle), new { id });
+        }
+
         var usuarioId = _userManager.GetUserId(User)!;
-        var resultado = await _entregas.EntregarAsync(id, usuarioId);
+        var resultado = await _entregas.EntregarAsync(id, usuarioId, entregado);
 
         if (resultado.Faltantes.Count > 0)
             TempData["Error"] = "No hay stock suficiente: " +

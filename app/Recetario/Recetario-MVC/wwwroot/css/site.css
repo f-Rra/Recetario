@@ -956,6 +956,29 @@ td.num + td {
   margin: 0 8px 4px;
 }
 
+.dtc-entrega {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.dtc-entrega input {
+  width: 5.5em;
+  text-align: right;
+  padding: 1px 6px;
+  border: 1px solid #B9C9D4;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.dtc-diferencia {
+  margin-left: 8px;
+  font-size: 12px;
+}
+
+.dtc-diferencia.de-mas { color: #2F6B3A; }
+.dtc-diferencia.de-menos { color: #A33A2A; }
+
 .dtc-mod {
   display: inline-block;
   background: var(--sx-celeste-claro);

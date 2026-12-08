@@ -45,6 +45,15 @@ public class IngredienteEscaladoItem
     public string Ingrediente { get; set; } = string.Empty;
     public decimal Cantidad { get; set; }
     public string Unidad { get; set; } = string.Empty;
+
+    /// <summary>La fila de la comanda (solo en el detalle): sobre ella se registra lo entregado.</summary>
+    public int IdIngredienteComanda { get; set; }
+
+    /// <summary>Lo que se entregó de verdad; nulo mientras la comanda no se entregó.</summary>
+    public decimal? CantidadEntregada { get; set; }
+
+    /// <summary>Entregado menos pedido: positivo es de más (un envase cerrado), negativo de menos.</summary>
+    public decimal? Diferencia => CantidadEntregada - Cantidad;
 }
 
 public class ModificacionItem

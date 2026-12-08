@@ -59,14 +59,15 @@ public class EntregaService : IEntregaService
         comanda.Porciones = comensales;
     }
 
-    public async Task<ResultadoEntrega> EntregarAsync(int idComanda, string usuarioId)
+    public async Task<ResultadoEntrega> EntregarAsync(
+        int idComanda, string usuarioId, IReadOnlyDictionary<int, decimal>? entregado = null)
     {
         var resultado = new ResultadoEntrega();
 
         try
         {
             await ReintentoPorConcurrencia.EjecutarAsync(_context, () =>
-                EntregarEnTransaccionAsync(idComanda, usuarioId, resultado));
+                EntregarEnTransaccionAsync(idComanda, usuarioId, entregado, resultado));
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -83,7 +84,8 @@ public class EntregaService : IEntregaService
     /// el guardado, EF lo detecta (StockActual tiene token de concurrencia), la transacción se
     /// deshace y ReintentoPorConcurrencia vuelve a llamar acá, con el stock actualizado.
     /// </summary>
-    private async Task EntregarEnTransaccionAsync(int idComanda, string usuarioId, ResultadoEntrega resultado)
+    private async Task EntregarEnTransaccionAsync(
+        int idComanda, string usuarioId, IReadOnlyDictionary<int, decimal>? entregado, ResultadoEntrega resultado)
     {
         var estrategia = _context.Database.CreateExecutionStrategy();
         await estrategia.ExecuteAsync(async () =>
@@ -112,11 +114,34 @@ public class EntregaService : IEntregaService
                 return;
             }
 
-            // Lo que pide la comanda, sumado por ingrediente: dos ingredientes iguales en la misma
-            // comanda (una sustitución que cae sobre otro de la receta) se controlan juntos
+            // Lo que se entregó de cada fila: lo que informó la bodega o, si no informó, lo pedido
+            var porFila = new Dictionary<int, decimal>();
+            foreach (var ingredienteComanda in comanda.Ingredientes)
+            {
+                var cantidad = entregado is not null && entregado.TryGetValue(ingredienteComanda.IdIngredienteComanda, out var informada)
+                    ? informada
+                    : ingredienteComanda.Cantidad;
+
+                if (cantidad < 0)
+                {
+                    resultado.Error = $"La cantidad entregada de {ingredienteComanda.Ingrediente.Descripcion} no puede ser negativa.";
+                    return;
+                }
+
+                porFila[ingredienteComanda.IdIngredienteComanda] = cantidad;
+            }
+
+            if (entregado is not null && entregado.Keys.Any(id => !porFila.ContainsKey(id)))
+            {
+                resultado.Error = "Hay ingredientes que no pertenecen a esta comanda.";
+                return;
+            }
+
+            // Lo que sale del stock, sumado por ingrediente: dos filas del mismo ingrediente en la
+            // misma comanda (una sustitución que cae sobre otro de la receta) se controlan juntas
             var requerido = comanda.Ingredientes
                 .GroupBy(i => i.IdIngrediente)
-                .ToDictionary(g => g.Key, g => g.Sum(i => i.Cantidad));
+                .ToDictionary(g => g.Key, g => g.Sum(i => porFila[i.IdIngredienteComanda]));
 
             var faltantes = new List<FaltanteStock>();
             foreach (var (idIngrediente, cantidad) in requerido)
@@ -144,11 +169,18 @@ public class EntregaService : IEntregaService
 
             foreach (var ingredienteComanda in comanda.Ingredientes)
             {
+                var cantidad = porFila[ingredienteComanda.IdIngredienteComanda];
+                ingredienteComanda.CantidadEntregada = cantidad;
+
+                // Algo entregado en cero no se mueve: el movimiento exige una cantidad mayor a cero
+                if (cantidad == 0)
+                    continue;
+
                 _context.MovimientosStock.Add(new MovimientoStock
                 {
                     IdIngrediente = ingredienteComanda.IdIngrediente,
                     Tipo = TipoMovimiento.Salida,
-                    Cantidad = ingredienteComanda.Cantidad,
+                    Cantidad = cantidad,
                     IdUnidad = ingredienteComanda.IdUnidad,
                     Fecha = _reloj.Ahora(),
                     UsuarioId = usuarioId,
@@ -157,7 +189,7 @@ public class EntregaService : IEntregaService
 
                 // La misma entidad que se validó arriba: si el stock cambió desde que se leyó,
                 // este guardado falla en lugar de pisar el cambio
-                ingredienteComanda.Ingrediente.StockActual -= ingredienteComanda.Cantidad;
+                ingredienteComanda.Ingrediente.StockActual -= cantidad;
             }
 
             // Primero el stock, que es lo que puede chocar con otra persona; recién después el estado.
