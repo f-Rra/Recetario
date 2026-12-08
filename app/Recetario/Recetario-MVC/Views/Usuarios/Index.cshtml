@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = "Usuarios";
     ViewData["SinTitulo"] = true; // los títulos de cada rol ubican solos
-    var total = Model.Administradores.Count + Model.Cocina.Count + Model.SinRol.Count;
+    var total = Model.Administradores.Count + Model.Cocina.Count + Model.Bodega.Count + Model.SinRol.Count;
 }
 
 <div class="filtros-cocina">
@@ -16,7 +16,7 @@
     </button>
 </div>
 
-@* Los dos roles lado a lado: se ve de un vistazo cuánta gente puede administrar *@
+@* Los roles lado a lado: se ve de un vistazo cuánta gente puede administrar *@
 <div class="usr-columnas">
     <div>
         <h4 class="usr-titulo">ADMINISTRADORES · @Model.Administradores.Count</h4>
@@ -32,6 +32,17 @@
             <p class="text-muted small">Nadie de cocina todavía: sin usuarios acá, nadie puede armar comandas.</p>
         }
         @foreach (var usuario in Model.Cocina)
+        {
+            <partial name="_Usuario" model="usuario" />
+        }
+    </div>
+    <div>
+        <h4 class="usr-titulo">BODEGA · @Model.Bodega.Count</h4>
+        @if (Model.Bodega.Count == 0)
+        {
+            <p class="text-muted small">Nadie de bodega todavía: el bodeguero entrega la mercadería desde el celular.</p>
+        }
+        @foreach (var usuario in Model.Bodega)
         {
             <partial name="_Usuario" model="usuario" />
         }
@@ -96,6 +107,7 @@
                             <select asp-for="Nuevo.Rol" class="form-select">
                                 <option value="">Elegí un rol…</option>
                                 <option value="@DbSeeder.RolCocina">Cocina — arma comandas</option>
+                                <option value="@DbSeeder.RolBodeguero">Bodeguero — entrega la mercadería</option>
                                 <option value="@DbSeeder.RolAdmin">Admin — gestiona todo</option>
                             </select>
                             <span asp-validation-for="Nuevo.Rol" class="text-danger"></span>

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using RecetarioMVC.Data;
 using RecetarioMVC.Helpers;
 using RecetarioMVC.Models;
 using RecetarioMVC.Services;
@@ -11,7 +12,7 @@ using RecetarioMVC.ViewModels;
 
 namespace RecetarioMVC.Controllers;
 
-[Authorize] // Cocina y Admin
+[Authorize(Roles = DbSeeder.AdminYCocina)]
 public class ComandasController : Controller
 {
     private const string ClavePdfPendiente = "ComanderaPdfPendiente";

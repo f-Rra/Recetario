@@ -7,8 +7,8 @@ using RecetarioMVC.ViewModels;
 
 namespace RecetarioMVC.Controllers;
 
-// Index y Detalle son de consulta (Cocina incluida); el resto exige Admin
-[Authorize]
+// Index y Detalle son de consulta (Cocina incluida); el resto exige Admin. El bodeguero no entra
+[Authorize(Roles = DbSeeder.AdminYCocina)]
 public class RecetasController : Controller
 {
     private readonly IRecetaService _recetas;

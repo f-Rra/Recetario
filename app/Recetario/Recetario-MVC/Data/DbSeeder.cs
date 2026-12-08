@@ -9,6 +9,12 @@ public static class DbSeeder
     public const string RolAdmin = "Admin";
     public const string RolCocina = "Cocina";
 
+    // El bodeguero tiene su propio perfil: entrega la mercadería desde el celular y no ve nada más
+    public const string RolBodeguero = "Bodeguero";
+
+    // Las pantallas de la cocina (comandas, recetas, stock) las ven Admin y Cocina, pero no Bodeguero
+    public const string AdminYCocina = RolAdmin + "," + RolCocina;
+
     // Los sectores de la cocina. Se agregan los que falten por nombre, así una base que ya existía
     // recibe los sectores nuevos sin tocar los que tiene (las recetas y las personas los referencian)
     public static readonly string[] Sectores =
@@ -34,7 +40,7 @@ public static class DbSeeder
 
     private static async Task SeedRolesAsync(RoleManager<IdentityRole> roleManager)
     {
-        foreach (var rol in new[] { RolAdmin, RolCocina })
+        foreach (var rol in new[] { RolAdmin, RolCocina, RolBodeguero })
         {
             if (!await roleManager.RoleExistsAsync(rol))
                 await roleManager.CreateAsync(new IdentityRole(rol));

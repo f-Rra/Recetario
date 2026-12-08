@@ -84,7 +84,7 @@ public class PermisosDeLosControladoresTests
         // puede mirar, pero no modificar.
         if (controlador == typeof(ComandasController))
         {
-            Assert.All(Acciones(controlador), m => Assert.True(PideIngresar(controlador, m)));
+            Assert.All(Acciones(controlador), m => Assert.Equal(DbSeeder.AdminYCocina, RolesQuePide(controlador, m)));
             return;
         }
 
@@ -93,6 +93,24 @@ public class PermisosDeLosControladoresTests
             Assert.True(RolesQuePide(controlador, m) == DbSeeder.RolAdmin,
                 $"{Nombre(controlador)}.{m.Name} modifica datos y no pide el rol Admin.");
         }
+    }
+
+    // Un [Authorize] a secas deja pasar a cualquiera que haya ingresado, y con el bodeguero eso
+    // ya no alcanza: tiene que pedir roles. Las excepciones son las de cuenta (cambiar la propia
+    // contraseña, salir) y el inicio, que cada uno deriva a su pantalla.
+    [Fact]
+    public void ElBodeguero_NoEntraANingunaPantallaDeLaCocina()
+    {
+        var abiertasAlBodeguero = (from c in Controladores()
+                                   where Nombre(c) is not ("Acceso" or "Home")
+                                   from m in Acciones(c)
+                                   where !EsAnonima(c, m)
+                                   let roles = RolesQuePide(c, m)
+                                   where roles is null || roles.Split(',').Contains(DbSeeder.RolBodeguero)
+                                   select $"{Nombre(c)}.{m.Name}")
+                                  .ToList();
+
+        Assert.Empty(abiertasAlBodeguero);
     }
 
     [Fact]

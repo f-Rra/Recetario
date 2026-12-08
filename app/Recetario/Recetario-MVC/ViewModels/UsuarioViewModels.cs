@@ -60,6 +60,9 @@ public class UsuariosPaginaViewModel
     public List<UsuarioListaViewModel> Administradores { get; set; } = new();
     public List<UsuarioListaViewModel> Cocina { get; set; } = new();
 
+    /// <summary>Bodegueros: entregan la mercadería desde el celular.</summary>
+    public List<UsuarioListaViewModel> Bodega { get; set; } = new();
+
     /// <summary>Cuentas sin rol: no pueden hacer nada hasta que se les asigne uno.</summary>
     public List<UsuarioListaViewModel> SinRol { get; set; } = new();
 

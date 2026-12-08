@@ -9,8 +9,8 @@ using RecetarioMVC.ViewModels;
 
 namespace RecetarioMVC.Controllers;
 
-// Consulta para ambos roles; registrar movimientos sigue siendo de Admin
-[Authorize]
+// Consulta para Admin y Cocina; registrar movimientos sigue siendo de Admin. El bodeguero no entra
+[Authorize(Roles = DbSeeder.AdminYCocina)]
 public class StockController : Controller
 {
     private readonly IStockService _stock;

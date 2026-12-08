@@ -65,6 +65,19 @@ public class DbSeederTests
     }
 
     [Fact]
+    public async Task SeSiembranLosTresRoles_IncluidoElBodeguero()
+    {
+        using var servicios = CrearServicios(ConClave("ClaveDePrueba1"));
+
+        await DbSeeder.SeedAsync(servicios);
+
+        var roles = servicios.GetRequiredService<RoleManager<IdentityRole>>();
+        Assert.True(await roles.RoleExistsAsync(DbSeeder.RolAdmin));
+        Assert.True(await roles.RoleExistsAsync(DbSeeder.RolCocina));
+        Assert.True(await roles.RoleExistsAsync(DbSeeder.RolBodeguero));
+    }
+
+    [Fact]
     public async Task ConClaveConfigurada_TambienCargaLosCatalogosBase()
     {
         using var servicios = CrearServicios(ConClave("ClaveDePrueba1"));
