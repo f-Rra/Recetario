@@ -15,6 +15,9 @@ public static class DbSeeder
     // Las pantallas de la cocina (comandas, recetas, stock) las ven Admin y Cocina, pero no Bodeguero
     public const string AdminYCocina = RolAdmin + "," + RolCocina;
 
+    // La pantalla de entregas del celular: el bodeguero, y el Admin que quiera ver lo mismo
+    public const string AdminYBodeguero = RolAdmin + "," + RolBodeguero;
+
     // Los sectores de la cocina. Se agregan los que falten por nombre, así una base que ya existía
     // recibe los sectores nuevos sin tocar los que tiene (las recetas y las personas los referencian)
     public static readonly string[] Sectores =

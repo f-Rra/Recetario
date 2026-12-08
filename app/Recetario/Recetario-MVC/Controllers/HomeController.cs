@@ -19,9 +19,9 @@ public class HomeController : Controller
 
     public async Task<IActionResult> Index()
     {
-        // El bodeguero no tiene nada que hacer acá: todavía no hay una pantalla para él
+        // El bodeguero trabaja en su pantalla de entregas
         if (User.IsInRole(DbSeeder.RolBodeguero))
-            return Forbid();
+            return RedirectToAction("Index", "Bodega");
 
         // Para Cocina la pantalla de trabajo es la comandera
         if (!User.IsInRole(DbSeeder.RolAdmin))

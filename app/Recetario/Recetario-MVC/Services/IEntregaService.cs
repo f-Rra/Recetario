@@ -14,6 +14,9 @@ public interface IEntregaService
     /// </summary>
     Task<ResultadoEntrega> ConfirmarAsync(int idComanda, int? comensales);
 
+    /// <summary>Lo que la bodega tiene que entregar: las comandas confirmadas y cuántas se entregaron hoy.</summary>
+    Task<BodegaViewModel> ObtenerPendientesAsync();
+
     /// <summary>
     /// Registra la entrega de una comanda confirmada y descuenta el stock por lo que se entregó de
     /// verdad. <paramref name="entregado"/> trae la cantidad de cada ingrediente de la comanda

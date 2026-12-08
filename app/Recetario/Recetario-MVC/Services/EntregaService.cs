@@ -59,6 +59,39 @@ public class EntregaService : IEntregaService
         comanda.Porciones = comensales;
     }
 
+    public async Task<BodegaViewModel> ObtenerPendientesAsync()
+    {
+        var hoy = _reloj.Hoy();
+
+        var pendientes = await _context.Comandas
+            .Where(c => c.Estado == EstadoComanda.Confirmada)
+            .OrderBy(c => c.Fecha).ThenBy(c => c.IdComanda)
+            .Select(c => new ComandaPorEntregar
+            {
+                IdComanda = c.IdComanda,
+                Receta = c.Receta.Nombre,
+                Sector = c.Receta.Clasificacion.Nombre,
+                Porciones = c.Porciones,
+                Ingredientes = c.Ingredientes
+                    .OrderBy(i => i.Ingrediente.Deposito).ThenBy(i => i.Ingrediente.Descripcion)
+                    .Select(i => new IngredientePorEntregar
+                    {
+                        IdIngredienteComanda = i.IdIngredienteComanda,
+                        Ingrediente = i.Ingrediente.Descripcion,
+                        Cantidad = i.Cantidad,
+                        Unidad = i.Unidad.Abreviatura,
+                        Deposito = i.Ingrediente.Deposito,
+                        Stock = i.Ingrediente.StockActual
+                    }).ToList()
+            })
+            .ToListAsync();
+
+        var entregadasHoy = await _context.Comandas
+            .CountAsync(c => c.Estado == EstadoComanda.Entregada && c.Fecha == hoy);
+
+        return new BodegaViewModel { Pendientes = pendientes, EntregadasHoy = entregadasHoy };
+    }
+
     public async Task<ResultadoEntrega> EntregarAsync(
         int idComanda, string usuarioId, IReadOnlyDictionary<int, decimal>? entregado = null)
     {

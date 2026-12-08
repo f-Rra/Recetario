@@ -102,7 +102,7 @@ public class PermisosDeLosControladoresTests
     public void ElBodeguero_NoEntraANingunaPantallaDeLaCocina()
     {
         var abiertasAlBodeguero = (from c in Controladores()
-                                   where Nombre(c) is not ("Acceso" or "Home")
+                                   where Nombre(c) is not ("Acceso" or "Home" or "Bodega")
                                    from m in Acciones(c)
                                    where !EsAnonima(c, m)
                                    let roles = RolesQuePide(c, m)
@@ -111,6 +111,16 @@ public class PermisosDeLosControladoresTests
                                   .ToList();
 
         Assert.Empty(abiertasAlBodeguero);
+    }
+
+    // La pantalla del bodeguero es de él y del Admin: la cocina no entrega mercadería
+    [Fact]
+    public void LaPantallaDeBodega_EsDelBodegueroYDelAdmin_NoDeLaCocina()
+    {
+        var bodega = Controladores().Single(c => Nombre(c) == "Bodega");
+
+        Assert.All(Acciones(bodega), m => Assert.Equal(DbSeeder.AdminYBodeguero, RolesQuePide(bodega, m)));
+        Assert.DoesNotContain(DbSeeder.RolCocina, DbSeeder.AdminYBodeguero.Split(','));
     }
 
     [Fact]

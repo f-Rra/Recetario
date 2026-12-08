@@ -221,7 +221,7 @@ public class EntregaServiceTests
         var id = await BorradorAsync(context);
         var servicio = Servicio(context);
         await servicio.ConfirmarAsync(id, null);
-        var fila = (await context.IngredientesComanda.SingleAsync()).IdIngredienteComanda;
+        var fila = (await context.IngredientesComanda.SingleAsync(i => i.IdComanda == id)).IdIngredienteComanda;
         return (servicio, id, fila);
     }
 
@@ -307,6 +307,51 @@ public class EntregaServiceTests
         Assert.False(resultado.Ok);
         Assert.Equal(11m, Assert.Single(resultado.Faltantes).Necesario);
         Assert.Equal(10m, (await context.Ingredientes.FindAsync(Harina))!.StockActual);
+    }
+
+    [Fact]
+    public async Task Pendientes_SoloTraeLasConfirmadas_ConSusIngredientesYElStock()
+    {
+        using var context = CrearContexto();
+        await BorradorAsync(context);                       // borrador: no se entrega todavía
+        var (servicio, id, _) = await ConfirmadaAsync(context);
+
+        var bodega = await servicio.ObtenerPendientesAsync();
+
+        // El primer borrador también es de ñoquis, pero sigue como borrador
+        var pendiente = Assert.Single(bodega.Pendientes);
+        Assert.Equal(id, pendiente.IdComanda);
+        Assert.Equal("Ñoquis", pendiente.Receta);
+        var ingrediente = Assert.Single(pendiente.Ingredientes);
+        Assert.Equal(1.5m, ingrediente.Cantidad);
+        Assert.Equal(10m, ingrediente.Stock);
+        Assert.True(ingrediente.Alcanza);
+    }
+
+    [Fact]
+    public async Task Pendientes_UnaEntregadaSaleDeLaListaYSumaAlContadorDeHoy()
+    {
+        using var context = CrearContexto();
+        var (servicio, id, _) = await ConfirmadaAsync(context);
+        await servicio.EntregarAsync(id, "u1");
+
+        var bodega = await servicio.ObtenerPendientesAsync();
+
+        Assert.Empty(bodega.Pendientes);
+        Assert.Equal(1, bodega.EntregadasHoy);
+    }
+
+    [Fact]
+    public async Task Pendientes_AvisaCuandoElStockNoAlcanza()
+    {
+        using var context = CrearContexto();
+        var id = await BorradorAsync(context, comensales: 200);
+        var servicio = Servicio(context);
+        await servicio.ConfirmarAsync(id, null);
+
+        var ingrediente = Assert.Single((await servicio.ObtenerPendientesAsync()).Pendientes.Single().Ingredientes);
+
+        Assert.False(ingrediente.Alcanza);
     }
 
     [Fact]

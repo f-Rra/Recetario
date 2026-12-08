@@ -1,0 +1,74 @@
+@using RecetarioMVC.Helpers
+@using RecetarioMVC.Models
+@model RecetarioMVC.ViewModels.BodegaViewModel
+@{
+    Layout = "_LayoutBodega";
+    ViewData["Title"] = "Entregas";
+}
+
+<div class="bdg-resumen">
+    <h1>Para entregar</h1>
+    <span>@Model.Pendientes.Count pendientes · @Model.EntregadasHoy entregadas hoy</span>
+</div>
+
+@if (Model.Pendientes.Count == 0)
+{
+    <div class="bdg-vacio">
+        <i class="bi bi-check2-circle"></i>
+        <p>No hay comandas esperando mercadería.</p>
+        <a asp-action="Index" class="btn btn-outline-primary rounded-pill px-4">Actualizar</a>
+    </div>
+}
+
+@foreach (var comanda in Model.Pendientes)
+{
+    @* Cada ingrediente trae lo pedido; destildarlo es "no se entregó" y deja la cantidad en cero.
+       Se puede corregir la cantidad si la bodega entregó otra (un envase de más) *@
+    <form asp-action="Entregar" asp-route-id="@comanda.IdComanda" method="post" class="bdg-comanda">
+        <div class="bdg-comanda-cab">
+            <strong>@comanda.Receta</strong>
+            <span>@comanda.Sector · @comanda.Porciones porciones · #@comanda.IdComanda</span>
+        </div>
+
+        @foreach (var ing in comanda.Ingredientes)
+        {
+            <div class="bdg-ing @(ing.Alcanza ? "" : "sin-stock")">
+                <label class="bdg-tilde">
+                    <input type="checkbox" checked data-pedido="@ing.Cantidad.ToString("0.####")" />
+                    <span>
+                        @ing.Ingrediente
+                        <small>
+                            @(ing.Deposito == Deposito.Camara ? "Cámara" : "Bodega")
+                            @if (!ing.Alcanza)
+                            {
+                                <b> · stock @FormatoCantidad.Formatear(ing.Stock, ing.Unidad)</b>
+                            }
+                        </small>
+                    </span>
+                </label>
+                <span class="bdg-cant">
+                    <input type="text" inputmode="decimal" name="entregado[@ing.IdIngredienteComanda]"
+                           value="@ing.Cantidad.ToString("0.####")"
+                           aria-label="Entregado de @ing.Ingrediente" />
+                    <small>@ing.Unidad</small>
+                </span>
+            </div>
+        }
+
+        <button type="submit" class="btn btn-primary bdg-boton">
+            <i class="bi bi-check2-all"></i> Entregada
+        </button>
+    </form>
+}
+
+@section Scripts {
+    <script>
+        // Destildar un ingrediente pone su cantidad en cero; volver a tildarlo, la pedida
+        document.querySelectorAll(".bdg-tilde input").forEach(function (tilde) {
+            tilde.addEventListener("change", function () {
+                var campo = tilde.closest(".bdg-ing").querySelector(".bdg-cant input");
+                campo.value = tilde.checked ? tilde.dataset.pedido : "0";
+            });
+        });
+    </script>
+}

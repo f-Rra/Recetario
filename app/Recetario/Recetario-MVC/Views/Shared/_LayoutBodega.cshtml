@@ -1,0 +1,44 @@
+@using Microsoft.AspNetCore.Identity
+@using RecetarioMVC.Data
+@inject UserManager<ApplicationUser> UserManager
+@{
+    var usuario = User.Identity?.IsAuthenticated == true
+        ? await UserManager.GetUserAsync(User)
+        : null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Recetario</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @* Sin menú lateral: el bodeguero tiene una sola pantalla y trabaja con el celular en la mano *@
+    <header class="bdg-barra">
+        <a class="bdg-marca" asp-controller="Bodega" asp-action="Index">Recetario <small>Bodega</small></a>
+        <span class="bdg-usuario">@(usuario?.NombreCompleto ?? "")</span>
+        <form asp-controller="Acceso" asp-action="Logout" method="post" class="d-inline">
+            <button type="submit" class="bdg-salir">Salir</button>
+        </form>
+    </header>
+
+    <main role="main" class="bdg-contenido">
+        <partial name="_Alertas" />
+        @RenderBody()
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            var aviso = document.getElementById("toastAviso");
+            if (aviso) new bootstrap.Toast(aviso).show();
+        })();
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
