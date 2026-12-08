@@ -9,6 +9,9 @@ public class Comanda
     public string UsuarioId { get; set; } = string.Empty;
     public int IdPersona { get; set; }
 
+    /// <summary>Una comanda nueva arranca como borrador; las que ya existían quedaron como entregadas.</summary>
+    public EstadoComanda Estado { get; set; } = EstadoComanda.Borrador;
+
     public Receta Receta { get; set; } = null!;
     public ApplicationUser Usuario { get; set; } = null!;
     public Persona Persona { get; set; } = null!;

@@ -74,14 +74,47 @@ public class ComandaServiceTests
         PorcionesBase = 6
     };
 
+    // El stock ya no baja al generar sino al entregar: para probar cuánto baja se recorre el camino
+    // entero (generar, confirmar con los comensales de siempre y entregar)
+    private static async Task<ResultadoGeneracion> GenerarYEntregarAsync(
+        ApplicationDbContext context, ComandaService servicio, CarritoComanda carrito)
+    {
+        var resultado = await servicio.GenerarAsync(carrito, "u1");
+        var entregas = new EntregaService(context, RelojDePrueba.Cualquiera());
+        foreach (var id in resultado.IdsComandas)
+        {
+            Assert.True((await entregas.ConfirmarAsync(id, null)).Ok);
+            var entrega = await entregas.EntregarAsync(id, "u1");
+            Assert.True(entrega.Ok, entrega.Error);
+        }
+
+        return resultado;
+    }
+
     [Fact]
-    public async Task Generar_DescuentaStockEscaladoALosComensales()
+    public async Task Generar_DejaLaComandaEnBorrador_SinTocarElStock()
+    {
+        using var context = CrearContexto();
+        var servicio = new ComandaService(context, RelojDePrueba.Cualquiera());
+
+        var resultado = await servicio.GenerarAsync(Carrito(12, ItemNoquis()), "u1");
+
+        Assert.True(resultado.Ok);
+        Assert.Equal(EstadoComanda.Borrador, (await context.Comandas.SingleAsync()).Estado);
+        Assert.Equal(10m, (await context.Ingredientes.FindAsync(Harina))!.StockActual);
+        Assert.Empty(context.MovimientosStock);
+        // Lo que se va a necesitar queda guardado para la entrega
+        Assert.Equal(1.5m, (await context.IngredientesComanda.SingleAsync()).Cantidad);
+    }
+
+    [Fact]
+    public async Task Entregar_DescuentaElStockEscaladoALosComensales()
     {
         using var context = CrearContexto();
         var servicio = new ComandaService(context, RelojDePrueba.Cualquiera());
 
         // 12 comensales sobre base 6 → factor 2 → 1,25 kg, que redondea a 1,5
-        var resultado = await servicio.GenerarAsync(Carrito(12, ItemNoquis()), "u1");
+        var resultado = await GenerarYEntregarAsync(context, servicio, Carrito(12, ItemNoquis()));
 
         Assert.True(resultado.Ok);
         Assert.Single(resultado.IdsComandas);
@@ -112,7 +145,7 @@ public class ComandaServiceTests
         noquis.Comensales = 12; // estimado propio
         var deco = ItemDecoracion(); // sin estimado: los 6 que ingresaron
 
-        var resultado = await servicio.GenerarAsync(Carrito(6, noquis, deco), "u1");
+        var resultado = await GenerarYEntregarAsync(context, servicio, Carrito(6, noquis, deco));
 
         Assert.True(resultado.Ok);
         var comandas = await context.Comandas.Include(c => c.Receta).ToListAsync();
@@ -177,7 +210,7 @@ public class ComandaServiceTests
         var item = ItemNoquis();
         item.PorcentajeEleccion = 50; // de 24 ingresaron: 12
 
-        var resultado = await servicio.GenerarAsync(Carrito(24, item), "u1");
+        var resultado = await GenerarYEntregarAsync(context, servicio, Carrito(24, item));
 
         Assert.True(resultado.Ok);
         Assert.Equal(12, (await context.Comandas.SingleAsync()).Porciones);
@@ -319,14 +352,14 @@ public class ComandaServiceTests
         using var context = CrearContexto();
         var servicio = new ComandaService(context, RelojDePrueba.Cualquiera());
 
-        var resultado = await servicio.GenerarAsync(
+        var resultado = await GenerarYEntregarAsync(context, servicio,
             Carrito(6, ItemNoquis(new ModificacionCarrito
             {
                 Tipo = TipoModificacion.Sustitucion,
                 IdIngredienteOriginal = Harina,
                 IdIngredienteReemplazo = Integral,
                 Cantidad = null // hereda la cantidad de la receta escalada
-            })), "u1");
+            })));
 
         Assert.True(resultado.Ok);
         Assert.Equal(10m, (await context.Ingredientes.FindAsync(Harina))!.StockActual);      // intacta
@@ -343,12 +376,12 @@ public class ComandaServiceTests
         using var context = CrearContexto();
         var servicio = new ComandaService(context, RelojDePrueba.Cualquiera());
 
-        var resultado = await servicio.GenerarAsync(
+        var resultado = await GenerarYEntregarAsync(context, servicio,
             Carrito(6, ItemNoquis(new ModificacionCarrito
             {
                 Tipo = TipoModificacion.Eliminacion,
                 IdIngredienteOriginal = Harina
-            })), "u1");
+            })));
 
         Assert.True(resultado.Ok);
         Assert.Equal(10m, (await context.Ingredientes.FindAsync(Harina))!.StockActual);
@@ -362,13 +395,13 @@ public class ComandaServiceTests
         using var context = CrearContexto();
         var servicio = new ComandaService(context, RelojDePrueba.Cualquiera());
 
-        var resultado = await servicio.GenerarAsync(
+        var resultado = await GenerarYEntregarAsync(context, servicio,
             Carrito(6, ItemNoquis(new ModificacionCarrito
             {
                 Tipo = TipoModificacion.Adicion,
                 IdIngredienteReemplazo = Perejil,
                 Cantidad = 1.5m // total para toda la comanda
-            })), "u1");
+            })));
 
         Assert.True(resultado.Ok);
         Assert.Equal(2.5m, (await context.Ingredientes.FindAsync(Perejil))!.StockActual); // 4 − 1,5
@@ -376,17 +409,17 @@ public class ComandaServiceTests
     }
 
     [Fact]
-    public async Task Generar_SinStockSuficiente_BloqueaSinRegistrarNada()
+    public async Task Generar_SinStockSuficiente_IgualCreaElBorrador()
     {
         using var context = CrearContexto();
         var servicio = new ComandaService(context, RelojDePrueba.Cualquiera());
 
-        // 6 comensales → 0,625 kg; 200 comensales → 20,83 kg y solo hay 10
+        // 6 comensales → 0,625 kg; 200 comensales → 20,83 kg y solo hay 10. Es un borrador: la
+        // mercadería puede llegar antes de entregarla, y el que decide es el control al entregar
         var resultado = await servicio.GenerarAsync(Carrito(200, ItemNoquis()), "u1");
 
-        Assert.False(resultado.Ok);
-        Assert.Equal("Harina 000", Assert.Single(resultado.Faltantes).Ingrediente);
-        Assert.Empty(context.Comandas);
+        Assert.True(resultado.Ok);
+        Assert.Single(context.Comandas);
         Assert.Empty(context.MovimientosStock);
         Assert.Equal(10m, (await context.Ingredientes.FindAsync(Harina))!.StockActual);
     }
@@ -475,8 +508,6 @@ public class ComandaServiceTests
 
         // 200 comensales sobre base 6 → 20,83 kg de harina y solo hay 10
         var revision = await servicio.RevisarAsync(Carrito(200, ItemNoquis()));
-
-        Assert.False(revision.SePuedeGenerar);
         var faltante = Assert.Single(revision.Faltantes);
         Assert.Equal("Harina 000", faltante.Ingrediente);
         Assert.Equal(10m, faltante.Disponible);
@@ -492,8 +523,6 @@ public class ComandaServiceTests
         var servicio = new ComandaService(context, RelojDePrueba.Cualquiera());
 
         var revision = await servicio.RevisarAsync(Carrito(12, ItemNoquis()));
-
-        Assert.True(revision.SePuedeGenerar);
         Assert.Empty(revision.Faltantes);
     }
 
@@ -518,9 +547,6 @@ public class ComandaServiceTests
         // guarnición = 11,5 > 10
         var soloNoquis = await servicio.RevisarAsync(Carrito(60, ItemNoquis()));
         var juntas = await servicio.RevisarAsync(Carrito(60, ItemNoquis(), ItemDecoracion()));
-
-        Assert.True(soloNoquis.SePuedeGenerar);
-        Assert.False(juntas.SePuedeGenerar);
         Assert.Equal(11.5m, Assert.Single(juntas.Faltantes).Necesario);
     }
 
@@ -531,8 +557,6 @@ public class ComandaServiceTests
         var servicio = new ComandaService(context, RelojDePrueba.Cualquiera());
 
         var revision = await servicio.RevisarAsync(Carrito(200));
-
-        Assert.True(revision.SePuedeGenerar);
         Assert.Empty(revision.Incompletas);
     }
 
@@ -554,7 +578,6 @@ public class ComandaServiceTests
         var revision = await servicio.RevisarAsync(Carrito(6, ItemNoquis(), ItemDecoracion()));
 
         // Avisa, pero no impide generar: el faltante es lo único que bloquea
-        Assert.True(revision.SePuedeGenerar);
         var aviso = Assert.Single(revision.Incompletas);
         Assert.Contains("Guarnición", aviso);
         Assert.Contains("procedimiento", aviso);

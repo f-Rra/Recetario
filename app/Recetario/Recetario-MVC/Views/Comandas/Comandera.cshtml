@@ -262,7 +262,7 @@
                     {
                         <div class="bloque-faltantes">
                             <div class="titulo">
-                                <i class="bi bi-exclamation-triangle-fill"></i> No hay stock suficiente
+                                <i class="bi bi-exclamation-triangle-fill"></i> Hoy no alcanza el stock
                             </div>
                             <table class="table table-sm align-middle mb-0">
                                 <thead>
@@ -284,7 +284,8 @@
                                 </tbody>
                             </table>
                             <div class="pie">
-                                Bajá los comensales, sustituí el ingrediente o cargá stock antes de generar.
+                                Se puede generar igual: el stock se controla al entregar la mercadería.
+                                Si no va a llegar, bajá los comensales o sustituí el ingrediente.
                             </div>
                         </div>
                     }
@@ -299,32 +300,20 @@
                         </div>
                     }
 
-                    @if (Model.Revision.SePuedeGenerar)
-                    {
-                        <p class="text-muted small mb-0">
-                            Se descuenta el stock de los ingredientes y se descarga el PDF.
-                            La comanda queda registrada.
-                        </p>
-                    }
+                    <p class="text-muted small mb-0">
+                        Queda como borrador y se descarga el PDF. No toca el stock: se confirma con los
+                        comensales reales y el stock baja cuando se entrega la mercadería.
+                    </p>
                 </div>
                 <div class="modal-footer">
-                    @if (Model.Revision.SePuedeGenerar)
-                    {
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
-                            Cancelar
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        Cancelar
+                    </button>
+                    <form asp-action="Generar" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-generar">
+                            <i class="bi bi-file-earmark-pdf"></i> Generar comanda
                         </button>
-                        <form asp-action="Generar" method="post" class="d-inline">
-                            <button type="submit" class="btn btn-generar">
-                                <i class="bi bi-file-earmark-pdf"></i> Generar comanda
-                            </button>
-                        </form>
-                    }
-                    else
-                    {
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
-                            Cerrar
-                        </button>
-                    }
+                    </form>
                 </div>
             </div>
         </div>

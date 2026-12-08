@@ -1,4 +1,5 @@
 @model ComandaDetalleViewModel
+@using RecetarioMVC.Models
 @{
     ViewData["Title"] = $"Comanda #{Model.IdComanda}";
     ViewData["SinTitulo"] = true; // la cabecera ya lleva el nombre de la receta
@@ -13,7 +14,8 @@
         <div class="nombre">@Model.Receta</div>
         <div class="meta">
             @Model.Clasificacion · @Model.Fecha.ToString("dddd d 'de' MMMM") ·
-            generada por @Model.Usuario
+            generada por @Model.Usuario ·
+            <partial name="_EstadoComanda" model="Model.Estado" />
         </div>
     </div>
     <div class="dtc-numero">
@@ -25,6 +27,28 @@
         Descargar PDF
     </a>
 </div>
+
+@if (Model.Estado == EstadoComanda.Borrador)
+{
+    @* A la mañana se confirma con los comensales reales; si cambian, las cantidades se reescalan *@
+    <form asp-action="Confirmar" asp-route-id="@Model.IdComanda" method="post" class="dtc-acciones">
+        <span class="campo-comensales">
+            <label for="comensales">Comensales reales</label>
+            <input type="number" min="1" id="comensales" name="comensales" value="@Model.Porciones"
+                   class="form-control form-control-sm" />
+        </span>
+        <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Confirmar comanda</button>
+        <span class="text-muted small">Todavía no toca el stock.</span>
+    </form>
+}
+else if (Model.Estado == EstadoComanda.Confirmada)
+{
+    @* El stock baja recién acá: cuando la bodega entrega la mercadería *@
+    <form asp-action="Entregar" asp-route-id="@Model.IdComanda" method="post" class="dtc-acciones">
+        <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Registrar entrega</button>
+        <span class="text-muted small">Descuenta el stock de los ingredientes. No se deshace.</span>
+    </form>
+}
 
 <div class="dtc-columnas">
     <div class="dtc-tarjeta">

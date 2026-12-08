@@ -1,0 +1,14 @@
+@model RecetarioMVC.Models.EstadoComanda
+@* Dónde está la comanda: borrador (armada), confirmada (con los comensales reales) o entregada *@
+@switch (Model)
+{
+    case RecetarioMVC.Models.EstadoComanda.Borrador:
+        <span class="badge rounded-pill badge-comanda-borrador">Borrador</span>
+        break;
+    case RecetarioMVC.Models.EstadoComanda.Confirmada:
+        <span class="badge rounded-pill badge-comanda-confirmada">Confirmada</span>
+        break;
+    default:
+        <span class="badge rounded-pill badge-estado-ok">Entregada</span>
+        break;
+}

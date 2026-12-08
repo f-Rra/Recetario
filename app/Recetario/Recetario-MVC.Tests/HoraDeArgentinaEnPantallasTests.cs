@@ -68,7 +68,7 @@ public class HoraDeArgentinaEnPantallasTests
     {
         using var context = CrearContexto();
         var reloj = RelojDeLaNoche();
-        var controlador = new ComandasController(new ComandaService(context, reloj), null!, reloj);
+        var controlador = new ComandasController(new ComandaService(context, reloj), null!, reloj, null!);
 
         await controlador.Index(desde: null, hasta: null, receta: null);
 
@@ -82,7 +82,7 @@ public class HoraDeArgentinaEnPantallasTests
         var reloj = RelojDeLaNoche();
         var sesion = new SesionEnMemoria();
         sesion.Set("ComanderaPdfPendiente", [1, 2, 3]);
-        var controlador = new ComandasController(null!, null!, reloj)
+        var controlador = new ComandasController(null!, null!, reloj, null!)
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { Session = sesion } }
         };

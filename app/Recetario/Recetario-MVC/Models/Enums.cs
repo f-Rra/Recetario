@@ -22,6 +22,18 @@ public enum TipoModificacion
 }
 
 /// <summary>
+/// En qué punto está una comanda. Borrador: la armó cocina la tarde anterior y no toca el stock.
+/// Confirmada: a la mañana, con los comensales reales. Entregada: la bodega entregó la mercadería
+/// y recién ahí baja el stock.
+/// </summary>
+public enum EstadoComanda
+{
+    Borrador = 1,
+    Confirmada = 2,
+    Entregada = 3
+}
+
+/// <summary>
 /// Dónde se guarda cada ingrediente: bodega lo seco, cámara lo refrigerado.
 /// </summary>
 public enum Deposito

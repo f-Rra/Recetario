@@ -32,8 +32,8 @@ public interface IComandaService
     Task<RevisionComanda> RevisarAsync(CarritoComanda carrito);
 
     /// <summary>
-    /// Registra el pedido completo: una comanda por receta, sus modificaciones y
-    /// el descuento de stock, y devuelve el PDF. Bloquea si falta stock.
+    /// Registra el pedido completo como borradores: una comanda por receta con sus
+    /// ingredientes y modificaciones, y devuelve el PDF. No toca el stock: baja al entregar.
     /// </summary>
     Task<ResultadoGeneracion> GenerarAsync(CarritoComanda carrito, string usuarioId);
 

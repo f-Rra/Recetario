@@ -267,29 +267,9 @@ public class ComandaService : IComandaService
 
         var ingredientesPorReceta = await CalcularEfectivosPorRecetaAsync(carrito);
 
-        // Primer chequeo, afuera de la transacción: evita abrir una cuando ya se ve que falta
-        // stock. No alcanza para decidir, porque otra comanda puede descontar entre este
-        // chequeo y el descuento: el que decide es el de adentro de la transacción.
-        var faltantes = await ValidarStockAsync(ingredientesPorReceta);
-        if (faltantes.Count > 0)
-        {
-            resultado.Faltantes = faltantes;
-            return resultado;
-        }
-
-        try
-        {
-            await ReintentoPorConcurrencia.EjecutarAsync(_context, () =>
-                GenerarEnTransaccionAsync(carrito, usuarioId, responsables, ingredientesPorReceta, resultado));
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            // Tres intentos seguidos chocaron con otra persona que seguía moviendo el stock
-            return new ResultadoGeneracion
-            {
-                Error = "El stock de los ingredientes cambió mientras se generaba la comanda. Probá de nuevo."
-            };
-        }
+        // No se mira el stock: la comanda queda como borrador y el stock se controla y se
+        // descuenta cuando se entrega la mercadería (ver EntregaService)
+        await GenerarEnTransaccionAsync(carrito, usuarioId, responsables, ingredientesPorReceta, resultado);
 
         if (resultado.Ok)
             await CompletarSeccionesAsync(resultado.Secciones, carrito);
@@ -298,11 +278,7 @@ public class ComandaService : IComandaService
     }
 
     /// <summary>
-    /// Un intento de generar las comandas. Lee el stock acá adentro, ya dentro de la
-    /// transacción, y lo valida con las mismas entidades que después descuenta. Si otra
-    /// persona cambia alguno de esos ingredientes entre la lectura y el guardado, EF lo
-    /// detecta (StockActual tiene token de concurrencia), la transacción se deshace y
-    /// ReintentoPorConcurrencia vuelve a llamar acá, con el stock ya actualizado.
+    /// Registra una comanda por receta, todas o ninguna. Nacen como borrador: no tocan el stock.
     /// </summary>
     private async Task GenerarEnTransaccionAsync(
         CarritoComanda carrito,
@@ -317,24 +293,8 @@ public class ComandaService : IComandaService
             // Cada vuelta arranca limpia: lo que dejó un intento anterior no sirve
             resultado.IdsComandas.Clear();
             resultado.Secciones.Clear();
-            resultado.Faltantes = new List<FaltanteStock>();
 
             await using var transaccion = await _context.Database.BeginTransactionAsync();
-
-            var requerido = RequeridoPorIngrediente(ingredientesPorReceta);
-            var idsIngredientes = requerido.Keys.ToList();
-            var ingredientes = await _context.Ingredientes
-                .Where(i => idsIngredientes.Contains(i.IdIngrediente))
-                .ToDictionaryAsync(i => i.IdIngrediente);
-
-            var faltantes = CalcularFaltantes(
-                requerido, id => ingredientes.TryGetValue(id, out var ing) ? ing.StockActual : 0m);
-            if (faltantes.Count > 0)
-            {
-                // Todavía no se escribió nada: al salir sin Commit la transacción se deshace
-                resultado.Faltantes = faltantes;
-                return;
-            }
 
             // El procedimiento de cada receta, tal como está ahora: se copia a la comanda
             var idsRecetas = carrito.Items.Select(i => i.IdReceta).ToList();
@@ -372,12 +332,10 @@ public class ComandaService : IComandaService
                     });
                 }
 
-                // Un movimiento de salida por ingrediente realmente usado:
-                // la lista efectiva ya tiene aplicadas las modificaciones
+                // Lo que se va a cocinar, con las modificaciones ya aplicadas. El detalle, la
+                // reimpresión y la entrega leen de acá, no de la receta, que puede cambiar después
                 foreach (var ing in efectivos)
                 {
-                    // Se guarda lo que se cocinó: el detalle y la reimpresión leen de acá,
-                    // no de la receta, que puede cambiar después
                     _context.IngredientesComanda.Add(new IngredienteComanda
                     {
                         IdComanda = comanda.IdComanda,
@@ -385,22 +343,6 @@ public class ComandaService : IComandaService
                         Cantidad = ing.Cantidad,
                         IdUnidad = ing.IdUnidad
                     });
-
-                    _context.MovimientosStock.Add(new MovimientoStock
-                    {
-                        IdIngrediente = ing.IdIngrediente,
-                        Tipo = TipoMovimiento.Salida,
-                        Cantidad = ing.Cantidad,
-                        IdUnidad = ing.IdUnidad,
-                        Fecha = _reloj.Ahora(),
-                        UsuarioId = usuarioId,
-                        Observaciones = $"Consumo comanda #{comanda.IdComanda}"
-                    });
-
-                    // La misma entidad que se validó arriba: si el stock cambió desde que se
-                    // leyó, este guardado falla en lugar de pisar el cambio
-                    if (ingredientes.TryGetValue(ing.IdIngrediente, out var ingrediente))
-                        ingrediente.StockActual -= ing.Cantidad;
                 }
 
                 await _context.SaveChangesAsync();
@@ -751,6 +693,7 @@ public class ComandaService : IComandaService
                 Receta = c.Receta.Nombre,
                 Clasificacion = c.Receta.Clasificacion.Nombre,
                 Porciones = c.Porciones,
+                Estado = c.Estado,
                 Responsable = c.Persona.Nombre + " " + c.Persona.Apellido,
                 Usuario = c.Usuario.Nombre + " " + c.Usuario.Apellido,
                 CantidadModificaciones = c.Modificaciones.Count,
@@ -786,6 +729,7 @@ public class ComandaService : IComandaService
                 Clasificacion = c.Receta.Clasificacion.Nombre,
                 Porciones = c.Porciones,
                 PorcionesBase = c.Receta.PorcionesBase,
+                Estado = c.Estado,
                 Responsable = c.Persona.Nombre + " " + c.Persona.Apellido,
                 Usuario = c.Usuario.Nombre + " " + c.Usuario.Apellido
             })

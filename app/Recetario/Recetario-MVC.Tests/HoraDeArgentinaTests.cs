@@ -61,15 +61,21 @@ public class HoraDeArgentinaTests
     };
 
     [Fact]
-    public async Task Generar_GuardaLaFechaDeArgentinaEnLaComandaYEnSusMovimientos()
+    public async Task Comanda_GuardaLaFechaDeArgentinaAlGenerarConfirmarYEntregar()
     {
         using var context = CrearContexto();
         var servicio = new ComandaService(context, RelojDeLaNoche());
+        var entregas = new EntregaService(context, RelojDeLaNoche());
 
         var resultado = await servicio.GenerarAsync(CarritoDeNoquis(), "u1");
+        var id = Assert.Single(resultado.IdsComandas);
 
-        Assert.True(resultado.Ok);
+        // En UTC ya es el 11, pero en Argentina todavía es el 10 a las 23:30
         Assert.Equal(new DateOnly(2026, 3, 10), (await context.Comandas.SingleAsync()).Fecha);
+        await entregas.ConfirmarAsync(id, null);
+        Assert.Equal(new DateOnly(2026, 3, 10), (await context.Comandas.SingleAsync()).Fecha);
+
+        await entregas.EntregarAsync(id, "u1");
         Assert.Equal(new DateTime(2026, 3, 10, 23, 30, 0), (await context.MovimientosStock.SingleAsync()).Fecha);
     }
 

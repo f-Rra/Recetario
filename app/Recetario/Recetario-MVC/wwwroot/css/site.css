@@ -340,6 +340,36 @@ td.num + td {
   color: var(--sx-rojo);
 }
 
+/* Badges de estado de la comanda (las entregadas usan el verde de stock) */
+.badge-comanda-borrador {
+  background: #F1F1EE;
+  color: var(--sx-gris-suave);
+}
+
+.badge-comanda-confirmada {
+  background: var(--sx-celeste-claro);
+  color: var(--sx-azul-oscuro);
+}
+
+.dtc-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+
+.dtc-acciones .campo-comensales {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.dtc-acciones .campo-comensales input {
+  width: 5.5em;
+}
+
 /* ---------- Comandera: catálogo y ticket ---------- */
 
 /* minmax(0, …): sin el piso de min-content, así las píldoras scrollean

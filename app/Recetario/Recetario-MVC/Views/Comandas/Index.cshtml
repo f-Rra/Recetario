@@ -57,6 +57,7 @@ else
                     <th>RECETA</th>
                     <th>SECTOR</th>
                     <th class="num">PORCIONES</th>
+                    <th>ESTADO</th>
                     <th>RESPONSABLE</th>
                     <th class="text-center">MODIFICACIONES</th>
                     <th></th>
@@ -66,7 +67,7 @@ else
                 @foreach (var grupo in Model.Items.GroupBy(c => c.Fecha))
                 {
                     <tr class="hst-dia">
-                        <td colspan="6">@grupo.Key.ToString("dddd d 'de' MMMM").ToUpperInvariant()</td>
+                        <td colspan="7">@grupo.Key.ToString("dddd d 'de' MMMM").ToUpperInvariant()</td>
                     </tr>
                     @foreach (var item in grupo)
                     {
@@ -77,6 +78,7 @@ else
                             </td>
                             <td class="text-muted">@item.Clasificacion</td>
                             <td class="num">@item.Porciones</td>
+                            <td><partial name="_EstadoComanda" model="item.Estado" /></td>
                             <td class="text-muted">@item.Responsable</td>
                             <td class="text-center">
                                 @if (item.CantidadModificaciones == 0)

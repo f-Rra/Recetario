@@ -275,6 +275,9 @@ namespace RecetarioMVC.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdComanda"));
 
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
+
                     b.Property<DateOnly>("Fecha")
                         .HasColumnType("date");
 
@@ -301,8 +304,12 @@ namespace RecetarioMVC.Migrations
 
                     b.HasIndex("UsuarioId");
 
+                    b.HasIndex("Estado", "Fecha");
+
                     b.ToTable("Comandas", null, t =>
                         {
+                            t.HasCheckConstraint("CK_Comandas_Estado", "Estado IN (1, 2, 3)");
+
                             t.HasCheckConstraint("CK_Comandas_Porciones", "Porciones > 0");
                         });
                 });

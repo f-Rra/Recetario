@@ -232,13 +232,14 @@ public class FaltanteStock
 /// </summary>
 public class RevisionComanda
 {
-    /// <summary>Ingredientes cuyo stock no alcanza: mientras haya alguno no se puede generar.</summary>
+    /// <summary>
+    /// Ingredientes cuyo stock hoy no alcanza. Avisa, no bloquea: la comanda es un borrador y
+    /// la mercadería puede llegar antes de entregarla. El que decide es el control al entregar.
+    /// </summary>
     public List<FaltanteStock> Faltantes { get; set; } = new();
 
     /// <summary>Recetas del carrito sin ingredientes o sin procedimiento: avisan, no bloquean.</summary>
     public List<string> Incompletas { get; set; } = new();
-
-    public bool SePuedeGenerar => Faltantes.Count == 0;
 }
 
 /// <summary>Resultado de generar el pedido.</summary>
@@ -251,10 +252,20 @@ public class ResultadoGeneracion
 
     public string? Error { get; set; }
 
-    /// <summary>Ingredientes cuyo stock no alcanza; si hay alguno, no se generó nada.</summary>
+    public bool Ok => Error is null;
+}
+
+/// <summary>Resultado de confirmar o entregar una comanda.</summary>
+public class ResultadoEntrega
+{
+    public string? Error { get; set; }
+
+    /// <summary>Ingredientes cuyo stock no alcanza para entregar; si hay alguno, no se entregó nada.</summary>
     public List<FaltanteStock> Faltantes { get; set; } = new();
 
     public bool Ok => Error is null && Faltantes.Count == 0;
+
+    public static ResultadoEntrega Fallo(string error) => new() { Error = error };
 }
 
 // ---------- PDF ----------

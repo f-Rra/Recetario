@@ -11,12 +11,16 @@ public class ComandaConfiguracion : IEntityTypeConfiguration<Comanda>
         builder.ToTable("Comandas", t =>
         {
             t.HasCheckConstraint("CK_Comandas_Porciones", "Porciones > 0");
+            t.HasCheckConstraint("CK_Comandas_Estado", "Estado IN (1, 2, 3)");
         });
         builder.HasKey(c => c.IdComanda);
 
         // El listado de comandas y el tablero filtran por rango de fechas y ordenan de la
         // más nueva a la más vieja: sin este índice, cada consulta recorre la tabla entera
         builder.HasIndex(c => c.Fecha);
+
+        // El bodeguero y el tablero buscan por estado (las confirmadas del día, las pendientes)
+        builder.HasIndex(c => new { c.Estado, c.Fecha });
 
         builder.HasOne(c => c.Receta)
                .WithMany()

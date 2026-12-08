@@ -48,7 +48,7 @@ public class ElegirResponsableTests
             Items = [new CarritoItem { IdReceta = 7, Nombre = "Milanesas", IdClasificacion = 1 }]
         });
 
-        var controlador = new ComandasController(new ComandaService(contexto, reloj), null!, reloj)
+        var controlador = new ComandasController(new ComandaService(contexto, reloj), null!, reloj, null!)
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { Session = sesion } }
         };

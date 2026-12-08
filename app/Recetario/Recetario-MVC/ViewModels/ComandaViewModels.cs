@@ -12,6 +12,7 @@ public class ComandaListaItem
     public string Responsable { get; set; } = string.Empty;
     public string Usuario { get; set; } = string.Empty;
     public int CantidadModificaciones { get; set; }
+    public EstadoComanda Estado { get; set; }
 
     /// <summary>Cuando hay una sola modificación, la columna muestra su texto.</summary>
     public ModificacionItem? PrimeraModificacion { get; set; }
@@ -29,6 +30,7 @@ public class ComandaDetalleViewModel
     public int PorcionesBase { get; set; }
     public string Responsable { get; set; } = string.Empty;
     public string Usuario { get; set; } = string.Empty;
+    public EstadoComanda Estado { get; set; }
 
     /// <summary>Lo que se cocinó: los ingredientes guardados al generar la comanda, con las modificaciones aplicadas.</summary>
     public List<IngredienteEscaladoItem> Ingredientes { get; set; } = new();

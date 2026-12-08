@@ -20,12 +20,16 @@ public class ComandasController : Controller
     private readonly IComandaService _comandas;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly TimeProvider _reloj;
+    private readonly IEntregaService _entregas;
 
-    public ComandasController(IComandaService comandas, UserManager<ApplicationUser> userManager, TimeProvider reloj)
+    public ComandasController(
+        IComandaService comandas, UserManager<ApplicationUser> userManager, TimeProvider reloj,
+        IEntregaService entregas)
     {
         _comandas = comandas;
         _userManager = userManager;
         _reloj = reloj;
+        _entregas = entregas;
     }
 
     // ================= Comandera =================
@@ -274,13 +278,6 @@ public class ComandasController : Controller
         var usuarioId = _userManager.GetUserId(User)!;
         var resultado = await _comandas.GenerarAsync(carrito, usuarioId);
 
-        if (resultado.Faltantes.Count > 0)
-        {
-            TempData["Error"] = "No hay stock suficiente: " +
-                string.Join(" ", resultado.Faltantes.Select(f => f.Descripcion));
-            return RedirectToAction(nameof(Comandera));
-        }
-
         if (!resultado.Ok)
         {
             TempData["Error"] = resultado.Error;
@@ -345,6 +342,40 @@ public class ComandasController : Controller
             return NotFound();
 
         return View(modelo);
+    }
+
+    /// <summary>Confirma un borrador, con los comensales reales si cambiaron.</summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Confirmar(int id, int? comensales)
+    {
+        var resultado = await _entregas.ConfirmarAsync(id, comensales);
+
+        if (resultado.Ok)
+            TempData["Exito"] = "Comanda confirmada.";
+        else
+            TempData["Error"] = resultado.Error;
+
+        return RedirectToAction(nameof(Detalle), new { id });
+    }
+
+    /// <summary>Entrega la mercadería y descuenta el stock.</summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Entregar(int id)
+    {
+        var usuarioId = _userManager.GetUserId(User)!;
+        var resultado = await _entregas.EntregarAsync(id, usuarioId);
+
+        if (resultado.Faltantes.Count > 0)
+            TempData["Error"] = "No hay stock suficiente: " +
+                string.Join(" ", resultado.Faltantes.Select(f => f.Descripcion));
+        else if (resultado.Error is not null)
+            TempData["Error"] = resultado.Error;
+        else
+            TempData["Exito"] = "Mercadería entregada: el stock ya se descontó.";
+
+        return RedirectToAction(nameof(Detalle), new { id });
     }
 
     /// <summary>Reimpresión de una comanda ya registrada.</summary>

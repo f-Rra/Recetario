@@ -105,37 +105,55 @@ public class StockConcurrenciaTests
         ]
     };
 
+    // Una comanda de ñoquis ya confirmada, lista para entregar (necesita 1,5 kg de harina). Se
+    // prepara con otro contexto: el que se prueba es el de la entrega
+    private static async Task<int> ComandaConfirmadaAsync(string baseDeDatos)
+    {
+        using var preparador = new ApplicationDbContext(Opciones(baseDeDatos).Options);
+        var generada = await new ComandaService(preparador, RelojDePrueba.Cualquiera())
+            .GenerarAsync(CarritoDeNoquis(), "u1");
+        Assert.True(generada.Ok, generada.Error);
+        var id = Assert.Single(generada.IdsComandas);
+        Assert.True((await new EntregaService(preparador, RelojDePrueba.Cualquiera()).ConfirmarAsync(id, null)).Ok);
+        return id;
+    }
+
     [Fact]
-    public async Task Generar_SiOtraComandaSeLlevaElStockEnElMedio_NoLoDejaNegativoYAvisaLoQueFalta()
+    public async Task Entregar_SiOtraComandaSeLlevaElStockEnElMedio_NoLoDejaNegativoYAvisaLoQueFalta()
     {
         var baseDeDatos = CrearBase();
+        var id = await ComandaConfirmadaAsync(baseDeDatos);
         // Entre el chequeo de stock y el descuento, otra comanda se lleva 9 kg: quedan 1 y esta necesita 1,5
         var interceptor = new OtraPersonaCambiaElStock(() => CambiarStockAsync(baseDeDatos, -9m));
         using var contexto = new ApplicationDbContext(Opciones(baseDeDatos).AddInterceptors(interceptor).Options);
-        var servicio = new ComandaService(contexto, RelojDePrueba.Cualquiera());
+        var servicio = new EntregaService(contexto, RelojDePrueba.Cualquiera());
 
-        var resultado = await servicio.GenerarAsync(CarritoDeNoquis(), "u1");
+        var resultado = await servicio.EntregarAsync(id, "u1");
 
         Assert.False(resultado.Ok);
+        Assert.True(resultado.Faltantes.Count > 0, resultado.Error);
         var faltante = Assert.Single(resultado.Faltantes);
         Assert.Equal(1.5m, faltante.Necesario);
         Assert.Equal(1m, faltante.Disponible);
         Assert.Equal(1m, await StockDeHarinaAsync(baseDeDatos));
+        // No se entregó: sigue confirmada, esperando que llegue mercadería
+        using var lector = new ApplicationDbContext(Opciones(baseDeDatos).Options);
+        Assert.Equal(EstadoComanda.Confirmada, (await lector.Comandas.SingleAsync()).Estado);
     }
 
     [Fact]
-    public async Task Generar_SiOtraComandaSeLlevaUnPocoEnElMedio_DescuentaSobreElStockNuevo()
+    public async Task Entregar_SiOtraComandaSeLlevaUnPocoEnElMedio_DescuentaSobreElStockNuevo()
     {
         var baseDeDatos = CrearBase();
+        var id = await ComandaConfirmadaAsync(baseDeDatos);
         // Otra comanda se lleva 1 kg en el medio: quedan 9, todavía alcanza
         var interceptor = new OtraPersonaCambiaElStock(() => CambiarStockAsync(baseDeDatos, -1m));
         using var contexto = new ApplicationDbContext(Opciones(baseDeDatos).AddInterceptors(interceptor).Options);
-        var servicio = new ComandaService(contexto, RelojDePrueba.Cualquiera());
+        var servicio = new EntregaService(contexto, RelojDePrueba.Cualquiera());
 
-        var resultado = await servicio.GenerarAsync(CarritoDeNoquis(), "u1");
+        var resultado = await servicio.EntregarAsync(id, "u1");
 
-        Assert.True(resultado.Ok);
-        Assert.Single(resultado.IdsComandas);
+        Assert.True(resultado.Ok, resultado.Error);
         // 10 - 1 (la otra comanda) - 1,5 (esta). Sin el control, esta pisaba el descuento
         // de la otra y quedaban 8,5.
         Assert.Equal(7.5m, await StockDeHarinaAsync(baseDeDatos));
