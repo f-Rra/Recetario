@@ -59,6 +59,15 @@
     </div>
 </div>
 
+<div class="row mt-2">
+    <div class="col mb-1">
+        <label asp-for="TamanoEnvase" class="form-label"></label>
+        <input asp-for="TamanoEnvase" class="form-control" placeholder="Vacío si se entrega suelto" />
+        <span asp-validation-for="TamanoEnvase" class="text-danger"></span>
+        <div class="form-text">Si se entrega en envases cerrados, cuánto trae cada uno (en la unidad del ingrediente).</div>
+    </div>
+</div>
+
 <div class="form-text mt-2">
     @(esAlta
         ? "El stock inicial queda registrado como una entrada."

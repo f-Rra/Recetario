@@ -29,5 +29,11 @@ public class IngredientePorEntregar
     /// <summary>Lo que hay en stock ahora: avisa en pantalla si no alcanza.</summary>
     public decimal Stock { get; set; }
 
-    public bool Alcanza => Stock >= Cantidad;
+    /// <summary>Tamaño del envase cerrado del ingrediente, si lo tiene.</summary>
+    public decimal? TamanoEnvase { get; set; }
+
+    /// <summary>Lo que se propone entregar: lo pedido llevado a envases enteros, si los hay.</summary>
+    public decimal Sugerida => Helpers.Envases.Entregable(Cantidad, TamanoEnvase);
+
+    public bool Alcanza => Stock >= Sugerida;
 }

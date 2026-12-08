@@ -29,6 +29,10 @@ public class IngredienteFormViewModel
     [Range(0, 999999, ErrorMessage = "El stock mínimo no puede ser negativo.")]
     [Display(Name = "Stock mínimo")]
     public decimal StockMinimo { get; set; }
+
+    [Range(0.0001, 999999, ErrorMessage = "El envase tiene que ser mayor a cero.")]
+    [Display(Name = "Envase cerrado")]
+    public decimal? TamanoEnvase { get; set; }
 }
 
 public class IngredienteListaItem
@@ -70,6 +74,7 @@ public class IngredienteDetalleViewModel
     public Models.Deposito Deposito { get; set; }
     public decimal StockActual { get; set; }
     public decimal StockMinimo { get; set; }
+    public decimal? TamanoEnvase { get; set; }
     public string Estado { get; set; } = string.Empty;
 
     /// <summary>Recetas que llevan este ingrediente.</summary>

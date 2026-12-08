@@ -342,6 +342,24 @@ public class EntregaServiceTests
     }
 
     [Fact]
+    public async Task Pendientes_ConEnvaseCerrado_SugiereElEnvaseEnteroYAvisaSiNoAlcanza()
+    {
+        using var context = CrearContexto();
+        var id = await BorradorAsync(context);   // 1,5 kg de harina
+        var servicio = Servicio(context);
+        await servicio.ConfirmarAsync(id, null);
+        // Un bolsón de 25 kg: se pide 1,5 pero sale el bolsón entero, y hay 10 en stock
+        (await context.Ingredientes.FindAsync(Harina))!.TamanoEnvase = 25m;
+        await context.SaveChangesAsync();
+
+        var ingrediente = Assert.Single((await servicio.ObtenerPendientesAsync()).Pendientes.Single().Ingredientes);
+
+        Assert.Equal(1.5m, ingrediente.Cantidad);
+        Assert.Equal(25m, ingrediente.Sugerida);
+        Assert.False(ingrediente.Alcanza);
+    }
+
+    [Fact]
     public async Task Pendientes_AvisaCuandoElStockNoAlcanza()
     {
         using var context = CrearContexto();

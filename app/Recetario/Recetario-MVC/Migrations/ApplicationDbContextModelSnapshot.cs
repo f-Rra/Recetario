@@ -349,6 +349,10 @@ namespace RecetarioMVC.Migrations
                         .HasPrecision(10, 4)
                         .HasColumnType("decimal(10,4)");
 
+                    b.Property<decimal?>("TamanoEnvase")
+                        .HasPrecision(10, 4)
+                        .HasColumnType("decimal(10,4)");
+
                     b.HasKey("IdIngrediente");
 
                     b.HasIndex("Codigo")
@@ -359,6 +363,8 @@ namespace RecetarioMVC.Migrations
                     b.ToTable("Ingredientes", null, t =>
                         {
                             t.HasCheckConstraint("CK_Ingredientes_StockMinimo", "StockMinimo >= 0");
+
+                            t.HasCheckConstraint("CK_Ingredientes_TamanoEnvase", "TamanoEnvase IS NULL OR TamanoEnvase > 0");
                         });
                 });
 

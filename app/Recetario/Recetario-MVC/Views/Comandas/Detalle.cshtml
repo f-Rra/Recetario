@@ -79,9 +79,16 @@
                         {
                             <span class="dtc-entrega">
                                 <input type="text" inputmode="decimal" name="entregado[@ing.IdIngredienteComanda]"
-                                       value="@ing.Cantidad.ToString("0.####")"
+                                       value="@ing.Sugerida.ToString("0.####")"
                                        aria-label="Entregado de @ing.Ingrediente" />
                                 <small>@ing.Unidad</small>
+                                @if (ing.Sugerida != ing.Cantidad)
+                                {
+                                    @* Envase cerrado: se pidió menos de lo que se entrega *@
+                                    <small class="text-muted" title="Envase de @FormatoCantidad.Formatear(ing.TamanoEnvase ?? 0, ing.Unidad)">
+                                        (pedido @FormatoCantidad.Formatear(ing.Cantidad, ing.Unidad))
+                                    </small>
+                                }
                             </span>
                         }
                         else

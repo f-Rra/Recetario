@@ -10,5 +10,11 @@ public class Ingrediente
     public decimal StockActual { get; set; }
     public decimal StockMinimo { get; set; }
 
+    /// <summary>
+    /// Tamaño del envase cerrado en la unidad del ingrediente (un pan rallado de 5 kg). Si lo tiene,
+    /// la bodega entrega envases enteros. Nulo cuando se entrega a granel.
+    /// </summary>
+    public decimal? TamanoEnvase { get; set; }
+
     public Unidad Unidad { get; set; } = null!;
 }

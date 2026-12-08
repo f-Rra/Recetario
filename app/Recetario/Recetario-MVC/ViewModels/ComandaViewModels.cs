@@ -52,6 +52,12 @@ public class IngredienteEscaladoItem
     /// <summary>Lo que se entregó de verdad; nulo mientras la comanda no se entregó.</summary>
     public decimal? CantidadEntregada { get; set; }
 
+    /// <summary>Tamaño del envase cerrado del ingrediente, si lo tiene.</summary>
+    public decimal? TamanoEnvase { get; set; }
+
+    /// <summary>Lo que se propone entregar: lo pedido llevado a envases enteros, si los hay.</summary>
+    public decimal Sugerida => Helpers.Envases.Entregable(Cantidad, TamanoEnvase);
+
     /// <summary>Entregado menos pedido: positivo es de más (un envase cerrado), negativo de menos.</summary>
     public decimal? Diferencia => CantidadEntregada - Cantidad;
 }

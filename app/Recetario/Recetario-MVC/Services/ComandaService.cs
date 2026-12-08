@@ -749,6 +749,7 @@ public class ComandaService : IComandaService
                 Ingrediente = ic.Ingrediente.Descripcion,
                 Cantidad = ic.Cantidad,
                 CantidadEntregada = ic.CantidadEntregada,
+                TamanoEnvase = ic.Ingrediente.TamanoEnvase,
                 Unidad = ic.Unidad.Abreviatura
             })
             .ToListAsync();

@@ -11,6 +11,7 @@ public class IngredienteConfiguracion : IEntityTypeConfiguration<Ingrediente>
         builder.ToTable("Ingredientes", t =>
         {
             t.HasCheckConstraint("CK_Ingredientes_StockMinimo", "StockMinimo >= 0");
+            t.HasCheckConstraint("CK_Ingredientes_TamanoEnvase", "TamanoEnvase IS NULL OR TamanoEnvase > 0");
         });
         builder.HasKey(i => i.IdIngrediente);
         builder.Property(i => i.Codigo).HasMaxLength(20).IsRequired();
@@ -27,6 +28,7 @@ public class IngredienteConfiguracion : IEntityTypeConfiguration<Ingrediente>
         // No agrega ninguna columna: se compara contra el propio valor del stock.
         builder.Property(i => i.StockActual).HasPrecision(10, 4).IsConcurrencyToken();
         builder.Property(i => i.StockMinimo).HasPrecision(10, 4);
+        builder.Property(i => i.TamanoEnvase).HasPrecision(10, 4);
         builder.HasIndex(i => i.Codigo).IsUnique();
 
         builder.HasOne(i => i.Unidad)

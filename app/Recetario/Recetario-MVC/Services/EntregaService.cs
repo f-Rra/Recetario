@@ -81,7 +81,8 @@ public class EntregaService : IEntregaService
                         Cantidad = i.Cantidad,
                         Unidad = i.Unidad.Abreviatura,
                         Deposito = i.Ingrediente.Deposito,
-                        Stock = i.Ingrediente.StockActual
+                        Stock = i.Ingrediente.StockActual,
+                        TamanoEnvase = i.Ingrediente.TamanoEnvase
                     }).ToList()
             })
             .ToListAsync();

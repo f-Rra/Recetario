@@ -34,11 +34,15 @@
         {
             <div class="bdg-ing @(ing.Alcanza ? "" : "sin-stock")">
                 <label class="bdg-tilde">
-                    <input type="checkbox" checked data-pedido="@ing.Cantidad.ToString("0.####")" />
+                    <input type="checkbox" checked data-pedido="@ing.Sugerida.ToString("0.####")" />
                     <span>
                         @ing.Ingrediente
                         <small>
                             @(ing.Deposito == Deposito.Camara ? "Cámara" : "Bodega")
+                            @if (ing.Sugerida != ing.Cantidad)
+                            {
+                                <span> · pide @FormatoCantidad.Formatear(ing.Cantidad, ing.Unidad), envase cerrado</span>
+                            }
                             @if (!ing.Alcanza)
                             {
                                 <b> · stock @FormatoCantidad.Formatear(ing.Stock, ing.Unidad)</b>
@@ -48,7 +52,7 @@
                 </label>
                 <span class="bdg-cant">
                     <input type="text" inputmode="decimal" name="entregado[@ing.IdIngredienteComanda]"
-                           value="@ing.Cantidad.ToString("0.####")"
+                           value="@ing.Sugerida.ToString("0.####")"
                            aria-label="Entregado de @ing.Ingrediente" />
                     <small>@ing.Unidad</small>
                 </span>
