@@ -1,8 +1,22 @@
 # Decisiones técnicas
 
-## Stock a prueba de comandas simultáneas
+## Stock a prueba de entregas simultáneas
 
-Dos personas generando una comanda a la vez no pueden dejar el stock mal. El stock se valida adentro de la transacción y lleva un token de concurrencia: si alguien lo cambia entre la lectura y el guardado, EF lo detecta y la operación se reintenta con el valor nuevo. Los tests lo simulan con un segundo contexto que cambia el stock justo antes del guardado.
+Dos personas moviendo el stock a la vez no pueden dejarlo mal. Al entregar, el stock se valida adentro de la transacción y lleva un token de concurrencia: si alguien lo cambia entre la lectura y el guardado, EF lo detecta y la operación se reintenta con el valor nuevo. Los tests lo simulan con un segundo contexto que cambia el stock justo antes del guardado.
+
+## El stock baja al entregar, y por lo entregado
+
+Antes el stock bajaba al generar la comanda. En la cocina real la mercadería sale de la bodega después, y no siempre es lo calculado, así que la comanda tiene un recorrido: **borrador** (armada), **confirmada** (con los comensales reales; si cambian, las cantidades se reescalan) y **entregada**. Recién al entregar se descuenta el stock, y por lo que se entregó de verdad (`CantidadEntregada`), no por lo pedido. Una entrega en cero no deja movimiento, y si no alcanza el stock de algún ingrediente no cambia nada y se informan los faltantes. Generar una comanda ya no se bloquea por falta de stock: la comandera solo avisa.
+
+Las comandas que ya existían se migraron como entregadas, con lo pedido como entregado, porque para el sistema ya habían descontado.
+
+## Un perfil para la bodega
+
+El rol **Bodeguero** solo puede abrir su pantalla de entregas, pensada para el celular: las comandas confirmadas, un tilde y una cantidad por ingrediente. Un test recorre todos los controladores y falla si alguna pantalla de la cocina queda abierta al bodeguero, porque un permiso que falta no rompe nada: simplemente deja pasar.
+
+## Envases cerrados
+
+Un ingrediente puede tener el tamaño de su envase (`TamanoEnvase`). Los envases cerrados no se abren: si se piden 1,5 kg de un pan rallado de 5 kg, se propone entregar el envase entero, y eso es lo que baja del stock. El pedido queda guardado aparte, así que la diferencia se ve. Los PDF siguen mostrando lo pedido.
 
 ## Un solo reloj con la hora de Argentina
 
@@ -10,7 +24,7 @@ Un servidor en la nube corre en UTC, tres horas adelantado. Toda la aplicación 
 
 ## La lógica en servicios
 
-La lógica de negocio vive en `Services/`, con interfaces e inyección de dependencias; los controladores son delgados. Los servicios críticos (comandas y stock) están cubiertos por tests. Son **223** en total, corren en cada push y, entre otras cosas, verifican paridad con el sistema original, los permisos de cada pantalla y que los PDF se dibujen.
+La lógica de negocio vive en `Services/`, con interfaces e inyección de dependencias; los controladores son delgados. Los servicios críticos (comandas y stock) están cubiertos por tests. Son **259** en total, corren en cada push y, entre otras cosas, verifican paridad con el sistema original, el recorrido de las entregas, los permisos de cada pantalla y que los PDF se dibujen.
 
 ## Sectores y comensales como en una cocina de catering
 

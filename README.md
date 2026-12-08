@@ -11,12 +11,14 @@ Sistema de recetas, stock y comandas para cocina. Nació como trabajo práctico 
 ## Funcionalidades
 
 - **Recetas** con sus ingredientes (cantidad neta, rendimiento y bruta) y el procedimiento paso a paso.
-- **Comandas con stock automático**: se elige la receta y los comensales, se pueden sustituir, sumar o sacar ingredientes, y el stock se descuenta solo. La comanda sale en PDF, una hoja por receta.
+- **Comandas con su recorrido**: se elige la receta y los comensales, se pueden sustituir, sumar o sacar ingredientes, y la comanda sale en PDF, una hoja por receta. Nace como borrador, se confirma con los comensales reales (las cantidades se reescalan) y pasa a entregada cuando la bodega entrega la mercadería.
 - **Sectores y responsables**: la cocina se organiza por sectores (entrada, plato principal, guarnición, parrilla…) y una persona puede cubrir varios. Al armar la comanda se puede cambiar quién hace cada receta.
 - **Comensales por receta**: no todos eligen todo, así que cada receta tiene su estimado, sugerido a partir de qué parte de los comensales suele elegirla.
+- **Entrega desde la bodega**: el stock baja recién al entregar, y por lo que se entregó de verdad, que puede diferir de lo pedido. El bodeguero lo registra desde una pantalla pensada para el celular.
+- **Envases cerrados**: un ingrediente puede tener su tamaño de envase (un pan rallado de 5 kg); si se piden 1,5 kg, se propone entregar el envase entero.
 - **Stock auditado**: cada entrada, salida o ajuste queda como un movimiento con usuario y fecha, y el dashboard avisa qué ingredientes están por agotarse.
 - **Ingredientes** con su depósito, su stock y su mínimo, y las recetas donde se usan.
-- **Dos perfiles**: administrador y cocina, con permisos distintos.
+- **Tres perfiles**: administrador, cocina y bodeguero, con permisos distintos. El bodeguero solo ve su pantalla de entregas.
 
 ## Capturas
 
@@ -25,7 +27,7 @@ Una copia local con datos de demostración.
 | | | |
 |---|---|---|
 | <img src="docs/capturas/01-dashboard.png" width="200"> | <img src="docs/capturas/07-comandera.png" width="200"> | <img src="docs/capturas/03-receta.png" width="200"> |
-| Dashboard con métricas y actividad de stock | Comandera: escala a los comensales y descuenta stock | Receta con su procedimiento paso a paso |
+| Dashboard con métricas y actividad de stock | Comandera: escala a los comensales y arma la comanda | Receta con su procedimiento paso a paso |
 | <img src="docs/capturas/02-ingredientes.png" width="200"> | <img src="docs/capturas/05-stock.png" width="200"> | <img src="docs/capturas/06-historial-comandas.png" width="200"> |
 | Ingredientes con su stock | Movimientos de stock, filtrables y auditados | Historial de comandas |
 
@@ -43,6 +45,7 @@ erDiagram
     RECETA ||--o{ PROCEDIMIENTO : "se hace en pasos"
     UNIDAD ||--o{ INGREDIENTE : "se mide en"
     INGREDIENTE ||--o{ MOVIMIENTO_STOCK : mueve
+    COMANDA ||--o{ INGREDIENTE_COMANDA : "se cocina con"
     RECETA ||--o{ COMANDA : "se cocina en"
     PERSONA ||--o{ COMANDA : "es responsable de"
     PERSONA }o--o{ CLASIFICACION : "cubre sectores"
@@ -58,6 +61,7 @@ erDiagram
         string Descripcion
         decimal StockActual "con token de concurrencia"
         decimal StockMinimo
+        decimal TamanoEnvase "nulo: envase cerrado en que se entrega"
         enum Deposito "Bodega, Camara"
     }
     INGREDIENTE_RECETA {
@@ -68,6 +72,11 @@ erDiagram
     COMANDA {
         date Fecha
         int Porciones
+        enum Estado "Borrador, Confirmada, Entregada"
+    }
+    INGREDIENTE_COMANDA {
+        decimal Cantidad "lo pedido"
+        decimal CantidadEntregada "nulo hasta la entrega"
     }
     MODIFICACION {
         enum Tipo "Sustitucion, Adicion, Eliminacion"
@@ -86,17 +95,18 @@ Cada ingrediente de una receta lleva su cantidad neta, su rendimiento y su canti
 
 ```mermaid
 flowchart LR
-    Usuario["Administrador o cocina<br/>(navegador)"] -->|cookie de Identity| MVC
+    Usuario["Administrador, cocina o bodeguero<br/>(navegador)"] -->|cookie de Identity| MVC
     subgraph App["Aplicación ASP.NET Core"]
         MVC["Controladores MVC"] --> Serv
-        Serv["Servicios<br/>comandas · stock · recetas"] --> PDF["PDF (QuestPDF)"]
+        Serv["Servicios<br/>comandas · entregas · stock · recetas"] --> PDF["PDF (QuestPDF)"]
     end
     Serv --> DB[("SQL Server")]
 ```
 
 ## Decisiones técnicas
 
-- **Stock a prueba de comandas simultáneas.** Se valida dentro de la transacción y con un token de concurrencia: si dos comandas lo tocan a la vez, EF lo detecta y reintenta con el valor nuevo.
+- **Stock a prueba de entregas simultáneas.** El stock baja al entregar, dentro de una transacción y con un token de concurrencia: si dos entregas lo tocan a la vez, EF lo detecta y reintenta con el valor nuevo.
+- **El stock baja por lo entregado, no por lo calculado.** La bodega entrega envases cerrados o menos de lo pedido; lo que se descuenta es lo que salió de verdad, y la diferencia queda a la vista.
 - **Un solo reloj con la hora de Argentina.** La aplicación pregunta la hora a un `TimeProvider` y no a `DateTime.Now`, porque un servidor en la nube corre en UTC, tres horas adelantado.
 - **La lógica en servicios y los controladores delgados**, con interfaces e inyección de dependencias.
 - **Sin claves en el repositorio.** La del administrador sale de user-secrets o de una variable de entorno; si falta, la aplicación no arranca.
@@ -106,7 +116,7 @@ El porqué de cada una está en [`docs/decisiones-tecnicas.md`](docs/decisiones-
 
 ## Tests y CI
 
-223 tests de xUnit sobre comandas, stock (incluida la concurrencia), dashboard, el manejo de la hora, los permisos de cada pantalla y la generación de los PDF. Corren en cada push con GitHub Actions.
+259 tests de xUnit sobre comandas, entregas, envases, stock (incluida la concurrencia), dashboard, el manejo de la hora, los permisos de cada pantalla y la generación de los PDF. Corren en cada push con GitHub Actions.
 
 ## Autor
 

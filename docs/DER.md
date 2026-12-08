@@ -32,7 +32,7 @@ erDiagram
     ASPNETROLES {
         nvarchar(450) Id PK
         nvarchar(max) ConcurrencyStamp
-        nvarchar(256) Name "Admin, Cocina"
+        nvarchar(256) Name "Admin, Cocina, Bodeguero"
         nvarchar(256) NormalizedName UK
     }
     ASPNETUSERROLES {
@@ -59,6 +59,7 @@ erDiagram
         int IdReceta FK
         int Porciones
         nvarchar(450) UsuarioId FK
+        int Estado "1 Borrador, 2 Confirmada, 3 Entregada"
     }
     INGREDIENTE {
         int IdIngrediente PK
@@ -68,10 +69,12 @@ erDiagram
         int IdUnidad FK
         decimal StockActual "precisión (10,4), con token de concurrencia"
         decimal StockMinimo "precisión (10,4)"
+        decimal TamanoEnvase "nulo, precisión (10,4): tamaño del envase cerrado"
     }
     INGREDIENTE_COMANDA {
         int IdIngredienteComanda PK
         decimal Cantidad "precisión (10,4), ya escalada y con las modificaciones aplicadas"
+        decimal CantidadEntregada "nulo hasta la entrega, precisión (10,4): lo que salió de la bodega"
         int IdComanda FK
         int IdIngrediente FK
         int IdUnidad FK
@@ -149,6 +152,9 @@ erDiagram
 | Únicos | `CLASIFICACION.Nombre`, `INGREDIENTE.Codigo`, `PASO_COMANDA.IdComanda, NroPaso`, `PROCEDIMIENTO.IdReceta, NroPaso`, `RECETA.Codigo`, `UNIDAD.Abreviatura`, `UNIDAD.Nombre` | Un código, un nombre o una abreviatura no se repiten; una receta no tiene dos veces el mismo paso |
 | `CHECK` en las cantidades y las porciones | `COMANDA`, `INGREDIENTE_RECETA`, `MODIFICACION`, `MOVIMIENTO_STOCK`, `PROCEDIMIENTO`, `RECETA` | Siempre mayores que cero. La única excepción es el movimiento de ajuste, que admite cero ("conté y no queda nada") |
 | `CHECK (StockMinimo >= 0)` | `INGREDIENTE` | El stock mínimo no puede ser negativo |
+| `CHECK (TamanoEnvase IS NULL OR TamanoEnvase > 0)` | `INGREDIENTE` | Un envase tiene tamaño, o no hay envase |
+| `CHECK (CantidadEntregada IS NULL OR CantidadEntregada >= 0)` | `INGREDIENTE_COMANDA` | Se puede entregar cero, pero no una cantidad negativa |
+| `CHECK (Estado IN (1, 2, 3))` e índice `(Estado, Fecha)` | `COMANDA` | Solo los tres estados; el índice sirve a la lista de pendientes de la bodega |
 | `CHECK (Rendimiento > 0 AND Rendimiento <= 100)` | `INGREDIENTE_RECETA` | El rendimiento es un porcentaje |
 | `CHECK (PorcentajeEleccion IS NULL OR PorcentajeEleccion BETWEEN 1 AND 100)` | `RECETA` | Es un porcentaje, o no se sabe |
 | Token de concurrencia en `StockActual` | `INGREDIENTE` | Si dos comandas tocan el stock a la vez, EF lo detecta y reintenta |
