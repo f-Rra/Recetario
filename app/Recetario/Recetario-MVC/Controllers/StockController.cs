@@ -3,8 +3,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using RecetarioMVC.Data;
+using RecetarioMVC.Helpers;
 using RecetarioMVC.Models;
 using RecetarioMVC.Services;
+using RecetarioMVC.Services.Excel;
 using RecetarioMVC.ViewModels;
 
 namespace RecetarioMVC.Controllers;
@@ -16,15 +18,18 @@ public class StockController : Controller
     private readonly IStockService _stock;
     private readonly IIngredienteService _ingredientes;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly TimeProvider _reloj;
 
     public StockController(
         IStockService stock,
         IIngredienteService ingredientes,
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager,
+        TimeProvider reloj)
     {
         _stock = stock;
         _ingredientes = ingredientes;
         _userManager = userManager;
+        _reloj = reloj;
     }
 
     public async Task<IActionResult> Index(string? busqueda, string? estado)
@@ -92,6 +97,20 @@ public class StockController : Controller
         }
 
         return View(revision);
+    }
+
+    /// <summary>Las diferencias del conteo en una planilla. No guarda ni ajusta nada.</summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = DbSeeder.RolAdmin)]
+    public async Task<IActionResult> ExportarInventario(InventarioViewModel modelo)
+    {
+        var revision = await _stock.RevisarInventarioAsync(modelo.Deposito, modelo.Ingredientes);
+        var fecha = _reloj.Hoy();
+        var deposito = modelo.Deposito == Deposito.Camara ? "camara" : "bodega";
+
+        return File(InventarioExcel.Generar(revision, fecha), InventarioExcel.TipoDeContenido,
+            $"inventario-{deposito}-{fecha:yyyy-MM-dd}.xlsx");
     }
 
     /// <summary>Vuelve al conteo con lo que ya se había cargado.</summary>

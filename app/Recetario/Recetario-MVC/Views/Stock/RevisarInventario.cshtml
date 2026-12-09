@@ -68,6 +68,9 @@
             <button type="submit" class="btn btn-outline-primary" formaction="@Url.Action("CorregirInventario")">
                 Volver a corregir
             </button>
+            <button type="submit" class="btn btn-outline-primary ms-auto" formaction="@Url.Action("ExportarInventario")">
+                <i class="bi bi-file-earmark-excel"></i> Descargar Excel
+            </button>
             @if (distintos.Count > 0)
             {
                 <button type="submit" class="btn btn-primary">
