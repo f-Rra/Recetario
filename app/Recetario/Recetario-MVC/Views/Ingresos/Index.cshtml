@@ -1,0 +1,46 @@
+@model List<IngresoItem>
+@{
+    ViewData["Title"] = "Ingresos";
+}
+
+<div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+    <span class="text-muted small">Lo que se espera recibir. El stock no cambia hasta que se controla lo que llegó.</span>
+    <a asp-action="Nuevo" class="btn btn-primary btn-sm rounded-pill px-3 flex-shrink-0">
+        <i class="bi bi-plus-lg"></i> Cargar ingreso
+    </a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">No hay ingresos cargados.</p>
+}
+
+<div class="ing-lista">
+    @foreach (var ingreso in Model)
+    {
+        <div class="dtc-tarjeta">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <h4>
+                    @ingreso.Fecha.ToString("dddd d 'de' MMMM").ToUpperInvariant()
+                    <span class="ing-rubro">· @NombreRubro.De(ingreso.Rubro)</span>
+                </h4>
+                <form asp-action="Eliminar" asp-route-id="@ingreso.IdIngreso" method="post"
+                      onsubmit="return confirm('¿Eliminar este ingreso?')">
+                    <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Eliminar ingreso">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </form>
+            </div>
+            <div class="dtc-lista">
+                @foreach (var d in ingreso.Detalles)
+                {
+                    <div>
+                        <span>@d.Ingrediente</span>
+                        <span class="pts"></span>
+                        <span>@FormatoCantidad.Formatear(d.CantidadEsperada, d.Unidad)</span>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>

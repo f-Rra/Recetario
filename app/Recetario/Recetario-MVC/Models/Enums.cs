@@ -32,6 +32,15 @@ public enum EstadoComanda
     Entregada = 3
 }
 
+/// <summary>De qué proveedor llega la mercadería; cada uno tiene sus días.</summary>
+public enum Rubro
+{
+    Verduleria = 1,
+    Secos = 2,
+    Carnes = 3,
+    Congelados = 4
+}
+
 /// <summary>
 /// Dónde se guarda cada ingrediente: bodega lo seco, cámara lo refrigerado.
 /// </summary>

@@ -59,6 +59,10 @@
                        asp-controller="Stock" asp-action="Index">
                         <i class="bi bi-box-seam"></i> Stock
                     </a>
+                    <a class="nav-item-sx @(controllerActual == "Ingresos" ? "activo" : "")"
+                       asp-controller="Ingresos" asp-action="Index">
+                        <i class="bi bi-truck"></i> Ingresos
+                    </a>
                     <a class="nav-item-sx @(controllerActual == "Responsables" ? "activo" : "")"
                        asp-controller="Responsables" asp-action="Index">
                         <i class="bi bi-person-badge"></i> Responsables

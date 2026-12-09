@@ -245,6 +245,8 @@ public class IngredienteService : IIngredienteService
                  await _context.Modificaciones.AnyAsync(m =>
                      m.IdIngredienteOriginal == id || m.IdIngredienteReemplazo == id))
             uso = "figura en comandas";
+        else if (await _context.IngresosDetalle.AnyAsync(d => d.IdIngrediente == id))
+            uso = "figura en ingresos";
 
         return uso is null
             ? null
@@ -264,6 +266,8 @@ public class IngredienteService : IIngredienteService
 
         var tieneHistorial =
             await _context.MovimientosStock.AnyAsync(m => m.IdIngrediente == id) ||
+            await _context.IngredientesComanda.AnyAsync(c => c.IdIngrediente == id) ||
+            await _context.IngresosDetalle.AnyAsync(d => d.IdIngrediente == id) ||
             await _context.Modificaciones.AnyAsync(m =>
                 m.IdIngredienteOriginal == id || m.IdIngredienteReemplazo == id);
 

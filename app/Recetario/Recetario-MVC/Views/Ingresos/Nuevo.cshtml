@@ -1,0 +1,79 @@
+@model IngresoFormViewModel
+@{
+    ViewData["Title"] = "Cargar ingreso";
+    var ingredientes = (List<IngredienteParaIngreso>)ViewData["Ingredientes"]!;
+    var hoy = (DateOnly)ViewData["Hoy"]!;
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Volver a ingresos</a>
+</div>
+
+<form asp-action="Nuevo" method="post" class="card ing-form">
+    <div class="card-body">
+        @if (ViewData.ModelState.ErrorCount > 0)
+        {
+            <div asp-validation-summary="All" class="alert alert-danger py-2"></div>
+        }
+
+        <div class="row g-2 mb-3">
+            <div class="col-sm-4">
+                <label class="form-label" for="Fecha">Fecha</label>
+                <input type="date" class="form-control" id="Fecha" name="Fecha"
+                       value="@Model.Fecha?.ToString("yyyy-MM-dd")" min="@hoy.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="col-sm-4">
+                <label class="form-label" for="Rubro">Rubro</label>
+                <select class="form-select" id="Rubro" name="Rubro" required>
+                    <option value="">Elegí el rubro…</option>
+                    @foreach (var rubro in Enum.GetValues<Rubro>())
+                    {
+                        <option value="@((int)rubro)" selected="@(Model.Rubro == rubro)">@NombreRubro.De(rubro)</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div id="renglones">
+            @for (var i = 0; i < Model.Renglones.Count; i++)
+            {
+                var renglon = Model.Renglones[i];
+                <div class="ing-renglon">
+                    <select class="form-select form-select-sm" name="Renglones[@i].IdIngrediente" aria-label="Ingrediente">
+                        <option value="">Ingrediente…</option>
+                        @foreach (var ing in ingredientes)
+                        {
+                            <option value="@ing.IdIngrediente" selected="@(renglon.IdIngrediente == ing.IdIngrediente)">@ing.Descripcion (@ing.Unidad)</option>
+                        }
+                    </select>
+                    <input type="text" inputmode="decimal" class="form-control form-control-sm" aria-label="Cantidad"
+                           name="Renglones[@i].Cantidad" value="@renglon.Cantidad?.ToString("0.####")" placeholder="Cantidad" />
+                </div>
+            }
+        </div>
+
+        <button type="button" class="btn btn-link btn-sm px-0" id="otroRenglon">
+            <i class="bi bi-plus-circle"></i> Agregar renglón
+        </button>
+    </div>
+
+    <div class="card-body border-top text-end">
+        <button type="submit" class="btn btn-primary">Guardar ingreso</button>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        // Un renglón más, igual al último pero vacío y con el número que sigue
+        document.getElementById("otroRenglon").addEventListener("click", function () {
+            var renglones = document.getElementById("renglones");
+            var nuevo = renglones.lastElementChild.cloneNode(true);
+            var numero = renglones.children.length;
+            nuevo.querySelectorAll("select, input").forEach(function (campo) {
+                campo.name = campo.name.replace(/\[\d+\]/, "[" + numero + "]");
+                campo.value = "";
+            });
+            renglones.appendChild(nuevo);
+        });
+    </script>
+}

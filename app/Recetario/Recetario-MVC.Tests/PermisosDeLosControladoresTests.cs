@@ -20,7 +20,7 @@ public class PermisosDeLosControladoresTests
     // Controladores enteros que son solo del Admin
     private static readonly string[] SoloAdmin =
     [
-        "Ingredientes", "Responsables", "Usuarios"
+        "Ingredientes", "Ingresos", "Responsables", "Usuarios"
     ];
 
     private static IEnumerable<Type> Controladores() =>
