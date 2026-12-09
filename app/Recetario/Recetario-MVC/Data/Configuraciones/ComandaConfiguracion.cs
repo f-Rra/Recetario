@@ -11,7 +11,7 @@ public class ComandaConfiguracion : IEntityTypeConfiguration<Comanda>
         builder.ToTable("Comandas", t =>
         {
             t.HasCheckConstraint("CK_Comandas_Porciones", "Porciones > 0");
-            t.HasCheckConstraint("CK_Comandas_Estado", "Estado IN (1, 2, 3)");
+            t.HasCheckConstraint("CK_Comandas_Estado", "Estado IN (2, 3)");
         });
         builder.HasKey(c => c.IdComanda);
 
@@ -19,8 +19,12 @@ public class ComandaConfiguracion : IEntityTypeConfiguration<Comanda>
         // más nueva a la más vieja: sin este índice, cada consulta recorre la tabla entera
         builder.HasIndex(c => c.Fecha);
 
-        // El bodeguero y el tablero buscan por estado (las confirmadas del día, las pendientes)
+        // El bodeguero y el tablero buscan por estado (las pendientes de entrega)
         builder.HasIndex(c => new { c.Estado, c.Fecha });
+
+        // Entregar y anular la misma comanda a la vez: el que llega segundo no la encuentra como
+        // la leyó y se frena. Sin esto se podía borrar una comanda cuyo stock ya había bajado
+        builder.Property(c => c.Estado).IsConcurrencyToken();
 
         builder.HasOne(c => c.Receta)
                .WithMany()

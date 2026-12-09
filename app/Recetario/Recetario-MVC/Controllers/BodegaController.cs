@@ -8,7 +8,7 @@ using RecetarioMVC.Services;
 namespace RecetarioMVC.Controllers;
 
 /// <summary>
-/// La pantalla del bodeguero, pensada para el celular: las comandas confirmadas con lo que hay
+/// La pantalla del bodeguero, pensada para el celular: las comandas pendientes con lo que hay
 /// que entregar, y un botón para registrar la entrega. Es lo único que el rol Bodeguero puede abrir.
 /// </summary>
 [Authorize(Roles = DbSeeder.AdminYBodeguero)]

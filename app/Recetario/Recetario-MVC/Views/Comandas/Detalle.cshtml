@@ -28,26 +28,19 @@
     </a>
 </div>
 
-@if (Model.Estado == EstadoComanda.Borrador)
-{
-    @* A la mañana se confirma con los comensales reales; si cambian, las cantidades se reescalan *@
-    <form asp-action="Confirmar" asp-route-id="@Model.IdComanda" method="post" class="dtc-acciones">
-        <span class="campo-comensales">
-            <label for="comensales">Comensales reales</label>
-            <input type="number" min="1" id="comensales" name="comensales" value="@Model.Porciones"
-                   class="form-control form-control-sm" />
-        </span>
-        <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Confirmar comanda</button>
-        <span class="text-muted small">Todavía no toca el stock.</span>
-    </form>
-}
-
 @{
-    var seEntrega = Model.Estado == EstadoComanda.Confirmada;
+    var seEntrega = Model.Estado == EstadoComanda.Pendiente;
 }
 
 @* El stock baja recién al registrar la entrega, y por lo que se entregó de verdad: cada
    ingrediente trae lo pedido y se corrige si la bodega entregó otra cantidad (un envase de más) *@
+@if (seEntrega)
+{
+    @* Si se armó mal (o la proyección cambió mucho), se anula y se vuelve a armar *@
+    <form asp-action="Anular" asp-route-id="@Model.IdComanda" method="post" id="formAnular"
+          onsubmit="return confirm('¿Anular esta comanda? Se borra y no se puede recuperar.')"></form>
+}
+
 <form asp-action="Entregar" asp-route-id="@Model.IdComanda" method="post" id="formEntrega">
     @if (seEntrega)
     {
@@ -56,6 +49,9 @@
             <span class="text-muted small">
                 Descuenta del stock lo que se entregó. Corregí las cantidades si fue otra cosa. No se deshace.
             </span>
+            <button type="submit" form="formAnular" class="btn btn-outline-danger btn-sm rounded-pill px-3 ms-auto">
+                Anular comanda
+            </button>
         </div>
     }
 

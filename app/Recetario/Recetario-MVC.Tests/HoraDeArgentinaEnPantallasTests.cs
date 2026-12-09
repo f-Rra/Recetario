@@ -73,7 +73,8 @@ public class HoraDeArgentinaEnPantallasTests
         await controlador.Index(desde: null, hasta: null, receta: null);
 
         Assert.Equal(new DateOnly(2026, 3, 10), controlador.ViewData["Desde"]);
-        Assert.Equal(new DateOnly(2026, 3, 10), controlador.ViewData["Hasta"]);
+        // Hasta el próximo día hábil, que es para cuándo ya hay comandas armadas
+        Assert.Equal(new DateOnly(2026, 3, 11), controlador.ViewData["Hasta"]);
     }
 
     [Fact]

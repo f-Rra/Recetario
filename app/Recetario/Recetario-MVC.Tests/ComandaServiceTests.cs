@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using RecetarioMVC.Data;
+using RecetarioMVC.Helpers;
 using RecetarioMVC.Models;
 using RecetarioMVC.Services;
 using RecetarioMVC.ViewModels;
@@ -75,7 +76,7 @@ public class ComandaServiceTests
     };
 
     // El stock ya no baja al generar sino al entregar: para probar cuánto baja se recorre el camino
-    // entero (generar, confirmar con los comensales de siempre y entregar)
+    // entero (generar y entregar)
     private static async Task<ResultadoGeneracion> GenerarYEntregarAsync(
         ApplicationDbContext context, ComandaService servicio, CarritoComanda carrito)
     {
@@ -83,7 +84,6 @@ public class ComandaServiceTests
         var entregas = new EntregaService(context, RelojDePrueba.Cualquiera());
         foreach (var id in resultado.IdsComandas)
         {
-            Assert.True((await entregas.ConfirmarAsync(id, null)).Ok);
             var entrega = await entregas.EntregarAsync(id, "u1");
             Assert.True(entrega.Ok, entrega.Error);
         }
@@ -92,7 +92,7 @@ public class ComandaServiceTests
     }
 
     [Fact]
-    public async Task Generar_DejaLaComandaEnBorrador_SinTocarElStock()
+    public async Task Generar_DejaLaComandaPendiente_SinTocarElStock()
     {
         using var context = CrearContexto();
         var servicio = new ComandaService(context, RelojDePrueba.Cualquiera());
@@ -100,11 +100,45 @@ public class ComandaServiceTests
         var resultado = await servicio.GenerarAsync(Carrito(12, ItemNoquis()), "u1");
 
         Assert.True(resultado.Ok);
-        Assert.Equal(EstadoComanda.Borrador, (await context.Comandas.SingleAsync()).Estado);
+        Assert.Equal(EstadoComanda.Pendiente, (await context.Comandas.SingleAsync()).Estado);
         Assert.Equal(10m, (await context.Ingredientes.FindAsync(Harina))!.StockActual);
         Assert.Empty(context.MovimientosStock);
         // Lo que se va a necesitar queda guardado para la entrega
         Assert.Equal(1.5m, (await context.IngredientesComanda.SingleAsync()).Cantidad);
+    }
+
+    [Theory]
+    [InlineData("2026-12-09", "2026-12-10")]   // miércoles: el jueves
+    [InlineData("2026-12-11", "2026-12-14")]   // viernes: el lunes
+    [InlineData("2026-12-12", "2026-12-14")]   // sábado: el lunes
+    public void ProximoDiaHabil_SalteaElFinDeSemana(string hoy, string esperado)
+    {
+        Assert.Equal(DateOnly.Parse(esperado), DateOnly.Parse(hoy).ProximoDiaHabil());
+    }
+
+    [Fact]
+    public async Task Generar_GuardaLaFechaElegida()
+    {
+        using var context = CrearContexto();
+        var carrito = Carrito(12, ItemNoquis());
+        carrito.Fecha = RelojDePrueba.Cualquiera().Hoy().AddDays(5);
+
+        await new ComandaService(context, RelojDePrueba.Cualquiera()).GenerarAsync(carrito, "u1");
+
+        Assert.Equal(carrito.Fecha, (await context.Comandas.SingleAsync()).Fecha);
+    }
+
+    [Fact]
+    public async Task Generar_ParaUnDiaQueYaPaso_Falla()
+    {
+        using var context = CrearContexto();
+        var carrito = Carrito(12, ItemNoquis());
+        carrito.Fecha = RelojDePrueba.Cualquiera().Hoy().AddDays(-1);
+
+        var resultado = await new ComandaService(context, RelojDePrueba.Cualquiera()).GenerarAsync(carrito, "u1");
+
+        Assert.False(resultado.Ok);
+        Assert.Empty(context.Comandas);
     }
 
     [Fact]
@@ -137,13 +171,13 @@ public class ComandaServiceTests
     }
 
     [Fact]
-    public async Task Generar_CadaRecetaUsaSuEstimado_YLaQueNoTieneUsaLosQueIngresaron()
+    public async Task Generar_CadaRecetaUsaSuEstimado_YLaQueNoTieneUsaLaProyeccion()
     {
         using var context = CrearContexto();
         var servicio = new ComandaService(context, RelojDePrueba.Cualquiera());
         var noquis = ItemNoquis();
         noquis.Comensales = 12; // estimado propio
-        var deco = ItemDecoracion(); // sin estimado: los 6 que ingresaron
+        var deco = ItemDecoracion(); // sin estimado: los 6 proyectados
 
         var resultado = await GenerarYEntregarAsync(context, servicio, Carrito(6, noquis, deco));
 
@@ -151,7 +185,7 @@ public class ComandaServiceTests
         var comandas = await context.Comandas.Include(c => c.Receta).ToListAsync();
         Assert.Equal(12, comandas.Single(c => c.Receta.Codigo == "REC001").Porciones);
         Assert.Equal(6, comandas.Single(c => c.Receta.Codigo == "REC002").Porciones);
-        // Ñoquis para 12 (factor 2 → 1,25 kg, redondea a 1,5), no para los 6 que ingresaron
+        // Ñoquis para 12 (factor 2 → 1,25 kg, redondea a 1,5), no para los 6 proyectados
         Assert.Equal(8.5m, (await context.Ingredientes.FindAsync(Harina))!.StockActual);
         Assert.Equal(12, resultado.Secciones.Single(s => s.Receta == "Ñoquis").Comensales);
         Assert.Equal(6, resultado.Secciones.Single(s => s.Receta == "Guarnición").Comensales);

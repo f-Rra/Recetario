@@ -156,7 +156,7 @@
                         <label for="estimado-@item.IdReceta">Comensales estimados</label>
                         <input type="number" min="1" id="estimado-@item.IdReceta" name="comensales"
                                value="@item.Comensales" placeholder="@Model.Carrito.ComensalesSugeridos(item)"
-                               title="@(item.PorcentajeEleccion is int p ? $"La suele elegir el {p} % de los que ingresan" : "Sin cargar: todos los que ingresaron")"
+                               title="@(item.PorcentajeEleccion is int p ? $"La suele elegir el {p} % de los comensales" : "Sin cargar: toda la proyección")"
                                onchange="this.form.submit()" />
                     </form>
                     @for (var i = 0; i < item.Modificaciones.Count; i++)
@@ -176,8 +176,17 @@
 
         <hr class="cmd-guiones">
 
+        @* La comanda se arma el día anterior: lleva la fecha en que se cocina *@
+        <form asp-action="ActualizarFecha" method="post" class="cmd-comensales">
+            <label class="etiqueta" for="fecha">Para el día</label>
+            <input type="date" id="fecha" name="fecha" class="form-control form-control-sm cmd-fecha"
+                   value="@(((DateOnly)ViewData["Fecha"]!).ToString("yyyy-MM-dd"))"
+                   min="@(((DateOnly)ViewData["Hoy"]!).ToString("yyyy-MM-dd"))"
+                   onchange="this.form.submit()" />
+        </form>
+
         <form asp-action="ActualizarComensales" method="post" id="formComensales" class="cmd-comensales">
-            <span class="etiqueta">Ingresaron hoy</span>
+            <span class="etiqueta">Proyección</span>
             <span class="cmd-stepper">
                 <button type="button" data-paso="-1" aria-label="Menos comensales">−</button>
                 <input type="number" min="1" id="comensales" name="comensales" value="@Model.Carrito.Comensales" />
@@ -301,8 +310,8 @@
                     }
 
                     <p class="text-muted small mb-0">
-                        Queda como borrador y se descarga el PDF. No toca el stock: se confirma con los
-                        comensales reales y el stock baja cuando se entrega la mercadería.
+                        Queda pendiente de entrega y se descarga el PDF. El stock baja recién cuando la
+                        bodega entrega la mercadería.
                     </p>
                 </div>
                 <div class="modal-footer">

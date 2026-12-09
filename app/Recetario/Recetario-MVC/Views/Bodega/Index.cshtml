@@ -8,7 +8,7 @@
 
 <div class="bdg-resumen">
     <h1>Para entregar</h1>
-    <span>@Model.Pendientes.Count pendientes · @Model.EntregadasHoy entregadas hoy</span>
+    <span>@Model.Pendientes.Count pendientes · @Model.YaEntregadas ya entregadas</span>
 </div>
 
 @if (Model.Pendientes.Count == 0)
@@ -27,7 +27,7 @@
     <form asp-action="Entregar" asp-route-id="@comanda.IdComanda" method="post" class="bdg-comanda">
         <div class="bdg-comanda-cab">
             <strong>@comanda.Receta</strong>
-            <span>@comanda.Sector · @comanda.Porciones porciones · #@comanda.IdComanda</span>
+            <span>@comanda.Fecha.ToString("dddd d/M") · @comanda.Sector · @comanda.Porciones porciones · #@comanda.IdComanda</span>
         </div>
 
         @foreach (var ing in comanda.Ingredientes)

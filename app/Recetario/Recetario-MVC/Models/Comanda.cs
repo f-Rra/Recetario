@@ -4,13 +4,14 @@ public class Comanda
 {
     public int IdComanda { get; set; }
     public int IdReceta { get; set; }
+    /// <summary>El día en que se cocina, que no es el día en que se armó.</summary>
     public DateOnly Fecha { get; set; }
     public int Porciones { get; set; }
     public string UsuarioId { get; set; } = string.Empty;
     public int IdPersona { get; set; }
 
-    /// <summary>Una comanda nueva arranca como borrador; las que ya existían quedaron como entregadas.</summary>
-    public EstadoComanda Estado { get; set; } = EstadoComanda.Borrador;
+    /// <summary>Una comanda nueva queda pendiente de entrega; las anteriores a esto quedaron como entregadas.</summary>
+    public EstadoComanda Estado { get; set; } = EstadoComanda.Pendiente;
 
     public Receta Receta { get; set; } = null!;
     public ApplicationUser Usuario { get; set; } = null!;

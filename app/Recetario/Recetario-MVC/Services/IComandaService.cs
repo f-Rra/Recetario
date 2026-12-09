@@ -32,7 +32,7 @@ public interface IComandaService
     Task<RevisionComanda> RevisarAsync(CarritoComanda carrito);
 
     /// <summary>
-    /// Registra el pedido completo como borradores: una comanda por receta con sus
+    /// Registra el pedido completo, pendiente de entrega: una comanda por receta con sus
     /// ingredientes y modificaciones, y devuelve el PDF. No toca el stock: baja al entregar.
     /// </summary>
     Task<ResultadoGeneracion> GenerarAsync(CarritoComanda carrito, string usuarioId);

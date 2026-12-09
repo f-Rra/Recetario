@@ -9,14 +9,17 @@ namespace RecetarioMVC.ViewModels;
 /// </summary>
 public class CarritoComanda
 {
-    /// <summary>Cuántos ingresaron hoy: es la cantidad de cada receta mientras no tenga la suya.</summary>
+    /// <summary>La proyección de comensales: es la cantidad de cada receta mientras no tenga la suya.</summary>
     public int Comensales { get; set; }
+
+    /// <summary>El día para el que se arma; sin elegir, el próximo día hábil.</summary>
+    public DateOnly? Fecha { get; set; }
     public List<CarritoItem> Items { get; set; } = new();
 
     public bool EstaVacio => Items.Count == 0;
 
     /// <summary>
-    /// Lo que se sugiere para una receta: la parte que suele elegirla de los que ingresaron
+    /// Lo que se sugiere para una receta: la parte que suele elegirla de los proyectados
     /// (redondeada para arriba, que es más seguro que quedarse corto). Sin porcentaje, todos.
     /// </summary>
     public int ComensalesSugeridos(CarritoItem item) =>
@@ -44,12 +47,12 @@ public class CarritoItem
 
     /// <summary>
     /// Cuántos comensales se estiman para esta receta. No todos eligen todo (en el menú del día,
-    /// una parte pide cada opción), así que no siempre coincide con los que ingresaron. Null es
-    /// "los que ingresaron hoy".
+    /// una parte pide cada opción), así que no siempre coincide con la proyección. Null es
+    /// "lo que sugiere la proyección".
     /// </summary>
     public int? Comensales { get; set; }
 
-    /// <summary>Del catálogo: qué parte de los que ingresan suele elegirla, para sugerir el estimado.</summary>
+    /// <summary>Del catálogo: qué parte de los comensales suele elegirla, para sugerir el estimado.</summary>
     public int? PorcentajeEleccion { get; set; }
 
     public List<ModificacionCarrito> Modificaciones { get; set; } = new();
@@ -233,7 +236,7 @@ public class FaltanteStock
 public class RevisionComanda
 {
     /// <summary>
-    /// Ingredientes cuyo stock hoy no alcanza. Avisa, no bloquea: la comanda es un borrador y
+    /// Ingredientes cuyo stock hoy no alcanza. Avisa, no bloquea: la comanda queda pendiente y
     /// la mercadería puede llegar antes de entregarla. El que decide es el control al entregar.
     /// </summary>
     public List<FaltanteStock> Faltantes { get; set; } = new();

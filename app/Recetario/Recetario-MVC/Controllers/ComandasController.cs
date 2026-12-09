@@ -60,6 +60,10 @@ public class ComandasController : Controller
             receta.EnCarrito = enCarrito.Contains(receta.IdReceta);
 
         await CargarCombosAsync(clasificacion);
+        var hoy = _reloj.Hoy();
+        ViewData["Hoy"] = hoy;
+        // Una fecha elegida otro día y que ya pasó no sirve: vuelve a la sugerida
+        ViewData["Fecha"] = carrito.Fecha >= hoy ? carrito.Fecha.Value : hoy.ProximoDiaHabil();
         ViewBag.HayPdfPendiente = HttpContext.Session.Get(ClavePdfPendiente) is not null;
         return View(modelo);
     }
@@ -110,6 +114,21 @@ public class ComandasController : Controller
             1 => "Receta agregada a la comanda.",
             _ => $"{agregadas} recetas agregadas a la comanda."
         };
+        return RedirectToAction(nameof(Comandera));
+    }
+
+    /// <summary>Para qué día se está armando la comanda.</summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult ActualizarFecha(DateOnly? fecha)
+    {
+        var carrito = CarritoSesion.Obtener(HttpContext.Session);
+        if (fecha < _reloj.Hoy())
+            TempData["Error"] = "La fecha de la comanda no puede ser anterior a hoy.";
+        else
+            carrito.Fecha = fecha;
+
+        CarritoSesion.Guardar(HttpContext.Session, carrito);
         return RedirectToAction(nameof(Comandera));
     }
 
@@ -235,7 +254,7 @@ public class ComandasController : Controller
     }
 
     /// <summary>
-    /// Estimado de comensales de una receta. Vacío (o cero) vuelve a "los que ingresaron hoy".
+    /// Estimado de comensales de una receta. Vacío (o cero) vuelve a lo que sugiere la proyección.
     /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -287,7 +306,7 @@ public class ComandasController : Controller
         var usuario = await _userManager.GetUserAsync(User);
         var pdf = ComandaPdf.Generar(new ComandaPdfViewModel
         {
-            Fecha = _reloj.Hoy(),
+            Fecha = carrito.Fecha ?? _reloj.Hoy().ProximoDiaHabil(),
             Comensales = carrito.Comensales,
             Usuario = usuario?.NombreCompleto ?? string.Empty,
             Secciones = resultado.Secciones
@@ -317,10 +336,10 @@ public class ComandasController : Controller
 
     public async Task<IActionResult> Index(DateOnly? desde, DateOnly? hasta, int? receta, int pagina = 1)
     {
-        // Por defecto, las del día
+        // Por defecto, las de hoy y las que ya están armadas para el próximo día
         var hoy = _reloj.Hoy();
         desde ??= hoy;
-        hasta ??= hoy;
+        hasta ??= hoy.ProximoDiaHabil();
 
         ViewData["Desde"] = desde;
         ViewData["Hasta"] = hasta;
@@ -344,19 +363,21 @@ public class ComandasController : Controller
         return View(modelo);
     }
 
-    /// <summary>Confirma un borrador, con los comensales reales si cambiaron.</summary>
+    /// <summary>Anula una comanda que todavía no se entregó.</summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Confirmar(int id, int? comensales)
+    public async Task<IActionResult> Anular(int id)
     {
-        var resultado = await _entregas.ConfirmarAsync(id, comensales);
+        var resultado = await _entregas.AnularAsync(id);
 
-        if (resultado.Ok)
-            TempData["Exito"] = "Comanda confirmada.";
-        else
+        if (!resultado.Ok)
+        {
             TempData["Error"] = resultado.Error;
+            return RedirectToAction(nameof(Detalle), new { id });
+        }
 
-        return RedirectToAction(nameof(Detalle), new { id });
+        TempData["Exito"] = "Comanda anulada.";
+        return RedirectToAction(nameof(Index));
     }
 
     /// <summary>Entrega la mercadería y descuenta el stock.</summary>

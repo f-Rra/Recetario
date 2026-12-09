@@ -61,7 +61,7 @@ public class HoraDeArgentinaTests
     };
 
     [Fact]
-    public async Task Comanda_GuardaLaFechaDeArgentinaAlGenerarConfirmarYEntregar()
+    public async Task Comanda_CuentaElDiaDeArgentinaAlGenerarYEntregar()
     {
         using var context = CrearContexto();
         var servicio = new ComandaService(context, RelojDeLaNoche());
@@ -70,11 +70,9 @@ public class HoraDeArgentinaTests
         var resultado = await servicio.GenerarAsync(CarritoDeNoquis(), "u1");
         var id = Assert.Single(resultado.IdsComandas);
 
-        // En UTC ya es el 11, pero en Argentina todavía es el 10 a las 23:30
-        Assert.Equal(new DateOnly(2026, 3, 10), (await context.Comandas.SingleAsync()).Fecha);
-        await entregas.ConfirmarAsync(id, null);
-        Assert.Equal(new DateOnly(2026, 3, 10), (await context.Comandas.SingleAsync()).Fecha);
-
+        // En UTC ya es el 11, pero en Argentina todavía es el 10 a las 23:30: la comanda es para el 11
+        // (si se contara desde el día de UTC, quedaría para el 12)
+        Assert.Equal(new DateOnly(2026, 3, 11), (await context.Comandas.SingleAsync()).Fecha);
         await entregas.EntregarAsync(id, "u1");
         Assert.Equal(new DateTime(2026, 3, 10, 23, 30, 0), (await context.MovimientosStock.SingleAsync()).Fecha);
     }

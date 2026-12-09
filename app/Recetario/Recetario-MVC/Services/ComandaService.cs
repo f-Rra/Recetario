@@ -257,6 +257,14 @@ public class ComandaService : IComandaService
             return resultado;
         }
 
+        var hoy = _reloj.Hoy();
+        var fecha = carrito.Fecha ?? hoy.ProximoDiaHabil();
+        if (fecha < hoy)
+        {
+            resultado.Error = "La fecha de la comanda no puede ser anterior a hoy.";
+            return resultado;
+        }
+
         var responsables = await ResolverPersonasAsync(carrito);
         if (responsables.Count < carrito.Items.Count)
         {
@@ -267,9 +275,9 @@ public class ComandaService : IComandaService
 
         var ingredientesPorReceta = await CalcularEfectivosPorRecetaAsync(carrito);
 
-        // No se mira el stock: la comanda queda como borrador y el stock se controla y se
+        // No se mira el stock: la comanda queda pendiente y el stock se controla y se
         // descuenta cuando se entrega la mercadería (ver EntregaService)
-        await GenerarEnTransaccionAsync(carrito, usuarioId, responsables, ingredientesPorReceta, resultado);
+        await GenerarEnTransaccionAsync(carrito, fecha, usuarioId, responsables, ingredientesPorReceta, resultado);
 
         if (resultado.Ok)
             await CompletarSeccionesAsync(resultado.Secciones, carrito);
@@ -278,10 +286,11 @@ public class ComandaService : IComandaService
     }
 
     /// <summary>
-    /// Registra una comanda por receta, todas o ninguna. Nacen como borrador: no tocan el stock.
+    /// Registra una comanda por receta, todas o ninguna. Nacen pendientes: no tocan el stock.
     /// </summary>
     private async Task GenerarEnTransaccionAsync(
         CarritoComanda carrito,
+        DateOnly fecha,
         string usuarioId,
         Dictionary<int, Persona> responsables,
         Dictionary<int, List<IngredienteEfectivo>> ingredientesPorReceta,
@@ -312,7 +321,7 @@ public class ComandaService : IComandaService
                 var comanda = new Comanda
                 {
                     IdReceta = item.IdReceta,
-                    Fecha = _reloj.Hoy(),
+                    Fecha = fecha,
                     Porciones = carrito.ComensalesDe(item),
                     UsuarioId = usuarioId,
                     IdPersona = responsables[item.IdReceta].IdPersona

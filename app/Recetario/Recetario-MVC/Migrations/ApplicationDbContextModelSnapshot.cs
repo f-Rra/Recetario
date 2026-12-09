@@ -17,7 +17,7 @@ namespace RecetarioMVC.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.21")
+                .HasAnnotation("ProductVersion", "9.0.23")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -276,6 +276,7 @@ namespace RecetarioMVC.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdComanda"));
 
                     b.Property<int>("Estado")
+                        .IsConcurrencyToken()
                         .HasColumnType("int");
 
                     b.Property<DateOnly>("Fecha")
@@ -308,7 +309,7 @@ namespace RecetarioMVC.Migrations
 
                     b.ToTable("Comandas", null, t =>
                         {
-                            t.HasCheckConstraint("CK_Comandas_Estado", "Estado IN (1, 2, 3)");
+                            t.HasCheckConstraint("CK_Comandas_Estado", "Estado IN (2, 3)");
 
                             t.HasCheckConstraint("CK_Comandas_Porciones", "Porciones > 0");
                         });

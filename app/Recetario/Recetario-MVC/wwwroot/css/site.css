@@ -341,12 +341,7 @@ td.num + td {
 }
 
 /* Badges de estado de la comanda (las entregadas usan el verde de stock) */
-.badge-comanda-borrador {
-  background: #F1F1EE;
-  color: var(--sx-gris-suave);
-}
-
-.badge-comanda-confirmada {
+.badge-comanda-pendiente {
   background: var(--sx-celeste-claro);
   color: var(--sx-azul-oscuro);
 }
@@ -694,6 +689,10 @@ td.num + td {
   font-size: 13px;
   font-weight: 700;
   color: var(--sx-gris-suave);
+}
+
+.cmd-fecha {
+  width: auto;
 }
 
 .cmd-stepper {

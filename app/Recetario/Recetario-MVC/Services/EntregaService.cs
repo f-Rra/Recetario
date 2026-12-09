@@ -17,46 +17,33 @@ public class EntregaService : IEntregaService
         _reloj = reloj;
     }
 
-    public async Task<ResultadoEntrega> ConfirmarAsync(int idComanda, int? comensales)
+    public async Task<ResultadoEntrega> AnularAsync(int idComanda)
     {
-        if (comensales is <= 0)
-            return ResultadoEntrega.Fallo("Los comensales deben ser mayores a cero.");
-
+        // Se traen las filas que cuelgan de la comanda para que se borren con ella
         var comanda = await _context.Comandas
-            .Include(c => c.Ingredientes).ThenInclude(i => i.Unidad)
-            .Include(c => c.Modificaciones).ThenInclude(m => m.Unidad)
+            .Include(c => c.Ingredientes)
+            .Include(c => c.Modificaciones)
+            .Include(c => c.Pasos)
             .FirstOrDefaultAsync(c => c.IdComanda == idComanda);
 
         if (comanda is null)
             return ResultadoEntrega.Fallo("La comanda no existe.");
 
-        if (comanda.Estado != EstadoComanda.Borrador)
-            return ResultadoEntrega.Fallo("Solo se puede confirmar una comanda que está en borrador.");
+        if (comanda.Estado == EstadoComanda.Entregada)
+            return ResultadoEntrega.Fallo("Una comanda entregada no se puede anular.");
 
-        if (comensales is int reales && reales != comanda.Porciones)
-            Reescalar(comanda, reales);
+        _context.Comandas.Remove(comanda);
 
-        comanda.Estado = EstadoComanda.Confirmada;
-        // Se cocina hoy, no el día en que se armó el borrador
-        comanda.Fecha = _reloj.Hoy();
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return ResultadoEntrega.Fallo("La comanda cambió mientras se anulaba. Revisala de nuevo.");
+        }
+
         return new ResultadoEntrega();
-    }
-
-    // Se parte de las cantidades ya redondeadas de la comanda, no de la receta (que puede haber
-    // cambiado y de la que se perdió qué ingrediente era cuál si hubo sustituciones): la diferencia
-    // contra rehacer la cuenta es de un redondeo, no de una medida
-    private static void Reescalar(Comanda comanda, int comensales)
-    {
-        var factor = comensales / (decimal)comanda.Porciones;
-
-        foreach (var ingrediente in comanda.Ingredientes)
-            ingrediente.Cantidad = RedondeoCocina.Redondear(ingrediente.Cantidad * factor, ingrediente.Unidad.Abreviatura);
-
-        foreach (var modificacion in comanda.Modificaciones.Where(m => m.Cantidad > 0))
-            modificacion.Cantidad = RedondeoCocina.Redondear(modificacion.Cantidad * factor, modificacion.Unidad.Abreviatura);
-
-        comanda.Porciones = comensales;
     }
 
     public async Task<BodegaViewModel> ObtenerPendientesAsync()
@@ -64,7 +51,7 @@ public class EntregaService : IEntregaService
         var hoy = _reloj.Hoy();
 
         var pendientes = await _context.Comandas
-            .Where(c => c.Estado == EstadoComanda.Confirmada)
+            .Where(c => c.Estado == EstadoComanda.Pendiente)
             .OrderBy(c => c.Fecha).ThenBy(c => c.IdComanda)
             .Select(c => new ComandaPorEntregar
             {
@@ -72,6 +59,7 @@ public class EntregaService : IEntregaService
                 Receta = c.Receta.Nombre,
                 Sector = c.Receta.Clasificacion.Nombre,
                 Porciones = c.Porciones,
+                Fecha = c.Fecha,
                 Ingredientes = c.Ingredientes
                     .OrderBy(i => i.Ingrediente.Deposito).ThenBy(i => i.Ingrediente.Descripcion)
                     .Select(i => new IngredientePorEntregar
@@ -87,10 +75,10 @@ public class EntregaService : IEntregaService
             })
             .ToListAsync();
 
-        var entregadasHoy = await _context.Comandas
-            .CountAsync(c => c.Estado == EstadoComanda.Entregada && c.Fecha == hoy);
+        var yaEntregadas = await _context.Comandas
+            .CountAsync(c => c.Estado == EstadoComanda.Entregada && c.Fecha >= hoy);
 
-        return new BodegaViewModel { Pendientes = pendientes, EntregadasHoy = entregadasHoy };
+        return new BodegaViewModel { Pendientes = pendientes, YaEntregadas = yaEntregadas };
     }
 
     public async Task<ResultadoEntrega> EntregarAsync(
@@ -140,11 +128,9 @@ public class EntregaService : IEntregaService
                 return;
             }
 
-            if (comanda.Estado != EstadoComanda.Confirmada)
+            if (comanda.Estado != EstadoComanda.Pendiente)
             {
-                resultado.Error = comanda.Estado == EstadoComanda.Entregada
-                    ? "Esta comanda ya se entregó."
-                    : "Primero hay que confirmar la comanda.";
+                resultado.Error = "Esta comanda ya se entregó.";
                 return;
             }
 

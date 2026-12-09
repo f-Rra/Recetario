@@ -22,14 +22,13 @@ public enum TipoModificacion
 }
 
 /// <summary>
-/// En qué punto está una comanda. Borrador: la armó cocina la tarde anterior y no toca el stock.
-/// Confirmada: a la mañana, con los comensales reales. Entregada: la bodega entregó la mercadería
-/// y recién ahí baja el stock.
+/// En qué punto está una comanda. Pendiente: armada con la proyección del día anterior, todavía no
+/// toca el stock. Entregada: la bodega entregó la mercadería y recién ahí baja.
 /// </summary>
 public enum EstadoComanda
 {
-    Borrador = 1,
-    Confirmada = 2,
+    // El 1 era el borrador que había que confirmar a la mañana; se conservan los valores guardados
+    Pendiente = 2,
     Entregada = 3
 }
 

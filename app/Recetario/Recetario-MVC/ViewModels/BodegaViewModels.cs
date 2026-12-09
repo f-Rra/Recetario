@@ -6,7 +6,8 @@ namespace RecetarioMVC.ViewModels;
 public class BodegaViewModel
 {
     public List<ComandaPorEntregar> Pendientes { get; set; } = new();
-    public int EntregadasHoy { get; set; }
+    /// <summary>Las ya entregadas de hoy en adelante: se suele entregar el día anterior.</summary>
+    public int YaEntregadas { get; set; }
 }
 
 public class ComandaPorEntregar
@@ -15,6 +16,7 @@ public class ComandaPorEntregar
     public string Receta { get; set; } = string.Empty;
     public string Sector { get; set; } = string.Empty;
     public int Porciones { get; set; }
+    public DateOnly Fecha { get; set; }
     public List<IngredientePorEntregar> Ingredientes { get; set; } = new();
 }
 

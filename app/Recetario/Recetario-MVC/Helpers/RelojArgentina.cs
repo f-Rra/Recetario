@@ -36,6 +36,17 @@ public static class RelojExtensiones
     // La fecha de hoy en Argentina. Reemplaza a DateOnly.FromDateTime(DateTime.Today).
     public static DateOnly Hoy(this TimeProvider reloj) => DateOnly.FromDateTime(reloj.GetLocalNow().DateTime);
 
+    // El día siguiente salteando el fin de semana: para cuándo se arma una comanda. Los feriados
+    // no se saben: la fecha se puede cambiar
+    public static DateOnly ProximoDiaHabil(this DateOnly dia)
+    {
+        do
+            dia = dia.AddDays(1);
+        while (dia.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday);
+
+        return dia;
+    }
+
     // La fecha y la hora de ahora en Argentina. Reemplaza a DateTime.Now.
     public static DateTime Ahora(this TimeProvider reloj) => reloj.GetLocalNow().DateTime;
 }
