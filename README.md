@@ -11,12 +11,13 @@ Sistema de recetas, stock y comandas para cocina. Nació como trabajo práctico 
 ## Funcionalidades
 
 - **Recetas** con sus ingredientes (cantidad neta, rendimiento y bruta) y el procedimiento paso a paso.
-- **Comandas con su recorrido**: se elige la receta y los comensales, se pueden sustituir, sumar o sacar ingredientes, y la comanda sale en PDF, una hoja por receta. Nace como borrador, se confirma con los comensales reales (las cantidades se reescalan) y pasa a entregada cuando la bodega entrega la mercadería.
+- **Comandas con su recorrido**: se elige la receta y los comensales, se pueden sustituir, sumar o sacar ingredientes, y la comanda sale en PDF, una hoja por receta. Se arma el día anterior con la proyección de comensales, queda pendiente de entrega (y se puede anular) y pasa a entregada cuando la bodega entrega la mercadería.
 - **Sectores y responsables**: la cocina se organiza por sectores (entrada, plato principal, guarnición, parrilla…) y una persona puede cubrir varios. Al armar la comanda se puede cambiar quién hace cada receta.
-- **Comensales por receta**: no todos eligen todo, así que cada receta tiene su estimado, sugerido a partir de qué parte de los comensales suele elegirla.
+- **Comensales por receta**: no todos eligen todo, así que cada receta tiene su estimado, sugerido a partir de qué parte de la proyección suele elegirla.
 - **Entrega desde la bodega**: el stock baja recién al entregar, y por lo que se entregó de verdad, que puede diferir de lo pedido. El bodeguero lo registra desde una pantalla pensada para el celular.
 - **Envases cerrados**: un ingrediente puede tener su tamaño de envase (un pan rallado de 5 kg); si se piden 1,5 kg, se propone entregar el envase entero.
 - **Stock auditado**: cada entrada, salida o ajuste queda como un movimiento con usuario y fecha, y el dashboard avisa qué ingredientes están por agotarse.
+- **Inventario con diferencias**: al contar se muestra primero cuánto falta o sobra de cada ingrediente, se puede bajar a Excel y recién al confirmar se ajusta el stock.
 - **Ingredientes** con su depósito, su stock y su mínimo, y las recetas donde se usan.
 - **Tres perfiles**: administrador, cocina y bodeguero, con permisos distintos. El bodeguero solo ve su pantalla de entregas.
 
@@ -33,7 +34,7 @@ Una copia local con datos de demostración.
 
 ## Stack
 
-.NET 9 · ASP.NET Core MVC · EF Core 9 (code-first, Fluent API) · SQL Server · ASP.NET Core Identity · Bootstrap 5 · QuestPDF · xUnit · Docker Compose · GitHub Actions.
+.NET 9 · ASP.NET Core MVC · EF Core 9 (code-first, Fluent API) · SQL Server · ASP.NET Core Identity · Bootstrap 5 · QuestPDF · ClosedXML · xUnit · Docker Compose · GitHub Actions.
 
 ## Modelo de datos
 
@@ -72,7 +73,7 @@ erDiagram
     COMANDA {
         date Fecha
         int Porciones
-        enum Estado "Borrador, Confirmada, Entregada"
+        enum Estado "Pendiente, Entregada"
     }
     INGREDIENTE_COMANDA {
         decimal Cantidad "lo pedido"
@@ -116,7 +117,7 @@ El porqué de cada una está en [`docs/decisiones-tecnicas.md`](docs/decisiones-
 
 ## Tests y CI
 
-259 tests de xUnit sobre comandas, entregas, envases, stock (incluida la concurrencia), dashboard, el manejo de la hora, los permisos de cada pantalla y la generación de los PDF. Corren en cada push con GitHub Actions.
+278 tests de xUnit sobre comandas, entregas, envases, inventario, stock (incluida la concurrencia), dashboard, el manejo de la hora, los permisos de cada pantalla y la generación de los PDF. Corren en cada push con GitHub Actions.
 
 ## Autor
 

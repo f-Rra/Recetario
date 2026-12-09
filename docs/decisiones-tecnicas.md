@@ -6,17 +6,27 @@ Dos personas moviendo el stock a la vez no pueden dejarlo mal. Al entregar, el s
 
 ## El stock baja al entregar, y por lo entregado
 
-Antes el stock bajaba al generar la comanda. En la cocina real la mercadería sale de la bodega después, y no siempre es lo calculado, así que la comanda tiene un recorrido: **borrador** (armada), **confirmada** (con los comensales reales; si cambian, las cantidades se reescalan) y **entregada**. Recién al entregar se descuenta el stock, y por lo que se entregó de verdad (`CantidadEntregada`), no por lo pedido. Una entrega en cero no deja movimiento, y si no alcanza el stock de algún ingrediente no cambia nada y se informan los faltantes. Generar una comanda ya no se bloquea por falta de stock: la comandera solo avisa.
+Antes el stock bajaba al generar la comanda. En la cocina real la mercadería sale de la bodega después, y no siempre es lo calculado, así que la comanda queda **pendiente** hasta que se entrega. Recién ahí se descuenta el stock, y por lo que se entregó de verdad (`CantidadEntregada`), no por lo pedido. Una entrega en cero no deja movimiento, y si no alcanza el stock de algún ingrediente no cambia nada y se informan los faltantes. Generar una comanda no se bloquea por falta de stock: la comandera solo avisa.
 
-Las comandas que ya existían se migraron como entregadas, con lo pedido como entregado, porque para el sistema ya habían descontado.
+La primera versión tenía además un paso de confirmación a la mañana, con los comensales que habían ingresado. Se sacó porque en la operación real no se usa: la comanda se arma el día anterior con la proyección y no se espera nada más. Por eso lleva la fecha en que se cocina (por defecto, el próximo día hábil) y, si se armó mal, se anula y se vuelve a hacer. El estado es un token de concurrencia para que no se pueda borrar una comanda mientras otra persona la entrega.
+
+Las comandas anteriores a las entregas se migraron como entregadas, con lo pedido como entregado, porque para el sistema ya habían descontado.
 
 ## Un perfil para la bodega
 
-El rol **Bodeguero** solo puede abrir su pantalla de entregas, pensada para el celular: las comandas confirmadas, un tilde y una cantidad por ingrediente. Un test recorre todos los controladores y falla si alguna pantalla de la cocina queda abierta al bodeguero, porque un permiso que falta no rompe nada: simplemente deja pasar.
+El rol **Bodeguero** solo puede abrir su pantalla de entregas, pensada para el celular: las comandas pendientes, un tilde y una cantidad por ingrediente. Un test recorre todos los controladores y falla si alguna pantalla de la cocina queda abierta al bodeguero, porque un permiso que falta no rompe nada: simplemente deja pasar.
 
 ## Envases cerrados
 
 Un ingrediente puede tener el tamaño de su envase (`TamanoEnvase`). Los envases cerrados no se abren: si se piden 1,5 kg de un pan rallado de 5 kg, se propone entregar el envase entero, y eso es lo que baja del stock. El pedido queda guardado aparte, así que la diferencia se ve. Los PDF siguen mostrando lo pedido.
+
+## El inventario muestra las diferencias antes de ajustar
+
+Contar y ajustar en un mismo paso hace que un error de tipeo termine en el stock. Primero se listan las diferencias (se pueden bajar a Excel, que es como trabaja el administrativo) y recién al confirmarlas se guardan los ajustes. Si el stock cambió mientras se revisaba, se muestran las diferencias actualizadas en lugar de ajustar.
+
+## Los decimales van con coma
+
+Con la cultura es-AR el punto es separador de miles, y .NET lo acepta en cualquier lugar: "1.5" se leía como 15, y en una entrega eso descuenta diez veces más. Un binder propio rechaza el punto salvo cuando agrupa de a tres, en el servidor, para que rija en todos los formularios.
 
 ## Un solo reloj con la hora de Argentina
 
@@ -24,13 +34,13 @@ Un servidor en la nube corre en UTC, tres horas adelantado. Toda la aplicación 
 
 ## La lógica en servicios
 
-La lógica de negocio vive en `Services/`, con interfaces e inyección de dependencias; los controladores son delgados. Los servicios críticos (comandas y stock) están cubiertos por tests. Son **259** en total, corren en cada push y, entre otras cosas, verifican paridad con el sistema original, el recorrido de las entregas, los permisos de cada pantalla y que los PDF se dibujen.
+La lógica de negocio vive en `Services/`, con interfaces e inyección de dependencias; los controladores son delgados. Los servicios críticos (comandas y stock) están cubiertos por tests. Son **278** en total, corren en cada push y, entre otras cosas, verifican paridad con el sistema original, el recorrido de las entregas, los permisos de cada pantalla y que los PDF se dibujen.
 
 ## Sectores y comensales como en una cocina de catering
 
 El modelo sigue cómo se trabaja de verdad. Una persona puede cubrir varios sectores (el cocinero del plato principal tiene ayudantes que hacen las guarniciones y los opcionales), así que la relación es de muchos a muchos, con la tabla `PersonasSectores`. La migración copia lo que ya había antes de borrar la columna vieja, y se probó hacia arriba y hacia abajo con datos.
 
-Al armar la comanda se puede cambiar quién hace cada receta (por defecto, el primero que cubre su sector) y para cuántos comensales. No todos eligen todo, así que cada receta tiene su estimado; si no se carga, se sugiere la parte que suele elegirla (`PorcentajeEleccion`) de los que ingresaron hoy, redondeada para arriba. Ese estimado define las cantidades, el stock que se descuenta, la revisión de faltantes y las porciones guardadas en la comanda.
+Al armar la comanda se puede cambiar quién hace cada receta (por defecto, el primero que cubre su sector) y para cuántos comensales. No todos eligen todo, así que cada receta tiene su estimado; si no se carga, se sugiere la parte que suele elegirla (`PorcentajeEleccion`) de la proyección, redondeada para arriba. Ese estimado define las cantidades, el stock que se descuenta, la revisión de faltantes y las porciones guardadas en la comanda.
 
 ## Sin claves en el repositorio
 

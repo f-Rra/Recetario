@@ -54,12 +54,12 @@ erDiagram
     }
     COMANDA {
         int IdComanda PK
-        date Fecha
+        date Fecha "el día en que se cocina"
         int IdPersona FK
         int IdReceta FK
         int Porciones
         nvarchar(450) UsuarioId FK
-        int Estado "1 Borrador, 2 Confirmada, 3 Entregada"
+        int Estado "2 Pendiente, 3 Entregada, con token de concurrencia"
     }
     INGREDIENTE {
         int IdIngrediente PK
@@ -154,10 +154,11 @@ erDiagram
 | `CHECK (StockMinimo >= 0)` | `INGREDIENTE` | El stock mínimo no puede ser negativo |
 | `CHECK (TamanoEnvase IS NULL OR TamanoEnvase > 0)` | `INGREDIENTE` | Un envase tiene tamaño, o no hay envase |
 | `CHECK (CantidadEntregada IS NULL OR CantidadEntregada >= 0)` | `INGREDIENTE_COMANDA` | Se puede entregar cero, pero no una cantidad negativa |
-| `CHECK (Estado IN (1, 2, 3))` e índice `(Estado, Fecha)` | `COMANDA` | Solo los tres estados; el índice sirve a la lista de pendientes de la bodega |
+| `CHECK (Estado IN (2, 3))` e índice `(Estado, Fecha)` | `COMANDA` | Solo los dos estados; el índice sirve a la lista de pendientes de la bodega |
 | `CHECK (Rendimiento > 0 AND Rendimiento <= 100)` | `INGREDIENTE_RECETA` | El rendimiento es un porcentaje |
 | `CHECK (PorcentajeEleccion IS NULL OR PorcentajeEleccion BETWEEN 1 AND 100)` | `RECETA` | Es un porcentaje, o no se sabe |
-| Token de concurrencia en `StockActual` | `INGREDIENTE` | Si dos comandas tocan el stock a la vez, EF lo detecta y reintenta |
+| Token de concurrencia en `StockActual` | `INGREDIENTE` | Si dos entregas tocan el stock a la vez, EF lo detecta y reintenta |
+| Token de concurrencia en `Estado` | `COMANDA` | No se puede anular una comanda que se está entregando |
 | Claves foráneas con `ON DELETE RESTRICT` | Todas, salvo las de abajo | La base no deja borrar algo que tiene historial |
 | `ON DELETE CASCADE` | `INGREDIENTE_COMANDA` → `COMANDA`, `INGREDIENTE_RECETA` → `RECETA`, `MODIFICACION` → `COMANDA`, `PASO_COMANDA` → `COMANDA`, `PROCEDIMIENTO` → `RECETA`, `PERSONA_SECTOR` → `PERSONA` | Lo que cuelga de una receta, una comanda o una persona se va con ella |
 
