@@ -324,6 +324,61 @@ public class StockServiceTests
     }
 
     [Fact]
+    public async Task Revisar_MuestraLaDiferenciaSinTocarElStock()
+    {
+        using var context = CrearContexto();
+        var servicio = new StockService(context, RelojDePrueba.Cualquiera());
+
+        var revision = await servicio.RevisarInventarioAsync(Deposito.Bodega, [new() { IdIngrediente = 1, Contado = 8m }]);
+
+        var item = Assert.Single(revision.Ingredientes);
+        Assert.Equal(10m, item.StockActual);
+        Assert.Equal(-2m, item.Diferencia);
+        Assert.Equal(10m, (await context.Ingredientes.FindAsync(1))!.StockActual);
+        Assert.Empty(context.MovimientosStock);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(-1.0)]
+    public async Task Revisar_LoQueNoSeContoNoEntra(double? contado)
+    {
+        using var context = CrearContexto();
+        var servicio = new StockService(context, RelojDePrueba.Cualquiera());
+
+        var revision = await servicio.RevisarInventarioAsync(
+            Deposito.Bodega, [new() { IdIngrediente = 1, Contado = (decimal?)contado }]);
+
+        Assert.Empty(revision.Ingredientes);
+    }
+
+    [Fact]
+    public async Task Revisar_NoTraeIngredientesDeOtroDeposito()
+    {
+        using var context = CrearContexto();
+        AgregarIngredienteDeCamara(context);
+        var servicio = new StockService(context, RelojDePrueba.Cualquiera());
+
+        var revision = await servicio.RevisarInventarioAsync(Deposito.Bodega, [new() { IdIngrediente = 2, Contado = 1m }]);
+
+        Assert.Empty(revision.Ingredientes);
+    }
+
+    [Theory]
+    [InlineData(10, false)]   // el stock sigue siendo el que se mostró
+    [InlineData(12, true)]    // se movió entre la revisión y la confirmación
+    public async Task Revisar_AvisaSiElStockCambioDesdeQueSeMostro(int stockVisto, bool cambio)
+    {
+        using var context = CrearContexto();
+        var servicio = new StockService(context, RelojDePrueba.Cualquiera());
+        var vistos = new List<InventarioItem> { new() { IdIngrediente = 1, StockActual = stockVisto, Contado = 8m } };
+
+        var revision = await servicio.RevisarInventarioAsync(Deposito.Bodega, vistos);
+
+        Assert.Equal(cambio, revision.ElStockCambio(vistos));
+    }
+
+    [Fact]
     public async Task AltaDeIngredienteConStockInicial_GeneraElMovimientoAuditado()
     {
         using var context = CrearContexto();

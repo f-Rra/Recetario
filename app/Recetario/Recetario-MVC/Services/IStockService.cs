@@ -20,6 +20,12 @@ public interface IStockService
     Task<InventarioViewModel> ObtenerInventarioAsync(Models.Deposito deposito);
 
     /// <summary>
+    /// Compara el conteo con el stock actual sin guardar nada. Devuelve solo lo contado (lo que
+    /// vino en blanco o en negativo no entra), con el stock de este momento.
+    /// </summary>
+    Task<InventarioViewModel> RevisarInventarioAsync(Models.Deposito deposito, List<InventarioItem> conteo);
+
+    /// <summary>
     /// Aplica el conteo: cada cantidad distinta a la del sistema genera un ajuste.
     /// Las que vienen en blanco no se tocan.
     /// </summary>

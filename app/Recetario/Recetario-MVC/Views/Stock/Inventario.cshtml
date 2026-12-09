@@ -14,7 +14,12 @@
     </a>
 </div>
 
-<form asp-action="Inventario" method="post">
+@if (ViewData["Aviso"] is string aviso)
+{
+    <div class="alert alert-warning py-2">@aviso</div>
+}
+
+<form asp-action="RevisarInventario" method="post">
     <input type="hidden" asp-for="Deposito" />
 
     <div class="card">
@@ -60,6 +65,7 @@
                                                placeholder="sin contar" />
                                         <span class="input-group-text">@Model.Ingredientes[i].Unidad</span>
                                     </div>
+                                    <span asp-validation-for="Ingredientes[i].Contado" class="text-danger small"></span>
                                 </td>
                             </tr>
                         }
@@ -72,10 +78,10 @@
         {
             <div class="card-body border-top d-flex justify-content-between align-items-center">
                 <span class="text-muted small">
-                    Cada diferencia queda registrada como un ajuste en el historial.
+                    Primero vas a ver las diferencias. El stock no cambia hasta que las confirmes.
                 </span>
                 <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-clipboard-check"></i> Guardar inventario
+                    <i class="bi bi-clipboard-check"></i> Ver diferencias
                 </button>
             </div>
         }

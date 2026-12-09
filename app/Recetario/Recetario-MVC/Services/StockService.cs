@@ -121,12 +121,30 @@ public class StockService : IStockService
         };
     }
 
+    public async Task<InventarioViewModel> RevisarInventarioAsync(Deposito deposito, List<InventarioItem> conteo)
+    {
+        var contados = Contados(conteo);
+        var inventario = await ObtenerInventarioAsync(deposito);
+
+        inventario.Ingredientes = inventario.Ingredientes
+            .Where(i => contados.ContainsKey(i.IdIngrediente))
+            .ToList();
+
+        foreach (var item in inventario.Ingredientes)
+            item.Contado = contados[item.IdIngrediente];
+
+        return inventario;
+    }
+
+    // Lo que de verdad se contó, por ingrediente
+    private static Dictionary<int, decimal> Contados(List<InventarioItem> conteo) =>
+        conteo.Where(c => c.Contado.HasValue && c.Contado.Value >= 0)
+              .ToDictionary(c => c.IdIngrediente, c => Math.Round(c.Contado!.Value, 4));
+
     public async Task<int?> GuardarInventarioAsync(
         Deposito deposito, List<InventarioItem> conteo, string usuarioId)
     {
-        var contados = conteo
-            .Where(c => c.Contado.HasValue && c.Contado.Value >= 0)
-            .ToDictionary(c => c.IdIngrediente, c => Math.Round(c.Contado!.Value, 4));
+        var contados = Contados(conteo);
 
         if (contados.Count == 0)
             return 0;

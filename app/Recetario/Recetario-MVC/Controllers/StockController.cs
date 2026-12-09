@@ -70,11 +70,61 @@ public class StockController : Controller
         return View(await _stock.ObtenerInventarioAsync(deposito));
     }
 
+    /// <summary>Muestra las diferencias del conteo antes de tocar el stock.</summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = DbSeeder.RolAdmin)]
+    public async Task<IActionResult> RevisarInventario(InventarioViewModel modelo)
+    {
+        // Un número mal escrito o negativo se corrige: ignorarlo dejaría el ingrediente sin contar
+        if (!ModelState.IsValid || modelo.Ingredientes.Any(i => i.Contado < 0))
+        {
+            ViewData["Aviso"] = "Revisá las cantidades: alguna no es un número válido.";
+            return await VolverAContar(modelo);
+        }
+
+        var revision = await _stock.RevisarInventarioAsync(modelo.Deposito, modelo.Ingredientes);
+
+        if (revision.Ingredientes.Count == 0)
+        {
+            ViewData["Aviso"] = "No cargaste ninguna cantidad.";
+            return await VolverAContar(modelo);
+        }
+
+        return View(revision);
+    }
+
+    /// <summary>Vuelve al conteo con lo que ya se había cargado.</summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = DbSeeder.RolAdmin)]
+    public Task<IActionResult> CorregirInventario(InventarioViewModel modelo) => VolverAContar(modelo);
+
+    private async Task<IActionResult> VolverAContar(InventarioViewModel modelo)
+    {
+        var inventario = await _stock.ObtenerInventarioAsync(modelo.Deposito);
+        var cargados = modelo.Ingredientes.ToDictionary(i => i.IdIngrediente, i => i.Contado);
+
+        foreach (var item in inventario.Ingredientes)
+            item.Contado = cargados.GetValueOrDefault(item.IdIngrediente);
+
+        return View(nameof(Inventario), inventario);
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = DbSeeder.RolAdmin)]
     public async Task<IActionResult> Inventario(InventarioViewModel modelo)
     {
+        // Si hubo una entrega entre la revisión y la confirmación, se muestran las diferencias nuevas
+        var revision = await _stock.RevisarInventarioAsync(modelo.Deposito, modelo.Ingredientes);
+        if (revision.ElStockCambio(modelo.Ingredientes))
+        {
+            ViewData["Aviso"] = "El stock cambió mientras revisabas. Estas son las diferencias actualizadas.";
+            ModelState.Clear();
+            return View(nameof(RevisarInventario), revision);
+        }
+
         var ajustados = await _stock.GuardarInventarioAsync(
             modelo.Deposito, modelo.Ingredientes, _userManager.GetUserId(User)!);
 

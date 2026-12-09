@@ -1,0 +1,79 @@
+@model InventarioViewModel
+@using RecetarioMVC.Models
+@{
+    ViewData["Title"] = $"Diferencias de {NombreDeposito.De(Model.Deposito).ToLower()}";
+    var distintos = Model.Ingredientes.Where(i => i.Diferencia != 0).ToList();
+    var iguales = Model.Ingredientes.Count - distintos.Count;
+}
+
+@if (ViewData["Aviso"] is string aviso)
+{
+    <div class="alert alert-warning py-2">@aviso</div>
+}
+
+<form asp-action="Inventario" method="post">
+    <input type="hidden" asp-for="Deposito" />
+
+    @* Viaja todo lo contado, coincida o no: para confirmar y para volver a corregir.
+       El stock que se vio viaja también, para saber si cambió en el medio *@
+    @for (var i = 0; i < Model.Ingredientes.Count; i++)
+    {
+        var item = Model.Ingredientes[i];
+        <input type="hidden" name="Ingredientes[@i].IdIngrediente" value="@item.IdIngrediente" />
+        <input type="hidden" name="Ingredientes[@i].StockActual" value="@item.StockActual.ToString("0.####")" />
+        <input type="hidden" name="Ingredientes[@i].Contado" value="@item.Contado?.ToString("0.####")" />
+    }
+
+    <div class="card">
+        <div class="card-body">
+            <p class="text-muted small mb-3">
+                Contaste @Model.Ingredientes.Count · @distintos.Count con diferencia · @iguales sin diferencia.
+                Todavía no se cambió nada.
+            </p>
+
+            @if (distintos.Count == 0)
+            {
+                <p class="mb-0">Todo lo que contaste coincide con el sistema.</p>
+            }
+            else
+            {
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Ingrediente</th>
+                            <th class="num">Según el sistema</th>
+                            <th class="num">Contado</th>
+                            <th class="num">Diferencia</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in distintos)
+                        {
+                            var diferencia = item.Diferencia!.Value;
+                            <tr>
+                                <td>@item.Ingrediente <span class="text-muted small">· @item.Codigo</span></td>
+                                <td class="num text-muted">@FormatoCantidad.Formatear(item.StockActual, item.Unidad)</td>
+                                <td class="num">@FormatoCantidad.Formatear(item.Contado!.Value, item.Unidad)</td>
+                                <td class="num @(diferencia < 0 ? "text-danger" : "text-success")">
+                                    @(diferencia < 0 ? "Falta" : "Sobra") @FormatoCantidad.Formatear(Math.Abs(diferencia), item.Unidad)
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        <div class="card-body border-top d-flex justify-content-between align-items-center gap-2">
+            <button type="submit" class="btn btn-outline-primary" formaction="@Url.Action("CorregirInventario")">
+                Volver a corregir
+            </button>
+            @if (distintos.Count > 0)
+            {
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check2"></i> Confirmar ajustes
+                </button>
+            }
+        </div>
+    </div>
+</form>

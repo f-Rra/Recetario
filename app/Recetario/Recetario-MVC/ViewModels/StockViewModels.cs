@@ -49,6 +49,16 @@ public class InventarioViewModel
 {
     public Deposito Deposito { get; set; }
     public List<InventarioItem> Ingredientes { get; set; } = new();
+
+    /// <summary>
+    /// Si el stock de algún ingrediente contado ya no es el que se mostró al revisar (hubo una
+    /// entrega o un movimiento en el medio): las diferencias que se aprobaron ya no son esas.
+    /// </summary>
+    public bool ElStockCambio(IEnumerable<InventarioItem> vistos)
+    {
+        var actual = Ingredientes.ToDictionary(i => i.IdIngrediente, i => i.StockActual);
+        return vistos.Any(v => actual.TryGetValue(v.IdIngrediente, out var stock) && stock != v.StockActual);
+    }
 }
 
 public class InventarioItem
@@ -63,4 +73,7 @@ public class InventarioItem
 
     /// <summary>Lo que se contó. En blanco significa "no lo conté": no se toca.</summary>
     public decimal? Contado { get; set; }
+
+    /// <summary>Contado menos lo del sistema: negativo es que falta, positivo que sobra.</summary>
+    public decimal? Diferencia => Contado is null ? null : Math.Round(Contado.Value, 4) - StockActual;
 }
