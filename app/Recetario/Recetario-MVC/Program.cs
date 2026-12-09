@@ -64,7 +64,9 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
-builder.Services.AddControllersWithViews();
+// "1.5" en un formulario es un error y no un 15: ver DecimalEsArModelBinder
+builder.Services.AddControllersWithViews(opciones =>
+    opciones.ModelBinderProviders.Insert(0, new RecetarioMVC.Helpers.DecimalEsArModelBinderProvider()));
 
 var app = builder.Build();
 

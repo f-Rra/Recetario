@@ -31,7 +31,7 @@ public class BodegaController : Controller
     {
         if (!ModelState.IsValid)
         {
-            TempData["Error"] = "Revisá las cantidades: alguna no es un número.";
+            TempData["Error"] = "Revisá las cantidades: usá coma para los decimales (1,5).";
             return RedirectToAction(nameof(Index));
         }
 
