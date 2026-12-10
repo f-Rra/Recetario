@@ -14,7 +14,7 @@ Las comandas anteriores a las entregas se migraron como entregadas, con lo pedid
 
 ## Un perfil para la bodega
 
-El rol **Bodeguero** solo puede abrir sus dos pantallas, pensadas para el celular: entregar las comandas pendientes y recibir la mercadería, con un tilde y una cantidad por ingrediente. Un test recorre todos los controladores y falla si alguna pantalla de la cocina queda abierta al bodeguero, porque un permiso que falta no rompe nada: simplemente deja pasar.
+El rol **Bodeguero** solo puede abrir sus pantallas, pensadas para el celular: entregar las comandas pendientes y recibir la mercadería, con un tilde y una cantidad por ingrediente, y marcar los sobrantes. Un test recorre todos los controladores y falla si alguna pantalla de la cocina queda abierta al bodeguero, porque un permiso que falta no rompe nada: simplemente deja pasar.
 
 ## El stock entra cuando se controla, no cuando se espera
 
@@ -23,6 +23,10 @@ Lo que se espera recibir llega al bodeguero en un papel, y lo que baja del cami�
 ## Envases cerrados
 
 Un ingrediente puede tener el tamaño de su envase (`TamanoEnvase`). Los envases cerrados no se abren: si se piden 1,5 kg de un pan rallado de 5 kg, se propone entregar el envase entero, y eso es lo que baja del stock. El pedido queda guardado aparte, así que la diferencia se ve. Los PDF siguen mostrando lo pedido.
+
+## Sobrantes anotados, no stock por ubicación
+
+La idea inicial era llevar stock por ubicación (bodega, cámara, pastelería, estantería), con traslados. Se descartó: lo abierto no entra al inventario y no vuelve a la bodega, así que mantener ese stock obligaba a anotar cada uso en plena cocina, y a las semanas los números no iban a ser ciertos. En su lugar, lo entregado de más queda anotado como sobrante: no suma ni resta stock, solo avisa que está antes de abrir otro envase, y se cierra con un toque cuando se usa o se tira.
 
 ## El inventario muestra las diferencias antes de ajustar
 
@@ -38,7 +42,7 @@ Un servidor en la nube corre en UTC, tres horas adelantado. Toda la aplicación 
 
 ## La lógica en servicios
 
-La lógica de negocio vive en `Services/`, con interfaces e inyección de dependencias; los controladores son delgados. Los servicios críticos (comandas y stock) están cubiertos por tests. Son **301** en total, corren en cada push y, entre otras cosas, verifican paridad con el sistema original, el recorrido de las entregas y de los ingresos, los permisos de cada pantalla y que los PDF se dibujen.
+La lógica de negocio vive en `Services/`, con interfaces e inyección de dependencias; los controladores son delgados. Los servicios críticos (comandas y stock) están cubiertos por tests. Son **312** en total, corren en cada push y, entre otras cosas, verifican paridad con el sistema original, el recorrido de las entregas y de los ingresos, los permisos de cada pantalla y que los PDF se dibujen.
 
 ## Sectores y comensales como en una cocina de catering
 

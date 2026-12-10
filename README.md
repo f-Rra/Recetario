@@ -16,11 +16,12 @@ Sistema de recetas, stock y comandas para cocina. Nació como trabajo práctico 
 - **Comensales por receta**: no todos eligen todo, así que cada receta tiene su estimado, sugerido a partir de qué parte de la proyección suele elegirla.
 - **Entrega desde la bodega**: el stock baja recién al entregar, y por lo que se entregó de verdad, que puede diferir de lo pedido. El bodeguero lo registra desde una pantalla pensada para el celular.
 - **Envases cerrados**: un ingrediente puede tener su tamaño de envase (un pan rallado de 5 kg); si se piden 1,5 kg, se propone entregar el envase entero.
+- **Sobrantes en la cocina**: lo que se entrega de más queda anotado en pastelería o en la estantería, se avisa en la próxima entrega y se marca cuando se usa o se tira.
 - **Ingreso de mercadería**: se carga lo que se espera recibir de cada proveedor y el bodeguero lo controla desde el celular. Al stock entra lo que llegó de verdad, y las diferencias quedan señaladas.
 - **Stock auditado**: cada entrada, salida o ajuste queda como un movimiento con usuario y fecha, y el dashboard avisa qué ingredientes están por agotarse.
 - **Inventario con diferencias**: al contar se muestra primero cuánto falta o sobra de cada ingrediente, se puede bajar a Excel y recién al confirmar se ajusta el stock.
 - **Ingredientes** con su depósito, su stock y su mínimo, y las recetas donde se usan.
-- **Tres perfiles**: administrador, cocina y bodeguero, con permisos distintos. El bodeguero solo ve sus pantallas de entrega y recepción.
+- **Tres perfiles**: administrador, cocina y bodeguero, con permisos distintos. El bodeguero solo ve sus pantallas de entrega, recepción y sobrantes.
 
 ## Capturas
 
@@ -54,6 +55,8 @@ erDiagram
     COMANDA ||--o{ MODIFICACION : "se modifica con"
     INGRESO ||--o{ INGRESO_DETALLE : espera
     INGREDIENTE ||--o{ INGRESO_DETALLE : "se recibe en"
+    COMANDA ||--o{ SOBRANTE : deja
+    INGREDIENTE ||--o{ SOBRANTE : "queda en la cocina"
 
     RECETA {
         string Codigo
@@ -95,6 +98,11 @@ erDiagram
         decimal CantidadEsperada
         decimal CantidadRecibida "nulo hasta el control"
     }
+    SOBRANTE {
+        decimal Cantidad "lo entregado de más"
+        enum Lugar "Pasteleria, EstanteriaCocina"
+        datetime FechaCierre "nulo mientras está en la cocina"
+    }
     MOVIMIENTO_STOCK {
         enum Tipo "Entrada, Salida, Ajuste"
         decimal Cantidad
@@ -129,7 +137,7 @@ El porqué de cada una está en [`docs/decisiones-tecnicas.md`](docs/decisiones-
 
 ## Tests y CI
 
-301 tests de xUnit sobre comandas, entregas, ingresos, envases, inventario, stock (incluida la concurrencia), dashboard, el manejo de la hora, los permisos de cada pantalla y la generación de los PDF. Corren en cada push con GitHub Actions.
+312 tests de xUnit sobre comandas, entregas, sobrantes, ingresos, envases, inventario, stock (incluida la concurrencia), dashboard, el manejo de la hora, los permisos de cada pantalla y la generación de los PDF. Corren en cada push con GitHub Actions.
 
 ## Autor
 

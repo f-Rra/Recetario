@@ -1,6 +1,6 @@
 # Modelo de datos
 
-Diagrama entidad-relación de Recetario, armado a partir del modelo de EF Core (el último snapshot de las migraciones). Muestra las quince tablas del negocio y las tres de ASP.NET Core Identity que la aplicación usa para los usuarios y sus roles.
+Diagrama entidad-relación de Recetario, armado a partir del modelo de EF Core (el último snapshot de las migraciones). Muestra las dieciséis tablas del negocio y las tres de ASP.NET Core Identity que la aplicación usa para los usuarios y sus roles.
 
 ```mermaid
 erDiagram
@@ -28,6 +28,11 @@ erDiagram
     PERSONA ||--o{ PERSONA_SECTOR : "cubre"
     RECETA ||--o{ PROCEDIMIENTO : "se hace en pasos"
     CLASIFICACION ||--o{ RECETA : "agrupa"
+    COMANDA ||--o{ SOBRANTE : "deja"
+    INGREDIENTE ||--o{ SOBRANTE : "queda en la cocina"
+    UNIDAD ||--o{ SOBRANTE : "mide"
+    ASPNETUSERS ||--o{ SOBRANTE : "anota"
+    ASPNETUSERS |o--o{ SOBRANTE : "cierra"
     ASPNETUSERS ||--o{ INGRESO : "carga"
     ASPNETUSERS |o--o{ INGRESO : "controla"
     INGRESO ||--o{ INGRESO_DETALLE : "espera"
@@ -159,6 +164,19 @@ erDiagram
         int PorcionesBase
         int PorcentajeEleccion "nulo, de 1 a 100: qué parte de los comensales la suele elegir"
     }
+    SOBRANTE {
+        int IdSobrante PK
+        int IdIngrediente FK
+        int IdUnidad FK
+        int IdComanda FK "la entrega que lo dejó"
+        decimal Cantidad "precisión (10,4)"
+        int Lugar "1 Pastelería, 2 Estantería de cocina"
+        datetime2 Fecha
+        nvarchar(450) UsuarioId FK
+        datetime2 FechaCierre "nulo mientras está en la cocina, con token de concurrencia"
+        int Cierre "nulo, 1 Usado, 2 Descartado"
+        nvarchar(450) CerradoPorId FK "nulo hasta el cierre"
+    }
     UNIDAD {
         int IdUnidad PK
         nvarchar(10) Abreviatura UK
@@ -179,6 +197,7 @@ erDiagram
 | `CHECK (CantidadEsperada > 0)` y `CHECK (CantidadRecibida >= 0)` | `INGRESO_DETALLE` | Se espera algo; puede no llegar nada |
 | `CHECK (Rubro IN (1, 2, 3, 4))` | `INGRESO` | Solo los cuatro rubros |
 | Token de concurrencia en `FechaControl` | `INGRESO` | Un ingreso no se controla dos veces ni se borra mientras se controla |
+| `CHECK (Cantidad > 0)`, `CHECK (Lugar IN (1, 2))` y `CHECK (Cierre IN (1, 2))` | `SOBRANTE` | Solo se anota lo que sobró, en uno de los dos lugares |
 | `CHECK (Rendimiento > 0 AND Rendimiento <= 100)` | `INGREDIENTE_RECETA` | El rendimiento es un porcentaje |
 | `CHECK (PorcentajeEleccion IS NULL OR PorcentajeEleccion BETWEEN 1 AND 100)` | `RECETA` | Es un porcentaje, o no se sabe |
 | Token de concurrencia en `StockActual` | `INGREDIENTE` | Si dos entregas o ingresos tocan el stock a la vez, EF lo detecta y reintenta |
