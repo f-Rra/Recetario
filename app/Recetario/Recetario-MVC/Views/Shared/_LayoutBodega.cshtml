@@ -34,6 +34,9 @@
         <a class="@(pantalla == "Recepcion" ? "activa" : "")" asp-controller="Bodega" asp-action="Recepcion">
             <i class="bi bi-truck"></i> Recibir
         </a>
+        <a class="@(pantalla == "Sobrantes" ? "activa" : "")" asp-controller="Bodega" asp-action="Sobrantes">
+            <i class="bi bi-box2"></i> Sobrantes
+        </a>
     </nav>
 
     <main role="main" class="bdg-contenido">

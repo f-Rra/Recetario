@@ -2127,3 +2127,9 @@ td.num + td {
   color: #8a6100;
   font-weight: 600;
 }
+
+.bdg-cierre {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}

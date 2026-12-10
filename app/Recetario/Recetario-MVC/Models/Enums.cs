@@ -48,6 +48,13 @@ public enum LugarSobrante
     EstanteriaCocina = 2
 }
 
+/// <summary>Cómo dejó de estar en la cocina un sobrante.</summary>
+public enum CierreSobrante
+{
+    Usado = 1,
+    Descartado = 2
+}
+
 /// <summary>
 /// Dónde se guarda cada ingrediente: bodega lo seco, cámara lo refrigerado.
 /// </summary>

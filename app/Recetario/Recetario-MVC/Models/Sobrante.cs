@@ -15,6 +15,12 @@ public class Sobrante
     public DateTime Fecha { get; set; }
     public string UsuarioId { get; set; } = string.Empty;
 
+    /// <summary>Cuándo se terminó o se tiró; null mientras está en la cocina.</summary>
+    public DateTime? FechaCierre { get; set; }
+    public CierreSobrante? Cierre { get; set; }
+    public string? CerradoPorId { get; set; }
+
+    public ApplicationUser? CerradoPor { get; set; }
     public Ingrediente Ingrediente { get; set; } = null!;
     public Unidad Unidad { get; set; } = null!;
     public Comanda Comanda { get; set; } = null!;

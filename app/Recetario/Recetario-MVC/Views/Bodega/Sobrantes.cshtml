@@ -1,0 +1,44 @@
+@model List<SobranteItem>
+@{
+    Layout = "_LayoutBodega";
+    ViewData["Title"] = "Sobrantes";
+}
+
+<div class="bdg-resumen">
+    <h1>En la cocina</h1>
+    <span>Lo abierto de entregas anteriores</span>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="bdg-vacio">
+        <i class="bi bi-check2-circle"></i>
+        <p>No hay sobrantes anotados.</p>
+        <a asp-action="Sobrantes" class="btn btn-outline-primary rounded-pill px-4">Actualizar</a>
+    </div>
+}
+
+@foreach (var lugar in Model.GroupBy(s => s.Lugar))
+{
+    var nombre = NombreLugar.De(lugar.Key).Replace("la ", "");
+
+    <div class="bdg-comanda">
+        <div class="bdg-comanda-cab">
+            <strong>@(char.ToUpper(nombre[0]) + nombre[1..])</strong>
+        </div>
+
+        @foreach (var s in lugar)
+        {
+            <div class="bdg-ing">
+                <span>
+                    @s.Ingrediente · @FormatoCantidad.Formatear(s.Cantidad, s.Unidad)
+                    <small class="d-block text-muted">desde el @s.Fecha.ToString("dddd d/M")</small>
+                </span>
+                <form asp-action="CerrarSobrante" asp-route-id="@s.IdSobrante" method="post" class="bdg-cierre">
+                    <button type="submit" name="cierre" value="@CierreSobrante.Usado" class="btn btn-outline-primary btn-sm">Se usó</button>
+                    <button type="submit" name="cierre" value="@CierreSobrante.Descartado" class="btn btn-outline-danger btn-sm">Se tiró</button>
+                </form>
+            </div>
+        }
+    </div>
+}

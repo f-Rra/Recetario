@@ -762,7 +762,17 @@ namespace RecetarioMVC.Migrations
                         .HasPrecision(10, 4)
                         .HasColumnType("decimal(10,4)");
 
+                    b.Property<string>("CerradoPorId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int?>("Cierre")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaCierre")
+                        .IsConcurrencyToken()
                         .HasColumnType("datetime2");
 
                     b.Property<int>("IdComanda")
@@ -783,6 +793,10 @@ namespace RecetarioMVC.Migrations
 
                     b.HasKey("IdSobrante");
 
+                    b.HasIndex("CerradoPorId");
+
+                    b.HasIndex("FechaCierre");
+
                     b.HasIndex("IdComanda");
 
                     b.HasIndex("IdIngrediente");
@@ -794,6 +808,8 @@ namespace RecetarioMVC.Migrations
                     b.ToTable("Sobrantes", null, t =>
                         {
                             t.HasCheckConstraint("CK_Sobrantes_Cantidad", "Cantidad > 0");
+
+                            t.HasCheckConstraint("CK_Sobrantes_Cierre", "Cierre IN (1, 2)");
 
                             t.HasCheckConstraint("CK_Sobrantes_Lugar", "Lugar IN (1, 2)");
                         });
@@ -1126,6 +1142,11 @@ namespace RecetarioMVC.Migrations
 
             modelBuilder.Entity("RecetarioMVC.Models.Sobrante", b =>
                 {
+                    b.HasOne("RecetarioMVC.Models.ApplicationUser", "CerradoPor")
+                        .WithMany()
+                        .HasForeignKey("CerradoPorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("RecetarioMVC.Models.Comanda", "Comanda")
                         .WithMany()
                         .HasForeignKey("IdComanda")
@@ -1149,6 +1170,8 @@ namespace RecetarioMVC.Migrations
                         .HasForeignKey("UsuarioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("CerradoPor");
 
                     b.Navigation("Comanda");
 

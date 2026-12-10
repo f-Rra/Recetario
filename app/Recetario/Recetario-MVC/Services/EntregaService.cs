@@ -120,6 +120,7 @@ public class EntregaService : IEntregaService
     private async Task AvisarSobrantesAsync(List<ComandaPorEntregar> pendientes)
     {
         var sobrantes = await _context.Sobrantes
+            .Where(s => s.FechaCierre == null)
             .GroupBy(s => new { s.IdIngrediente, s.Lugar })
             .Select(g => new { g.Key.IdIngrediente, g.Key.Lugar, Cantidad = g.Sum(s => s.Cantidad) })
             .ToListAsync();

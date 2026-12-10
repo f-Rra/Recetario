@@ -8,19 +8,22 @@ using RecetarioMVC.Services;
 namespace RecetarioMVC.Controllers;
 
 /// <summary>
-/// Las pantallas del bodeguero, pensadas para el celular: entregar las comandas pendientes y
-/// controlar la mercadería que llega. Es lo único que el rol Bodeguero puede abrir.
+/// Las pantallas del bodeguero, pensadas para el celular: entregar las comandas pendientes,
+/// controlar la mercadería que llega y cerrar los sobrantes de la cocina. Es lo único que el rol Bodeguero puede abrir.
 /// </summary>
 [Authorize(Roles = DbSeeder.AdminYBodeguero)]
 public class BodegaController : Controller
 {
     private readonly IEntregaService _entregas;
     private readonly IIngresoService _ingresos;
+    private readonly ISobranteService _sobrantes;
     private readonly UserManager<ApplicationUser> _userManager;
 
     public BodegaController(
-        IEntregaService entregas, IIngresoService ingresos, UserManager<ApplicationUser> userManager)
+        IEntregaService entregas, IIngresoService ingresos, ISobranteService sobrantes,
+        UserManager<ApplicationUser> userManager)
     {
+        _sobrantes = sobrantes;
         _entregas = entregas;
         _ingresos = ingresos;
         _userManager = userManager;
@@ -29,6 +32,22 @@ public class BodegaController : Controller
     public async Task<IActionResult> Index() => View(await _entregas.ObtenerPendientesAsync());
 
     public async Task<IActionResult> Recepcion() => View(await _ingresos.ListarPorRecibirAsync());
+
+    public async Task<IActionResult> Sobrantes() => View(await _sobrantes.ListarAsync());
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CerrarSobrante(int id, CierreSobrante cierre)
+    {
+        var error = await _sobrantes.CerrarAsync(id, cierre, _userManager.GetUserId(User)!);
+
+        if (error is null)
+            TempData["Exito"] = cierre == CierreSobrante.Usado ? "Marcado como usado." : "Marcado como tirado.";
+        else
+            TempData["Error"] = error;
+
+        return RedirectToAction(nameof(Sobrantes));
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
