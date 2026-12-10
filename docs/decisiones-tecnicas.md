@@ -14,7 +14,11 @@ Las comandas anteriores a las entregas se migraron como entregadas, con lo pedid
 
 ## Un perfil para la bodega
 
-El rol **Bodeguero** solo puede abrir su pantalla de entregas, pensada para el celular: las comandas pendientes, un tilde y una cantidad por ingrediente. Un test recorre todos los controladores y falla si alguna pantalla de la cocina queda abierta al bodeguero, porque un permiso que falta no rompe nada: simplemente deja pasar.
+El rol **Bodeguero** solo puede abrir sus dos pantallas, pensadas para el celular: entregar las comandas pendientes y recibir la mercadería, con un tilde y una cantidad por ingrediente. Un test recorre todos los controladores y falla si alguna pantalla de la cocina queda abierta al bodeguero, porque un permiso que falta no rompe nada: simplemente deja pasar.
+
+## El stock entra cuando se controla, no cuando se espera
+
+Lo que se espera recibir llega al bodeguero en un papel, y lo que baja del camión no siempre coincide. Por eso cargar un ingreso no toca el stock: entra recién cuando la bodega lo controla, por lo recibido, y lo esperado se conserva al lado para ver las diferencias. Hay que informar todos los renglones (cero es que no vino), y un ingreso controlado no se puede borrar porque su mercadería ya está en el stock. La marca de control es un token de concurrencia: si dos personas confirman el mismo ingreso, la segunda no lo carga otra vez.
 
 ## Envases cerrados
 
@@ -34,7 +38,7 @@ Un servidor en la nube corre en UTC, tres horas adelantado. Toda la aplicación 
 
 ## La lógica en servicios
 
-La lógica de negocio vive en `Services/`, con interfaces e inyección de dependencias; los controladores son delgados. Los servicios críticos (comandas y stock) están cubiertos por tests. Son **278** en total, corren en cada push y, entre otras cosas, verifican paridad con el sistema original, el recorrido de las entregas, los permisos de cada pantalla y que los PDF se dibujen.
+La lógica de negocio vive en `Services/`, con interfaces e inyección de dependencias; los controladores son delgados. Los servicios críticos (comandas y stock) están cubiertos por tests. Son **301** en total, corren en cada push y, entre otras cosas, verifican paridad con el sistema original, el recorrido de las entregas y de los ingresos, los permisos de cada pantalla y que los PDF se dibujen.
 
 ## Sectores y comensales como en una cocina de catering
 

@@ -1,6 +1,6 @@
 # Modelo de datos
 
-Diagrama entidad-relación de Recetario, armado a partir del modelo de EF Core (el último snapshot de las migraciones). Muestra las trece tablas del negocio y las tres de ASP.NET Core Identity que la aplicación usa para los usuarios y sus roles.
+Diagrama entidad-relación de Recetario, armado a partir del modelo de EF Core (el último snapshot de las migraciones). Muestra las quince tablas del negocio y las tres de ASP.NET Core Identity que la aplicación usa para los usuarios y sus roles.
 
 ```mermaid
 erDiagram
@@ -28,6 +28,11 @@ erDiagram
     PERSONA ||--o{ PERSONA_SECTOR : "cubre"
     RECETA ||--o{ PROCEDIMIENTO : "se hace en pasos"
     CLASIFICACION ||--o{ RECETA : "agrupa"
+    ASPNETUSERS ||--o{ INGRESO : "carga"
+    ASPNETUSERS |o--o{ INGRESO : "controla"
+    INGRESO ||--o{ INGRESO_DETALLE : "espera"
+    INGREDIENTE ||--o{ INGRESO_DETALLE : "se recibe en"
+    UNIDAD ||--o{ INGRESO_DETALLE : "mide"
 
     ASPNETROLES {
         nvarchar(450) Id PK
@@ -86,6 +91,22 @@ erDiagram
         decimal CantNeta "precisión (10,4)"
         int IdUnidad FK
         decimal Rendimiento "precisión (5,2), porcentaje, de 1 a 100"
+    }
+    INGRESO {
+        int IdIngreso PK
+        date Fecha "el día en que se espera"
+        int Rubro "1 Verdulería, 2 Secos, 3 Carnes, 4 Congelados"
+        nvarchar(450) UsuarioId FK "quién lo cargó"
+        nvarchar(450) ControladoPorId FK "nulo hasta el control"
+        datetime2 FechaControl "nulo hasta el control, con token de concurrencia"
+    }
+    INGRESO_DETALLE {
+        int IdIngresoDetalle PK
+        int IdIngreso FK
+        int IdIngrediente FK
+        int IdUnidad FK
+        decimal CantidadEsperada "precisión (10,4)"
+        decimal CantidadRecibida "nulo hasta el control, precisión (10,4)"
     }
     MODIFICACION {
         int IdModificacion PK
@@ -149,18 +170,21 @@ erDiagram
 
 | Qué | Dónde | Para qué |
 |---|---|---|
-| Únicos | `CLASIFICACION.Nombre`, `INGREDIENTE.Codigo`, `PASO_COMANDA.IdComanda, NroPaso`, `PROCEDIMIENTO.IdReceta, NroPaso`, `RECETA.Codigo`, `UNIDAD.Abreviatura`, `UNIDAD.Nombre` | Un código, un nombre o una abreviatura no se repiten; una receta no tiene dos veces el mismo paso |
+| Únicos | `CLASIFICACION.Nombre`, `INGREDIENTE.Codigo`, `PASO_COMANDA.IdComanda, NroPaso`, `PROCEDIMIENTO.IdReceta, NroPaso`, `INGRESO_DETALLE.IdIngreso, IdIngrediente`, `RECETA.Codigo`, `UNIDAD.Abreviatura`, `UNIDAD.Nombre` | Un código, un nombre o una abreviatura no se repiten; una receta no tiene dos veces el mismo paso |
 | `CHECK` en las cantidades y las porciones | `COMANDA`, `INGREDIENTE_RECETA`, `MODIFICACION`, `MOVIMIENTO_STOCK`, `PROCEDIMIENTO`, `RECETA` | Siempre mayores que cero. La única excepción es el movimiento de ajuste, que admite cero ("conté y no queda nada") |
 | `CHECK (StockMinimo >= 0)` | `INGREDIENTE` | El stock mínimo no puede ser negativo |
 | `CHECK (TamanoEnvase IS NULL OR TamanoEnvase > 0)` | `INGREDIENTE` | Un envase tiene tamaño, o no hay envase |
 | `CHECK (CantidadEntregada IS NULL OR CantidadEntregada >= 0)` | `INGREDIENTE_COMANDA` | Se puede entregar cero, pero no una cantidad negativa |
 | `CHECK (Estado IN (2, 3))` e índice `(Estado, Fecha)` | `COMANDA` | Solo los dos estados; el índice sirve a la lista de pendientes de la bodega |
+| `CHECK (CantidadEsperada > 0)` y `CHECK (CantidadRecibida >= 0)` | `INGRESO_DETALLE` | Se espera algo; puede no llegar nada |
+| `CHECK (Rubro IN (1, 2, 3, 4))` | `INGRESO` | Solo los cuatro rubros |
+| Token de concurrencia en `FechaControl` | `INGRESO` | Un ingreso no se controla dos veces ni se borra mientras se controla |
 | `CHECK (Rendimiento > 0 AND Rendimiento <= 100)` | `INGREDIENTE_RECETA` | El rendimiento es un porcentaje |
 | `CHECK (PorcentajeEleccion IS NULL OR PorcentajeEleccion BETWEEN 1 AND 100)` | `RECETA` | Es un porcentaje, o no se sabe |
-| Token de concurrencia en `StockActual` | `INGREDIENTE` | Si dos entregas tocan el stock a la vez, EF lo detecta y reintenta |
+| Token de concurrencia en `StockActual` | `INGREDIENTE` | Si dos entregas o ingresos tocan el stock a la vez, EF lo detecta y reintenta |
 | Token de concurrencia en `Estado` | `COMANDA` | No se puede anular una comanda que se está entregando |
 | Claves foráneas con `ON DELETE RESTRICT` | Todas, salvo las de abajo | La base no deja borrar algo que tiene historial |
-| `ON DELETE CASCADE` | `INGREDIENTE_COMANDA` → `COMANDA`, `INGREDIENTE_RECETA` → `RECETA`, `MODIFICACION` → `COMANDA`, `PASO_COMANDA` → `COMANDA`, `PROCEDIMIENTO` → `RECETA`, `PERSONA_SECTOR` → `PERSONA` | Lo que cuelga de una receta, una comanda o una persona se va con ella |
+| `ON DELETE CASCADE` | `INGREDIENTE_COMANDA` → `COMANDA`, `INGREDIENTE_RECETA` → `RECETA`, `INGRESO_DETALLE` → `INGRESO`, `MODIFICACION` → `COMANDA`, `PASO_COMANDA` → `COMANDA`, `PROCEDIMIENTO` → `RECETA`, `PERSONA_SECTOR` → `PERSONA` | Lo que cuelga de una receta, una comanda o una persona se va con ella |
 
 Las cantidades llevan cuatro decimales (`decimal(10,4)`), y el rendimiento, dos (`decimal(5,2)`).
 
