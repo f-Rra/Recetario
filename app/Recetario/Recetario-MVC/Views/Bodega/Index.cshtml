@@ -9,6 +9,12 @@
 <div class="bdg-resumen">
     <h1>Para entregar</h1>
     <span>@Model.Pendientes.Count pendientes · @Model.YaEntregadas ya entregadas</span>
+    @if (Model.Pendientes.Count > 0)
+    {
+        <a asp-action="Hoja" class="btn btn-outline-primary btn-sm rounded-pill px-3 mt-2">
+            <i class="bi bi-printer"></i> Hoja para imprimir
+        </a>
+    }
 </div>
 
 @if (Model.Pendientes.Count == 0)

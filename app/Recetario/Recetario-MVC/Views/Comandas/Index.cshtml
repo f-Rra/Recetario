@@ -32,6 +32,12 @@
         }
     </form>
 
+    @if (User.IsInRole(RecetarioMVC.Data.DbSeeder.RolAdmin))
+    {
+        <a asp-controller="Bodega" asp-action="Hoja" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+            <i class="bi bi-printer"></i> Hoja de bodega
+        </a>
+    }
     <a asp-action="Comandera" class="btn btn-primary btn-sm rounded-pill px-3">
         <i class="bi bi-plus-lg"></i> Nueva comanda
     </a>

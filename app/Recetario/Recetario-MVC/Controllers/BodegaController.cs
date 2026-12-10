@@ -2,8 +2,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using RecetarioMVC.Data;
+using RecetarioMVC.Helpers;
 using RecetarioMVC.Models;
 using RecetarioMVC.Services;
+using RecetarioMVC.Services.Pdf;
 
 namespace RecetarioMVC.Controllers;
 
@@ -18,11 +20,13 @@ public class BodegaController : Controller
     private readonly IIngresoService _ingresos;
     private readonly ISobranteService _sobrantes;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly TimeProvider _reloj;
 
     public BodegaController(
         IEntregaService entregas, IIngresoService ingresos, ISobranteService sobrantes,
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager, TimeProvider reloj)
     {
+        _reloj = reloj;
         _sobrantes = sobrantes;
         _entregas = entregas;
         _ingresos = ingresos;
@@ -30,6 +34,22 @@ public class BodegaController : Controller
     }
 
     public async Task<IActionResult> Index() => View(await _entregas.ObtenerPendientesAsync());
+
+    /// <summary>Lo pendiente en una hoja para imprimir, por si el celular no está a mano.</summary>
+    public async Task<IActionResult> Hoja()
+    {
+        var pendientes = (await _entregas.ObtenerPendientesAsync()).Pendientes;
+
+        if (pendientes.Count == 0)
+        {
+            TempData["Error"] = "No hay comandas pendientes para imprimir.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var ahora = _reloj.Ahora();
+        var pdf = BodegaPdf.Generar(BodegaPdf.Armar(pendientes), ahora);
+        return File(pdf, "application/pdf", $"bodega-{ahora:yyyyMMdd-HHmm}.pdf");
+    }
 
     public async Task<IActionResult> Recepcion() => View(await _ingresos.ListarPorRecibirAsync());
 
