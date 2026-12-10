@@ -316,4 +316,71 @@ public class EntregaServiceTests
 
         Assert.False((await Servicio(context).EntregarAsync(999, "u1")).Ok);
     }
+
+    // ---------- Sobrantes ----------
+
+    private static Task<int> FilaAsync(ApplicationDbContext context, int idComanda) =>
+        context.IngredientesComanda.Where(i => i.IdComanda == idComanda)
+            .Select(i => i.IdIngredienteComanda).SingleAsync();
+
+    [Fact]
+    public async Task Entregar_DeMas_AnotaElSobranteEnLaEstanteria()
+    {
+        using var context = CrearContexto();
+        var id = await ComandaAsync(context);   // pide 1,5 kg
+
+        await Servicio(context).EntregarAsync(id, "u1",
+            new Dictionary<int, decimal> { [await FilaAsync(context, id)] = 5m });
+
+        var sobrante = await context.Sobrantes.SingleAsync();
+        Assert.Equal(3.5m, sobrante.Cantidad);
+        Assert.Equal(LugarSobrante.EstanteriaCocina, sobrante.Lugar);
+        Assert.Equal(id, sobrante.IdComanda);
+        // Salió todo del stock: el sobrante no es stock
+        Assert.Equal(5m, (await context.Ingredientes.FindAsync(Harina))!.StockActual);
+    }
+
+    [Fact]
+    public async Task Entregar_DeMas_EnUnPostre_QuedaEnPasteleria()
+    {
+        using var context = CrearContexto();
+        var id = await ComandaAsync(context);
+        (await context.Clasificaciones.SingleAsync()).Nombre = "Postre";
+        await context.SaveChangesAsync();
+
+        await Servicio(context).EntregarAsync(id, "u1",
+            new Dictionary<int, decimal> { [await FilaAsync(context, id)] = 2m });
+
+        Assert.Equal(LugarSobrante.Pasteleria, (await context.Sobrantes.SingleAsync()).Lugar);
+    }
+
+    [Theory]
+    [InlineData(1.5)]   // justo lo pedido
+    [InlineData(1.0)]   // de menos
+    public async Task Entregar_SinExceso_NoAnotaSobrante(double entregado)
+    {
+        using var context = CrearContexto();
+        var id = await ComandaAsync(context);
+
+        await Servicio(context).EntregarAsync(id, "u1",
+            new Dictionary<int, decimal> { [await FilaAsync(context, id)] = (decimal)entregado });
+
+        Assert.Empty(context.Sobrantes);
+    }
+
+    [Fact]
+    public async Task LaBodega_VeLoQueYaHayEnLaCocina()
+    {
+        using var context = CrearContexto();
+        var primera = await ComandaAsync(context);
+        await Servicio(context).EntregarAsync(primera, "u1",
+            new Dictionary<int, decimal> { [await FilaAsync(context, primera)] = 5m });
+        await ComandaAsync(context);
+
+        var pendiente = Assert.Single((await Servicio(context).ObtenerPendientesAsync()).Pendientes);
+
+        var enCocina = Assert.Single(Assert.Single(pendiente.Ingredientes).EnCocina);
+        Assert.Equal(3.5m, enCocina.Cantidad);
+        Assert.Equal(LugarSobrante.EstanteriaCocina, enCocina.Lugar);
+    }
 }

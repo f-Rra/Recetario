@@ -2121,3 +2121,9 @@ td.num + td {
   border-bottom-color: var(--bs-primary);
   font-weight: 600;
 }
+
+.bdg-sobrante {
+  display: block;
+  color: #8a6100;
+  font-weight: 600;
+}

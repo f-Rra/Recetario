@@ -23,6 +23,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<IngredienteComanda> IngredientesComanda => Set<IngredienteComanda>();
     public DbSet<PasoComanda> PasosComanda => Set<PasoComanda>();
     public DbSet<MovimientoStock> MovimientosStock => Set<MovimientoStock>();
+    public DbSet<Sobrante> Sobrantes => Set<Sobrante>();
     public DbSet<Ingreso> Ingresos => Set<Ingreso>();
     public DbSet<IngresoDetalle> IngresosDetalle => Set<IngresoDetalle>();
 

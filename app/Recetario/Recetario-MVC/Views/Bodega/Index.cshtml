@@ -47,6 +47,10 @@
                             {
                                 <b> · stock @FormatoCantidad.Formatear(ing.Stock, ing.Unidad)</b>
                             }
+                            @foreach (var sobrante in ing.EnCocina)
+                            {
+                                <span class="bdg-sobrante">hay @FormatoCantidad.Formatear(sobrante.Cantidad, ing.Unidad) en @NombreLugar.De(sobrante.Lugar)</span>
+                            }
                         </small>
                     </span>
                 </label>

@@ -8,6 +8,8 @@ namespace RecetarioMVC.Services;
 
 public class EntregaService : IEntregaService
 {
+    private const string SectorDePasteleria = "Postre";
+
     private readonly ApplicationDbContext _context;
     private readonly TimeProvider _reloj;
 
@@ -46,6 +48,36 @@ public class EntregaService : IEntregaService
         return new ResultadoEntrega();
     }
 
+    /// <summary>
+    /// Lo entregado de más queda anotado como sobrante en la cocina. No vuelve al stock: ya salió de
+    /// la bodega y el envase está abierto.
+    /// </summary>
+    private void AnotarSobrantes(Comanda comanda, IReadOnlyDictionary<int, decimal> porFila, string usuarioId)
+    {
+        // El sector de pastelería guarda lo suyo; el resto va a la estantería de la cocina
+        var lugar = comanda.Receta.Clasificacion.Nombre == SectorDePasteleria
+            ? LugarSobrante.Pasteleria
+            : LugarSobrante.EstanteriaCocina;
+
+        foreach (var filas in comanda.Ingredientes.GroupBy(i => i.IdIngrediente))
+        {
+            var demas = filas.Sum(i => porFila[i.IdIngredienteComanda] - i.Cantidad);
+            if (demas <= 0)
+                continue;
+
+            _context.Sobrantes.Add(new Sobrante
+            {
+                IdIngrediente = filas.Key,
+                IdUnidad = filas.First().IdUnidad,
+                Cantidad = demas,
+                Lugar = lugar,
+                IdComanda = comanda.IdComanda,
+                UsuarioId = usuarioId,
+                Fecha = _reloj.Ahora()
+            });
+        }
+    }
+
     public async Task<BodegaViewModel> ObtenerPendientesAsync()
     {
         var hoy = _reloj.Hoy();
@@ -64,6 +96,7 @@ public class EntregaService : IEntregaService
                     .OrderBy(i => i.Ingrediente.Deposito).ThenBy(i => i.Ingrediente.Descripcion)
                     .Select(i => new IngredientePorEntregar
                     {
+                        IdIngrediente = i.IdIngrediente,
                         IdIngredienteComanda = i.IdIngredienteComanda,
                         Ingrediente = i.Ingrediente.Descripcion,
                         Cantidad = i.Cantidad,
@@ -75,10 +108,28 @@ public class EntregaService : IEntregaService
             })
             .ToListAsync();
 
+        await AvisarSobrantesAsync(pendientes);
+
         var yaEntregadas = await _context.Comandas
             .CountAsync(c => c.Estado == EstadoComanda.Entregada && c.Fecha >= hoy);
 
         return new BodegaViewModel { Pendientes = pendientes, YaEntregadas = yaEntregadas };
+    }
+
+    // A cada ingrediente pendiente se le suma lo que ya hay en la cocina, por lugar
+    private async Task AvisarSobrantesAsync(List<ComandaPorEntregar> pendientes)
+    {
+        var sobrantes = await _context.Sobrantes
+            .GroupBy(s => new { s.IdIngrediente, s.Lugar })
+            .Select(g => new { g.Key.IdIngrediente, g.Key.Lugar, Cantidad = g.Sum(s => s.Cantidad) })
+            .ToListAsync();
+
+        foreach (var ingrediente in pendientes.SelectMany(c => c.Ingredientes))
+            ingrediente.EnCocina = sobrantes
+                .Where(s => s.IdIngrediente == ingrediente.IdIngrediente)
+                .OrderBy(s => s.Lugar)
+                .Select(s => new SobranteEnLugar(s.Lugar, s.Cantidad))
+                .ToList();
     }
 
     public async Task<ResultadoEntrega> EntregarAsync(
@@ -120,6 +171,7 @@ public class EntregaService : IEntregaService
 
             var comanda = await _context.Comandas
                 .Include(c => c.Ingredientes).ThenInclude(i => i.Ingrediente).ThenInclude(i => i.Unidad)
+                .Include(c => c.Receta).ThenInclude(r => r.Clasificacion)
                 .FirstOrDefaultAsync(c => c.IdComanda == idComanda);
 
             if (comanda is null)
@@ -211,6 +263,8 @@ public class EntregaService : IEntregaService
                 // este guardado falla en lugar de pisar el cambio
                 ingredienteComanda.Ingrediente.StockActual -= cantidad;
             }
+
+            AnotarSobrantes(comanda, porFila, usuarioId);
 
             // Primero el stock, que es lo que puede chocar con otra persona; recién después el estado.
             // En SQL Server es una sola transacción y da igual el orden; la base en memoria de los

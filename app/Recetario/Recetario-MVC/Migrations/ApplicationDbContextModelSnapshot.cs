@@ -750,6 +750,55 @@ namespace RecetarioMVC.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RecetarioMVC.Models.Sobrante", b =>
+                {
+                    b.Property<int>("IdSobrante")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdSobrante"));
+
+                    b.Property<decimal>("Cantidad")
+                        .HasPrecision(10, 4)
+                        .HasColumnType("decimal(10,4)");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("IdComanda")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdIngrediente")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdUnidad")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Lugar")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("IdSobrante");
+
+                    b.HasIndex("IdComanda");
+
+                    b.HasIndex("IdIngrediente");
+
+                    b.HasIndex("IdUnidad");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("Sobrantes", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Sobrantes_Cantidad", "Cantidad > 0");
+
+                            t.HasCheckConstraint("CK_Sobrantes_Lugar", "Lugar IN (1, 2)");
+                        });
+                });
+
             modelBuilder.Entity("RecetarioMVC.Models.Unidad", b =>
                 {
                     b.Property<int>("IdUnidad")
@@ -1073,6 +1122,41 @@ namespace RecetarioMVC.Migrations
                         .IsRequired();
 
                     b.Navigation("Clasificacion");
+                });
+
+            modelBuilder.Entity("RecetarioMVC.Models.Sobrante", b =>
+                {
+                    b.HasOne("RecetarioMVC.Models.Comanda", "Comanda")
+                        .WithMany()
+                        .HasForeignKey("IdComanda")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("RecetarioMVC.Models.Ingrediente", "Ingrediente")
+                        .WithMany()
+                        .HasForeignKey("IdIngrediente")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("RecetarioMVC.Models.Unidad", "Unidad")
+                        .WithMany()
+                        .HasForeignKey("IdUnidad")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("RecetarioMVC.Models.ApplicationUser", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Comanda");
+
+                    b.Navigation("Ingrediente");
+
+                    b.Navigation("Unidad");
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("RecetarioMVC.Models.Clasificacion", b =>

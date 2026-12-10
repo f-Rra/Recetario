@@ -41,6 +41,13 @@ public enum Rubro
     Congelados = 4
 }
 
+/// <summary>Dónde queda en la cocina lo que se entregó de más.</summary>
+public enum LugarSobrante
+{
+    Pasteleria = 1,
+    EstanteriaCocina = 2
+}
+
 /// <summary>
 /// Dónde se guarda cada ingrediente: bodega lo seco, cámara lo refrigerado.
 /// </summary>
