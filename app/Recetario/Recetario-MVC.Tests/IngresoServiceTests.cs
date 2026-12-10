@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using RecetarioMVC.Data;
 using RecetarioMVC.Helpers;
 using RecetarioMVC.Models;
@@ -7,7 +8,7 @@ using RecetarioMVC.ViewModels;
 
 namespace RecetarioMVC.Tests;
 
-// Lo que se espera recibir cada día. No mueve el stock: eso pasa al controlar lo que llegó
+// Lo que se espera recibir cada día y el control de lo que llega, que es lo que mueve el stock
 public class IngresoServiceTests
 {
     private const int Lechuga = 1;
@@ -17,6 +18,8 @@ public class IngresoServiceTests
     {
         var context = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            // La base en memoria no tiene transacciones; el servicio las usa
+            .ConfigureWarnings(w => w.Ignore(InMemoryEventId.TransactionIgnoredWarning))
             .Options);
 
         var kg = new Unidad { IdUnidad = 1, Nombre = "Kilogramo", Abreviatura = "kg" };
@@ -117,10 +120,10 @@ public class IngresoServiceTests
         await servicio.CrearAsync(Formulario((Papas, 1m)), "u1");
         var id = (await context.Ingresos.SingleAsync()).IdIngreso;
 
-        Assert.True(await servicio.EliminarAsync(id));
+        Assert.Null(await servicio.EliminarAsync(id));
         Assert.Empty(context.Ingresos);
         Assert.Empty(context.IngresosDetalle);
-        Assert.False(await servicio.EliminarAsync(id));
+        Assert.NotNull(await servicio.EliminarAsync(id));
     }
 
     [Fact]
@@ -133,6 +136,101 @@ public class IngresoServiceTests
 
         Assert.NotNull(motivo);
         Assert.NotNull(await context.Ingredientes.FindAsync(Papas));
+    }
+
+    // Carga un ingreso de 10 de lechuga y 50 de papas y devuelve sus renglones
+    private static async Task<(int Id, int Lechuga, int Papas)> CargarAsync(ApplicationDbContext context)
+    {
+        await Servicio(context).CrearAsync(Formulario((Lechuga, 10m), (Papas, 50m)), "u1");
+        var ingreso = await context.Ingresos.Include(i => i.Detalles).SingleAsync();
+        return (ingreso.IdIngreso,
+            ingreso.Detalles.Single(d => d.IdIngrediente == Lechuga).IdIngresoDetalle,
+            ingreso.Detalles.Single(d => d.IdIngrediente == Papas).IdIngresoDetalle);
+    }
+
+    [Fact]
+    public async Task Recibir_EntraAlStockLoQueLlegoDeVerdad()
+    {
+        using var context = CrearContexto();
+        var (id, lechuga, papas) = await CargarAsync(context);
+
+        var error = await Servicio(context).RecibirAsync(id, "u1",
+            new Dictionary<int, decimal> { [lechuga] = 8.5m, [papas] = 0m });
+
+        Assert.Null(error);
+        Assert.Equal(11.5m, (await context.Ingredientes.FindAsync(Lechuga))!.StockActual);
+        Assert.Equal(0m, (await context.Ingredientes.FindAsync(Papas))!.StockActual);
+
+        // Lo que no vino no deja movimiento
+        var movimiento = await context.MovimientosStock.SingleAsync();
+        Assert.Equal(TipoMovimiento.Entrada, movimiento.Tipo);
+        Assert.Equal(8.5m, movimiento.Cantidad);
+
+        var item = (await Servicio(context).ListarAsync()).Single();
+        Assert.True(item.Controlado);
+        Assert.Equal(2, item.Diferencias);
+        Assert.Equal([-1.5m, -50m], item.Detalles.Select(d => d.Diferencia!.Value));
+    }
+
+    [Fact]
+    public async Task Recibir_DosVeces_NoCargaElStockDosVeces()
+    {
+        using var context = CrearContexto();
+        var (id, lechuga, papas) = await CargarAsync(context);
+        var recibido = new Dictionary<int, decimal> { [lechuga] = 10m, [papas] = 50m };
+        await Servicio(context).RecibirAsync(id, "u1", recibido);
+
+        var error = await Servicio(context).RecibirAsync(id, "u1", recibido);
+
+        Assert.NotNull(error);
+        Assert.Equal(13m, (await context.Ingredientes.FindAsync(Lechuga))!.StockActual);
+        Assert.Equal(2, await context.MovimientosStock.CountAsync());
+    }
+
+    [Theory]
+    [InlineData(false, 10)]   // falta un renglón
+    [InlineData(true, -1)]    // cantidad negativa
+    public async Task Recibir_MalInformado_NoCambiaNada(bool conPapas, int cantidad)
+    {
+        using var context = CrearContexto();
+        var (id, lechuga, papas) = await CargarAsync(context);
+        var recibido = new Dictionary<int, decimal> { [lechuga] = cantidad };
+        if (conPapas)
+            recibido[papas] = 5m;
+
+        Assert.NotNull(await Servicio(context).RecibirAsync(id, "u1", recibido));
+        Assert.Empty(context.MovimientosStock);
+        Assert.Null((await context.Ingresos.SingleAsync()).FechaControl);
+    }
+
+    [Fact]
+    public async Task UnIngresoControlado_NoSeEliminaNiVuelveAEsperarse()
+    {
+        using var context = CrearContexto();
+        var (id, lechuga, papas) = await CargarAsync(context);
+        Assert.Single(await Servicio(context).ListarPorRecibirAsync());
+
+        await Servicio(context).RecibirAsync(id, "u1",
+            new Dictionary<int, decimal> { [lechuga] = 10m, [papas] = 50m });
+
+        Assert.Empty(await Servicio(context).ListarPorRecibirAsync());
+        Assert.NotNull(await Servicio(context).EliminarAsync(id));
+        Assert.Single(context.Ingresos);
+    }
+
+    [Fact]
+    public async Task ParaRecibir_EstanLosDeHoyYLosAtrasados_NoLosQueVienen()
+    {
+        using var context = CrearContexto();
+        context.AddRange(
+            new Ingreso { Fecha = Hoy.AddDays(1), Rubro = Rubro.Secos, UsuarioId = "u1" },
+            new Ingreso { Fecha = Hoy, Rubro = Rubro.Carnes, UsuarioId = "u1" },
+            new Ingreso { Fecha = Hoy.AddDays(-1), Rubro = Rubro.Congelados, UsuarioId = "u1" });
+        context.SaveChanges();
+
+        var lista = await Servicio(context).ListarPorRecibirAsync();
+
+        Assert.Equal([Rubro.Congelados, Rubro.Carnes], lista.Select(i => i.Rubro));
     }
 
     [Theory]

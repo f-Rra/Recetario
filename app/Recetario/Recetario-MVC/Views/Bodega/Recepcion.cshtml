@@ -1,0 +1,58 @@
+@model List<IngresoItem>
+@{
+    Layout = "_LayoutBodega";
+    ViewData["Title"] = "Recepción";
+}
+
+<div class="bdg-resumen">
+    <h1>Para recibir</h1>
+    <span>@Model.Count @(Model.Count == 1 ? "ingreso" : "ingresos") sin controlar</span>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="bdg-vacio">
+        <i class="bi bi-check2-circle"></i>
+        <p>No hay mercadería esperando control.</p>
+        <a asp-action="Recepcion" class="btn btn-outline-primary rounded-pill px-4">Actualizar</a>
+    </div>
+}
+
+@foreach (var ingreso in Model)
+{
+    @* Arranca con lo esperado: se corrige lo que llegó distinto y se destilda lo que no vino *@
+    <form asp-action="Recibir" asp-route-id="@ingreso.IdIngreso" method="post" class="bdg-comanda"
+          onsubmit="return confirm('Lo que llegó va a entrar al stock. ¿Confirmás?')">
+        <div class="bdg-comanda-cab">
+            <strong>@NombreRubro.De(ingreso.Rubro)</strong>
+            <span>@ingreso.Fecha.ToString("dddd d/M") · #@ingreso.IdIngreso</span>
+        </div>
+
+        @foreach (var d in ingreso.Detalles)
+        {
+            var esperada = d.CantidadEsperada.ToString("0.####");
+            <div class="bdg-ing">
+                <label class="bdg-tilde">
+                    <input type="checkbox" checked data-pedido="@esperada" />
+                    <span>
+                        @d.Ingrediente
+                        <small>se esperan @FormatoCantidad.Formatear(d.CantidadEsperada, d.Unidad)</small>
+                    </span>
+                </label>
+                <span class="bdg-cant">
+                    <input type="text" inputmode="decimal" name="recibido[@d.IdIngresoDetalle]"
+                           value="@esperada" required aria-label="Recibido de @d.Ingrediente" />
+                    <small>@d.Unidad</small>
+                </span>
+            </div>
+        }
+
+        <button type="submit" class="btn btn-primary bdg-boton">
+            <i class="bi bi-check2-all"></i> Recibido
+        </button>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_Tildes" />
+}

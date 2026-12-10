@@ -4,7 +4,7 @@
 }
 
 <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-    <span class="text-muted small">Lo que se espera recibir. El stock no cambia hasta que se controla lo que llegó.</span>
+    <span class="text-muted small">Lo que se espera recibir. El stock entra cuando la bodega controla lo que llegó.</span>
     <a asp-action="Nuevo" class="btn btn-primary btn-sm rounded-pill px-3 flex-shrink-0">
         <i class="bi bi-plus-lg"></i> Cargar ingreso
     </a>
@@ -24,20 +24,51 @@
                     @ingreso.Fecha.ToString("dddd d 'de' MMMM").ToUpperInvariant()
                     <span class="ing-rubro">· @NombreRubro.De(ingreso.Rubro)</span>
                 </h4>
-                <form asp-action="Eliminar" asp-route-id="@ingreso.IdIngreso" method="post"
-                      onsubmit="return confirm('¿Eliminar este ingreso?')">
-                    <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Eliminar ingreso">
-                        <i class="bi bi-trash"></i>
-                    </button>
-                </form>
+                @if (!ingreso.Controlado)
+                {
+                    <form asp-action="Eliminar" asp-route-id="@ingreso.IdIngreso" method="post"
+                          onsubmit="return confirm('¿Eliminar este ingreso?')">
+                        <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Eliminar ingreso">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+                }
+            </div>
+            <div class="ing-estado">
+                @if (!ingreso.Controlado)
+                {
+                    <span class="text-muted"><i class="bi bi-clock"></i> Sin controlar</span>
+                }
+                else if (ingreso.Diferencias == 0)
+                {
+                    <span class="text-success"><i class="bi bi-check2-circle"></i> Llegó completo</span>
+                }
+                else
+                {
+                    <span class="text-danger">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        @ingreso.Diferencias @(ingreso.Diferencias == 1 ? "diferencia" : "diferencias")
+                    </span>
+                }
+                @if (ingreso.Controlado)
+                {
+                    <small class="text-muted">· @ingreso.ControladoPor, @ingreso.FechaControl!.Value.ToString("d/M HH:mm")</small>
+                }
             </div>
             <div class="dtc-lista">
                 @foreach (var d in ingreso.Detalles)
                 {
-                    <div>
+                    var difiere = d.Diferencia is not (null or 0);
+                    <div class="@(difiere ? "ing-difiere" : "")">
                         <span>@d.Ingrediente</span>
                         <span class="pts"></span>
-                        <span>@FormatoCantidad.Formatear(d.CantidadEsperada, d.Unidad)</span>
+                        <span>
+                            @if (difiere)
+                            {
+                                <small>de @FormatoCantidad.Formatear(d.CantidadEsperada, d.Unidad) llegó </small>
+                            }
+                            @FormatoCantidad.Formatear(d.CantidadRecibida ?? d.CantidadEsperada, d.Unidad)
+                        </span>
                     </div>
                 }
             </div>

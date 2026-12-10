@@ -23,24 +23,118 @@ public class IngresoService : IIngresoService
     {
         var desde = _reloj.Hoy().AddDays(-30);
 
-        return _context.Ingresos
+        return Proyectar(_context.Ingresos
             .Where(i => i.Fecha >= desde)
-            .OrderByDescending(i => i.Fecha).ThenByDescending(i => i.IdIngreso)
+            .OrderByDescending(i => i.Fecha).ThenByDescending(i => i.IdIngreso));
+    }
+
+    public Task<List<IngresoItem>> ListarPorRecibirAsync()
+    {
+        var hoy = _reloj.Hoy();
+
+        return Proyectar(_context.Ingresos
+            .Where(i => i.FechaControl == null && i.Fecha <= hoy)
+            .OrderBy(i => i.Fecha).ThenBy(i => i.IdIngreso));
+    }
+
+    private static Task<List<IngresoItem>> Proyectar(IQueryable<Ingreso> ingresos) =>
+        ingresos
             .Select(i => new IngresoItem
             {
                 IdIngreso = i.IdIngreso,
                 Fecha = i.Fecha,
                 Rubro = i.Rubro,
+                FechaControl = i.FechaControl,
+                ControladoPor = i.ControladoPor == null ? null : i.ControladoPor.Nombre + " " + i.ControladoPor.Apellido,
                 Detalles = i.Detalles
                     .OrderBy(d => d.Ingrediente.Descripcion)
                     .Select(d => new IngresoItemDetalle
                     {
+                        IdIngresoDetalle = d.IdIngresoDetalle,
                         Ingrediente = d.Ingrediente.Descripcion,
                         CantidadEsperada = d.CantidadEsperada,
+                        CantidadRecibida = d.CantidadRecibida,
                         Unidad = d.Unidad.Abreviatura
                     }).ToList()
             })
             .ToListAsync();
+
+    public async Task<string?> RecibirAsync(
+        int idIngreso, string usuarioId, IReadOnlyDictionary<int, decimal> recibido)
+    {
+        if (recibido.Values.Any(c => c < 0 || c > CantidadMaxima))
+            return "Las cantidades recibidas no pueden ser negativas.";
+
+        string? error = null;
+
+        try
+        {
+            await ReintentoPorConcurrencia.EjecutarAsync(_context, async () =>
+                error = await RecibirEnTransaccionAsync(idIngreso, usuarioId, recibido));
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return "El stock cambió mientras se registraba. Probá de nuevo.";
+        }
+
+        return error;
+    }
+
+    /// <summary>Un intento: igual que la entrega de una comanda, pero sumando.</summary>
+    private async Task<string?> RecibirEnTransaccionAsync(
+        int idIngreso, string usuarioId, IReadOnlyDictionary<int, decimal> recibido)
+    {
+        var estrategia = _context.Database.CreateExecutionStrategy();
+        return await estrategia.ExecuteAsync(async () =>
+        {
+            await using var transaccion = await _context.Database.BeginTransactionAsync();
+
+            var ingreso = await _context.Ingresos
+                .Include(i => i.Detalles).ThenInclude(d => d.Ingrediente)
+                .FirstOrDefaultAsync(i => i.IdIngreso == idIngreso);
+
+            if (ingreso is null)
+                return "El ingreso no existe.";
+
+            if (ingreso.FechaControl is not null)
+                return "Este ingreso ya se controló.";
+
+            var renglones = ingreso.Detalles.Select(d => d.IdIngresoDetalle).ToHashSet();
+            if (!renglones.SetEquals(recibido.Keys))
+                return "Falta informar lo que llegó de algún ingrediente. Revisá y volvé a mandar.";
+
+            var ahora = _reloj.Ahora();
+            foreach (var detalle in ingreso.Detalles)
+            {
+                var cantidad = Math.Round(recibido[detalle.IdIngresoDetalle], 4);
+                detalle.CantidadRecibida = cantidad;
+
+                // Lo que no vino no se mueve: el movimiento exige una cantidad mayor a cero
+                if (cantidad == 0)
+                    continue;
+
+                _context.MovimientosStock.Add(new MovimientoStock
+                {
+                    IdIngrediente = detalle.IdIngrediente,
+                    Tipo = TipoMovimiento.Entrada,
+                    Cantidad = cantidad,
+                    IdUnidad = detalle.IdUnidad,
+                    Fecha = ahora,
+                    UsuarioId = usuarioId,
+                    Observaciones = $"Ingreso #{ingreso.IdIngreso}"
+                });
+                detalle.Ingrediente.StockActual += cantidad;
+            }
+
+            // Primero el stock y después la marca de controlado, por lo mismo que en las entregas
+            await _context.SaveChangesAsync();
+
+            ingreso.FechaControl = ahora;
+            ingreso.ControladoPorId = usuarioId;
+            await _context.SaveChangesAsync();
+            await transaccion.CommitAsync();
+            return (string?)null;
+        });
     }
 
     public Task<List<IngredienteParaIngreso>> ListarIngredientesAsync() =>
@@ -102,17 +196,29 @@ public class IngresoService : IIngresoService
         return null;
     }
 
-    public async Task<bool> EliminarAsync(int idIngreso)
+    public async Task<string?> EliminarAsync(int idIngreso)
     {
         var ingreso = await _context.Ingresos
             .Include(i => i.Detalles)
             .FirstOrDefaultAsync(i => i.IdIngreso == idIngreso);
 
         if (ingreso is null)
-            return false;
+            return "El ingreso no existe.";
+
+        if (ingreso.FechaControl is not null)
+            return "No se puede eliminar un ingreso ya controlado: su mercadería ya entró al stock.";
 
         _context.Ingresos.Remove(ingreso);
-        await _context.SaveChangesAsync();
-        return true;
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return "El ingreso cambió mientras se eliminaba. Revisalo de nuevo.";
+        }
+
+        return null;
     }
 }

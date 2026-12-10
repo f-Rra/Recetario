@@ -8,22 +8,47 @@ using RecetarioMVC.Services;
 namespace RecetarioMVC.Controllers;
 
 /// <summary>
-/// La pantalla del bodeguero, pensada para el celular: las comandas pendientes con lo que hay
-/// que entregar, y un botón para registrar la entrega. Es lo único que el rol Bodeguero puede abrir.
+/// Las pantallas del bodeguero, pensadas para el celular: entregar las comandas pendientes y
+/// controlar la mercadería que llega. Es lo único que el rol Bodeguero puede abrir.
 /// </summary>
 [Authorize(Roles = DbSeeder.AdminYBodeguero)]
 public class BodegaController : Controller
 {
     private readonly IEntregaService _entregas;
+    private readonly IIngresoService _ingresos;
     private readonly UserManager<ApplicationUser> _userManager;
 
-    public BodegaController(IEntregaService entregas, UserManager<ApplicationUser> userManager)
+    public BodegaController(
+        IEntregaService entregas, IIngresoService ingresos, UserManager<ApplicationUser> userManager)
     {
         _entregas = entregas;
+        _ingresos = ingresos;
         _userManager = userManager;
     }
 
     public async Task<IActionResult> Index() => View(await _entregas.ObtenerPendientesAsync());
+
+    public async Task<IActionResult> Recepcion() => View(await _ingresos.ListarPorRecibirAsync());
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Recibir(int id, Dictionary<int, decimal> recibido)
+    {
+        if (!ModelState.IsValid)
+        {
+            TempData["Error"] = "Revisá las cantidades: usá coma para los decimales (1,5).";
+            return RedirectToAction(nameof(Recepcion));
+        }
+
+        var error = await _ingresos.RecibirAsync(id, _userManager.GetUserId(User)!, recibido);
+
+        if (error is null)
+            TempData["Exito"] = "Mercadería ingresada al stock.";
+        else
+            TempData["Error"] = error;
+
+        return RedirectToAction(nameof(Recepcion));
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]

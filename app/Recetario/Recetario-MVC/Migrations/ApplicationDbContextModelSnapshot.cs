@@ -453,8 +453,15 @@ namespace RecetarioMVC.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdIngreso"));
 
+                    b.Property<string>("ControladoPorId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<DateOnly>("Fecha")
                         .HasColumnType("date");
+
+                    b.Property<DateTime?>("FechaControl")
+                        .IsConcurrencyToken()
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("Rubro")
                         .HasColumnType("int");
@@ -464,6 +471,8 @@ namespace RecetarioMVC.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("IdIngreso");
+
+                    b.HasIndex("ControladoPorId");
 
                     b.HasIndex("Fecha");
 
@@ -484,6 +493,10 @@ namespace RecetarioMVC.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdIngresoDetalle"));
 
                     b.Property<decimal>("CantidadEsperada")
+                        .HasPrecision(10, 4)
+                        .HasColumnType("decimal(10,4)");
+
+                    b.Property<decimal?>("CantidadRecibida")
                         .HasPrecision(10, 4)
                         .HasColumnType("decimal(10,4)");
 
@@ -508,6 +521,8 @@ namespace RecetarioMVC.Migrations
                     b.ToTable("IngresosDetalle", null, t =>
                         {
                             t.HasCheckConstraint("CK_IngresosDetalle_Cantidad", "CantidadEsperada > 0");
+
+                            t.HasCheckConstraint("CK_IngresosDetalle_Recibida", "CantidadRecibida >= 0");
                         });
                 });
 
@@ -924,11 +939,18 @@ namespace RecetarioMVC.Migrations
 
             modelBuilder.Entity("RecetarioMVC.Models.Ingreso", b =>
                 {
+                    b.HasOne("RecetarioMVC.Models.ApplicationUser", "ControladoPor")
+                        .WithMany()
+                        .HasForeignKey("ControladoPorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("RecetarioMVC.Models.ApplicationUser", "Usuario")
                         .WithMany()
                         .HasForeignKey("UsuarioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("ControladoPor");
 
                     b.Navigation("Usuario");
                 });

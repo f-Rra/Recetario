@@ -1,0 +1,9 @@
+<script>
+    // Destildar un ingrediente pone su cantidad en cero; volver a tildarlo, la propuesta
+    document.querySelectorAll(".bdg-tilde input").forEach(function (tilde) {
+        tilde.addEventListener("change", function () {
+            var campo = tilde.closest(".bdg-ing").querySelector(".bdg-cant input");
+            campo.value = tilde.checked ? tilde.dataset.pedido : "0";
+        });
+    });
+</script>

@@ -2091,3 +2091,33 @@ td.num + td {
   gap: 8px;
   margin-bottom: 8px;
 }
+
+.ing-estado {
+  font-size: .85rem;
+  margin-bottom: 8px;
+}
+
+.ing-difiere {
+  color: var(--bs-danger);
+}
+
+.bdg-solapas {
+  display: flex;
+  background: #fff;
+  border-bottom: 1px solid #e3e8ee;
+}
+
+.bdg-solapas a {
+  flex: 1;
+  text-align: center;
+  padding: 12px;
+  text-decoration: none;
+  color: #6c757d;
+  border-bottom: 3px solid transparent;
+}
+
+.bdg-solapas a.activa {
+  color: var(--bs-primary);
+  border-bottom-color: var(--bs-primary);
+  font-weight: 600;
+}

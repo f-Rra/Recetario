@@ -60,10 +60,11 @@ public class IngresosController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Eliminar(int id)
     {
-        if (await _ingresos.EliminarAsync(id))
+        var error = await _ingresos.EliminarAsync(id);
+        if (error is null)
             TempData["Exito"] = "Ingreso eliminado.";
         else
-            TempData["Error"] = "El ingreso no existe.";
+            TempData["Error"] = error;
 
         return RedirectToAction(nameof(Index));
     }

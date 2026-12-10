@@ -7,6 +7,8 @@ public class IngresoDetalle
     public int IdIngreso { get; set; }
     public int IdIngrediente { get; set; }
     public decimal CantidadEsperada { get; set; }
+    /// <summary>Lo que llegó de verdad; null hasta que se controla. Cero es que no vino.</summary>
+    public decimal? CantidadRecibida { get; set; }
     public int IdUnidad { get; set; }
 
     public Ingreso Ingreso { get; set; } = null!;

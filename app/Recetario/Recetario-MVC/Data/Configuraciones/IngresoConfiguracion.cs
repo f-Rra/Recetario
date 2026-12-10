@@ -12,6 +12,15 @@ public class IngresoConfiguracion : IEntityTypeConfiguration<Ingreso>
         builder.HasKey(i => i.IdIngreso);
         builder.HasIndex(i => i.Fecha);
 
+        // Dos personas controlando el mismo ingreso, o una borrándolo mientras otra lo recibe:
+        // la segunda no lo encuentra como lo leyó y no se carga el stock dos veces
+        builder.Property(i => i.FechaControl).IsConcurrencyToken();
+
+        builder.HasOne(i => i.ControladoPor)
+               .WithMany()
+               .HasForeignKey(i => i.ControladoPorId)
+               .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasOne(i => i.Usuario)
                .WithMany()
                .HasForeignKey(i => i.UsuarioId)

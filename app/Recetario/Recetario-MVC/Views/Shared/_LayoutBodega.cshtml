@@ -26,6 +26,16 @@
         </form>
     </header>
 
+    @{ var pantalla = ViewContext.RouteData.Values["action"]?.ToString(); }
+    <nav class="bdg-solapas">
+        <a class="@(pantalla == "Index" ? "activa" : "")" asp-controller="Bodega" asp-action="Index">
+            <i class="bi bi-box-arrow-up"></i> Entregar
+        </a>
+        <a class="@(pantalla == "Recepcion" ? "activa" : "")" asp-controller="Bodega" asp-action="Recepcion">
+            <i class="bi bi-truck"></i> Recibir
+        </a>
+    </nav>
+
     <main role="main" class="bdg-contenido">
         <partial name="_Alertas" />
         @RenderBody()
