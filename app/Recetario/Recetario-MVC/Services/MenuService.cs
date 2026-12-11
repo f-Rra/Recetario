@@ -110,6 +110,83 @@ public class MenuService : IMenuService
         await _context.SaveChangesAsync();
     }
 
+    public async Task<MenuReemplazoViewModel?> ObtenerParaReemplazarAsync(int idMenuItem)
+    {
+        var plato = await _context.MenuItems
+            .Where(m => m.IdMenuItem == idMenuItem)
+            .Select(m => new MenuReemplazoViewModel
+            {
+                IdMenuItem = m.IdMenuItem, Fecha = m.Fecha, Fila = m.Fila, Actual = m.Receta.Nombre
+            })
+            .FirstOrDefaultAsync();
+
+        if (plato is null)
+            return null;
+
+        // Las que ya están ese día no pueden ocupar el lugar: una receta va una sola vez por día
+        var yaEstan = _context.MenuItems.Where(m => m.Fecha == plato.Fecha).Select(m => m.IdReceta);
+        plato.Recetas = await _context.Recetas
+            .Where(r => r.Activo && !yaEstan.Contains(r.IdReceta))
+            .OrderBy(r => r.Clasificacion.Nombre).ThenBy(r => r.Nombre)
+            .Select(r => new MenuRecetaOpcion { IdReceta = r.IdReceta, Nombre = r.Nombre, Sector = r.Clasificacion.Nombre })
+            .ToListAsync();
+        return plato;
+    }
+
+    public async Task<string?> ReemplazarAsync(int idMenuItem, int idRecetaNueva, string? motivo, string usuarioId)
+    {
+        var plato = await _context.MenuItems.Include(m => m.Receta).FirstOrDefaultAsync(m => m.IdMenuItem == idMenuItem);
+        if (plato is null)
+            return "Ese plato ya no está en el menú.";
+
+        if (plato.Fecha < _reloj.Hoy())
+            return "Ese día ya pasó: no se puede cambiar el menú.";
+
+        if (plato.IdReceta == idRecetaNueva)
+            return "Elegí una receta distinta a la que está.";
+
+        var nueva = await _context.Recetas.FirstOrDefaultAsync(r => r.IdReceta == idRecetaNueva && r.Activo);
+        if (nueva is null)
+            return "La receta no existe o está dada de baja.";
+
+        if (await _context.MenuItems.AnyAsync(m => m.Fecha == plato.Fecha && m.IdReceta == idRecetaNueva))
+            return $"{nueva.Nombre} ya está en el menú de ese día.";
+
+        motivo = string.IsNullOrWhiteSpace(motivo) ? null : motivo.Trim();
+        if (motivo?.Length > 200)
+            return "El motivo puede tener hasta 200 caracteres.";
+
+        _context.MenuCambios.Add(new MenuCambio
+        {
+            Fecha = plato.Fecha,
+            Fila = plato.Fila,
+            IdRecetaAnterior = plato.IdReceta,
+            IdRecetaNueva = idRecetaNueva,
+            Motivo = motivo,
+            Registrado = _reloj.Ahora(),
+            UsuarioId = usuarioId
+        });
+        plato.IdReceta = idRecetaNueva;
+        await _context.SaveChangesAsync();
+        return null;
+    }
+
+    public async Task<MenuCambiosViewModel> ObtenerCambiosAsync(DateOnly dia)
+    {
+        var lunes = dia.Lunes();
+        var cambios = await _context.MenuCambios
+            .Where(c => c.Fecha >= lunes && c.Fecha <= lunes.AddDays(4))
+            .OrderBy(c => c.Fecha).ThenBy(c => c.Fila).ThenBy(c => c.Registrado)
+            .Select(c => new MenuCambioItem
+            {
+                Fecha = c.Fecha, Fila = c.Fila, Anterior = c.RecetaAnterior.Nombre, Nueva = c.RecetaNueva.Nombre,
+                Motivo = c.Motivo, Registrado = c.Registrado, Usuario = c.Usuario.UserName!
+            })
+            .ToListAsync();
+
+        return new MenuCambiosViewModel { Lunes = lunes, Cambios = cambios };
+    }
+
     public async Task<string?> CopiarSemanaAsync(DateOnly semanaOrigen, DateOnly semanaDestino)
     {
         var origen = semanaOrigen.Lunes();

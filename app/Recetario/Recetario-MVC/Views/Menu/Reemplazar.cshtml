@@ -1,0 +1,47 @@
+﻿@model MenuReemplazoViewModel
+@{
+    ViewData["Title"] = "Cambiar un plato";
+    ViewData["SinTitulo"] = true;
+    var semana = Model.Fecha.Lunes().ToString("yyyy-MM-dd");
+}
+
+<div class="mnu-cabecera">
+    <div class="mnu-semana">
+        <a asp-action="Index" asp-route-semana="@semana" class="btn btn-outline-secondary btn-sm" title="Volver al menú">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <h1>Cambiar un plato</h1>
+    </div>
+</div>
+
+<form asp-action="Reemplazar" asp-route-id="@Model.IdMenuItem" method="post" class="mnu-reemplazo">
+    <p class="mb-3">
+        <span class="text-capitalize">@Model.Fecha.ToString("dddd d/M")</span> · @NombreFila.De(Model.Fila):
+        <strong>@Model.Actual</strong>
+    </p>
+
+    <div class="mb-3">
+        <label for="idRecetaNueva" class="form-label"><span class="req text-danger">*</span> Se reemplaza por</label>
+        <select id="idRecetaNueva" name="idRecetaNueva" class="form-select" required>
+            <option value="">Elegí una receta…</option>
+            @foreach (var sector in Model.Recetas.GroupBy(r => r.Sector))
+            {
+                <optgroup label="@sector.Key">
+                    @foreach (var receta in sector)
+                    {
+                        <option value="@receta.IdReceta">@receta.Nombre</option>
+                    }
+                </optgroup>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label for="motivo" class="form-label">Motivo</label>
+        <input id="motivo" name="motivo" maxlength="200" class="form-control" placeholder="Por ejemplo: no llegó la merluza" />
+        <div class="form-text">Opcional. Sale en el aviso a planificación.</div>
+    </div>
+
+    <button type="submit" class="btn btn-primary rounded-pill px-4">Cambiar plato</button>
+    <a asp-action="Index" asp-route-semana="@semana" class="btn btn-link">Cancelar</a>
+</form>

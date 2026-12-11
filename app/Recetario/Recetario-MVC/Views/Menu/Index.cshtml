@@ -26,6 +26,11 @@
         <i class="bi bi-exclamation-triangle"></i> Faltantes de la semana
     </a>
 
+    <a asp-action="Cambios" asp-route-semana="@Model.Lunes.ToString("yyyy-MM-dd")"
+       class="btn btn-outline-primary btn-sm rounded-pill px-3">
+        <i class="bi bi-arrow-left-right"></i> Cambios de la semana
+    </a>
+
     @* Los menús se alternan en el mes: se carga uno y se repite *@
     @if (Model.Vacia)
     {
@@ -75,6 +80,12 @@
                                 <form asp-action="Quitar" asp-route-id="@plato.IdMenuItem" method="post" class="mnu-plato">
                                     <input type="hidden" name="semana" value="@Model.Lunes.ToString("yyyy-MM-dd")" />
                                     <span>@plato.Receta</span>
+                                    @* Solo de hoy en adelante: lo anterior ya se cocinó *@
+                                    @if (dia.Fecha >= hoy)
+                                    {
+                                        <a asp-action="Reemplazar" asp-route-id="@plato.IdMenuItem" class="mnu-cambiar"
+                                           title="Cambiar @plato.Receta por otro plato" aria-label="Cambiar @plato.Receta por otro plato"><i class="bi bi-arrow-left-right"></i></a>
+                                    }
                                     <button type="submit" title="Quitar @plato.Receta" aria-label="Quitar @plato.Receta"><i class="bi bi-x"></i></button>
                                 </form>
                             }

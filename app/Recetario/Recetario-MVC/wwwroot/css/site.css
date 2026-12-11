@@ -2233,6 +2233,17 @@ td.num + td {
   color: var(--bs-danger);
 }
 
+.mnu-plato .mnu-cambiar {
+  margin-left: auto;
+  color: var(--sx-gris-suave);
+  line-height: 1;
+  text-decoration: none;
+}
+
+.mnu-plato .mnu-cambiar:hover {
+  color: var(--bs-primary);
+}
+
 .mnu-agregar select {
   color: var(--sx-gris-suave);
   border-style: dashed;

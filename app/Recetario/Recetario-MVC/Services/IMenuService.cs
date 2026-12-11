@@ -20,6 +20,19 @@ public interface IMenuService
 
     Task QuitarAsync(int idMenuItem);
 
+    /// <summary>El plato que se va a reemplazar y las recetas que pueden ocupar su lugar; null si no existe.</summary>
+    Task<MenuReemplazoViewModel?> ObtenerParaReemplazarAsync(int idMenuItem);
+
+    /// <summary>
+    /// Cambia un plato del menú por otra receta, en la misma fila, y deja asentado el cambio para
+    /// avisar a planificación. Solo de hoy en adelante: lo anterior ya se cocinó.
+    /// </summary>
+    /// <returns>Por qué no se cambió, o null si se cambió.</returns>
+    Task<string?> ReemplazarAsync(int idMenuItem, int idRecetaNueva, string? motivo, string usuarioId);
+
+    /// <summary>Los reemplazos de la semana que contiene a <paramref name="dia"/>.</summary>
+    Task<MenuCambiosViewModel> ObtenerCambiosAsync(DateOnly dia);
+
     /// <summary>
     /// Copia el menú de una semana a otra, que tiene que estar vacía: los menús se alternan en el
     /// mes, así que se carga una vez y se repite.

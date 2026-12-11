@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using RecetarioMVC.Data;
 using RecetarioMVC.Helpers;
@@ -13,12 +14,14 @@ public class MenuController : Controller
 {
     private readonly IMenuService _menu;
     private readonly IFaltantesService _faltantes;
+    private readonly UserManager<ApplicationUser> _userManager;
     private readonly TimeProvider _reloj;
 
-    public MenuController(IMenuService menu, IFaltantesService faltantes, TimeProvider reloj)
+    public MenuController(IMenuService menu, IFaltantesService faltantes, UserManager<ApplicationUser> userManager, TimeProvider reloj)
     {
         _menu = menu;
         _faltantes = faltantes;
+        _userManager = userManager;
         _reloj = reloj;
     }
 
@@ -46,6 +49,43 @@ public class MenuController : Controller
             TempData["Error"] = error;
 
         return RedirectToAction(nameof(Index), new { semana = Iso(fecha.Lunes()) });
+    }
+
+    /// <summary>El formulario para cambiar un plato por otro.</summary>
+    public async Task<IActionResult> Reemplazar(int id)
+    {
+        var plato = await _menu.ObtenerParaReemplazarAsync(id);
+        if (plato is null)
+            return NotFound();
+
+        return View(plato);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Reemplazar(int id, int idRecetaNueva, string? motivo)
+    {
+        var plato = await _menu.ObtenerParaReemplazarAsync(id);
+        if (plato is null)
+            return NotFound();
+
+        var error = await _menu.ReemplazarAsync(id, idRecetaNueva, motivo, _userManager.GetUserId(User)!);
+        if (error is not null)
+        {
+            TempData["Error"] = error;
+            return RedirectToAction(nameof(Reemplazar), new { id });
+        }
+
+        TempData["Exito"] = "Plato cambiado. Quedó en la lista de cambios de la semana.";
+        return RedirectToAction(nameof(Cambios), new { semana = Iso(plato.Fecha.Lunes()) });
+    }
+
+    /// <summary>Los platos que se cambiaron en la semana, para avisarle a planificación.</summary>
+    public async Task<IActionResult> Cambios(DateOnly? semana)
+    {
+        var hoy = _reloj.Hoy();
+        var actual = hoy.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ? hoy.ProximoDiaHabil() : hoy;
+        return View(await _menu.ObtenerCambiosAsync(semana ?? actual));
     }
 
     /// <summary>Qué se acaba en la semana si se cocina el menú, según el stock y lo que se espera recibir.</summary>

@@ -531,6 +531,53 @@ namespace RecetarioMVC.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RecetarioMVC.Models.MenuCambio", b =>
+                {
+                    b.Property<int>("IdMenuCambio")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdMenuCambio"));
+
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Fila")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdRecetaAnterior")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdRecetaNueva")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Motivo")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("Registrado")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("IdMenuCambio");
+
+                    b.HasIndex("Fecha");
+
+                    b.HasIndex("IdRecetaAnterior");
+
+                    b.HasIndex("IdRecetaNueva");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("MenuCambios", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_MenuCambios_Fila", "Fila IN (1, 2, 3, 4, 5, 6)");
+                        });
+                });
+
             modelBuilder.Entity("RecetarioMVC.Models.MenuItem", b =>
                 {
                     b.Property<int>("IdMenuItem")
@@ -1080,6 +1127,33 @@ namespace RecetarioMVC.Migrations
                     b.Navigation("Ingreso");
 
                     b.Navigation("Unidad");
+                });
+
+            modelBuilder.Entity("RecetarioMVC.Models.MenuCambio", b =>
+                {
+                    b.HasOne("RecetarioMVC.Models.Receta", "RecetaAnterior")
+                        .WithMany()
+                        .HasForeignKey("IdRecetaAnterior")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("RecetarioMVC.Models.Receta", "RecetaNueva")
+                        .WithMany()
+                        .HasForeignKey("IdRecetaNueva")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("RecetarioMVC.Models.ApplicationUser", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("RecetaAnterior");
+
+                    b.Navigation("RecetaNueva");
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("RecetarioMVC.Models.MenuItem", b =>

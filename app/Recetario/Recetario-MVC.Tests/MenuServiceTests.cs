@@ -225,4 +225,162 @@ public class MenuServiceTests
 
         Assert.Equal("Ensalada César", Assert.Single(armado.Carrito!.Items).Nombre);
     }
+
+    // ---------- Reemplazar un plato ----------
+
+    private static async Task<(ApplicationDbContext, int)> ConPlatoAsync(DateOnly fecha, int receta = Ensalada)
+    {
+        var context = CrearContexto();
+        context.Users.Add(new ApplicationUser { Id = "u1", UserName = "cocina@recetario.local" });
+        context.SaveChanges();
+        await Servicio(context).AgregarAsync(fecha, FilaMenu.Entrada, receta);
+        return (context, context.MenuItems.Single().IdMenuItem);
+    }
+
+    [Fact]
+    public async Task Reemplazar_CambiaElPlatoEnLaMismaFila_YDejaElCambioAsentado()
+    {
+        var (context, id) = await ConPlatoAsync(Hoy.AddDays(1));
+        using var _ = context;
+
+        var error = await Servicio(context).ReemplazarAsync(id, Noquis, "  no llegó la lechuga ", "u1");
+
+        Assert.Null(error);
+        var plato = context.MenuItems.Single();
+        Assert.Equal((Noquis, FilaMenu.Entrada), (plato.IdReceta, plato.Fila));
+        var cambio = Assert.Single(context.MenuCambios);
+        Assert.Equal((Hoy.AddDays(1), FilaMenu.Entrada, Ensalada, Noquis, "no llegó la lechuga", "u1"),
+            (cambio.Fecha, cambio.Fila, cambio.IdRecetaAnterior, cambio.IdRecetaNueva, cambio.Motivo, cambio.UsuarioId));
+        Assert.Equal(RelojDePrueba.Cualquiera().Ahora(), cambio.Registrado);
+    }
+
+    [Fact]
+    public async Task Reemplazar_SinMotivo_LoGuardaVacio()
+    {
+        var (context, id) = await ConPlatoAsync(Hoy.AddDays(1));
+        using var _ = context;
+
+        await Servicio(context).ReemplazarAsync(id, Noquis, "   ", "u1");
+
+        Assert.Null(context.MenuCambios.Single().Motivo);
+    }
+
+    [Fact]
+    public async Task Reemplazar_UnDiaQueYaPaso_NoSePermite()
+    {
+        var (context, id) = await ConPlatoAsync(Hoy.AddDays(-1));
+        using var _ = context;
+
+        var error = await Servicio(context).ReemplazarAsync(id, Noquis, null, "u1");
+
+        Assert.Contains("ya pasó", error);
+        Assert.Empty(context.MenuCambios);
+        Assert.Equal(Ensalada, context.MenuItems.Single().IdReceta);
+    }
+
+    [Fact]
+    public async Task Reemplazar_HoyTodavíaSePuede()
+    {
+        var (context, id) = await ConPlatoAsync(Hoy);
+        using var _ = context;
+
+        Assert.Null(await Servicio(context).ReemplazarAsync(id, Noquis, null, "u1"));
+    }
+
+    [Theory]
+    [InlineData(Ensalada, "distinta")]          // la misma que ya está
+    [InlineData(Antigua, "dada de baja")]
+    [InlineData(99, "no existe")]
+    public async Task Reemplazar_ConUnaRecetaQueNoCorresponde_NoCambiaNada(int receta, string parteDelError)
+    {
+        var (context, id) = await ConPlatoAsync(Hoy.AddDays(1));
+        using var _ = context;
+
+        var error = await Servicio(context).ReemplazarAsync(id, receta, null, "u1");
+
+        Assert.Contains(parteDelError, error);
+        Assert.Empty(context.MenuCambios);
+        Assert.Equal(Ensalada, context.MenuItems.Single().IdReceta);
+    }
+
+    [Fact]
+    public async Task Reemplazar_PorUnaQueYaEstaEseDia_NoSePermite()
+    {
+        var (context, id) = await ConPlatoAsync(Hoy.AddDays(1));
+        using var _ = context;
+        await Servicio(context).AgregarAsync(Hoy.AddDays(1), FilaMenu.PlatoPrincipal, Noquis);
+
+        var error = await Servicio(context).ReemplazarAsync(id, Noquis, null, "u1");
+
+        Assert.Contains("ya está en el menú", error);
+        Assert.Empty(context.MenuCambios);
+    }
+
+    [Fact]
+    public async Task Reemplazar_ConUnMotivoDemasiadoLargo_NoSePermite()
+    {
+        var (context, id) = await ConPlatoAsync(Hoy.AddDays(1));
+        using var _ = context;
+
+        var error = await Servicio(context).ReemplazarAsync(id, Noquis, new string('x', 201), "u1");
+
+        Assert.Contains("200", error);
+        Assert.Empty(context.MenuCambios);
+    }
+
+    [Fact]
+    public async Task Reemplazar_UnPlatoQueYaNoEsta_AvisaSinRomper()
+    {
+        var (context, _) = await ConPlatoAsync(Hoy.AddDays(1));
+        using var __ = context;
+
+        Assert.Contains("ya no está", await Servicio(context).ReemplazarAsync(999, Noquis, null, "u1"));
+    }
+
+    [Fact]
+    public async Task ParaReemplazar_OfreceSoloLasRecetasQueTodavíaNoEstanEseDia()
+    {
+        var (context, id) = await ConPlatoAsync(Hoy.AddDays(1));
+        using var _ = context;
+
+        var formulario = (await Servicio(context).ObtenerParaReemplazarAsync(id))!;
+
+        Assert.Equal("Ensalada César", formulario.Actual);
+        // Ñoquis sí; la propia ensalada ya está en el día y "Plato viejo" está de baja
+        Assert.Equal(new[] { "Ñoquis" }, formulario.Recetas.Select(r => r.Nombre));
+        Assert.Null(await Servicio(context).ObtenerParaReemplazarAsync(999));
+    }
+
+    [Fact]
+    public async Task Cambios_SonLosDeLaSemana_PorDia_YConElTextoParaEnviar()
+    {
+        var (context, id) = await ConPlatoAsync(new DateOnly(2026, 3, 11));   // miércoles
+        using var _ = context;
+        var servicio = Servicio(context);
+        await servicio.ReemplazarAsync(id, Noquis, "no llegó la lechuga", "u1");
+        // Otra semana: no entra
+        await servicio.AgregarAsync(new DateOnly(2026, 3, 18), FilaMenu.Entrada, Ensalada);
+        await servicio.ReemplazarAsync(context.MenuItems.Single(m => m.Fecha == new DateOnly(2026, 3, 18)).IdMenuItem, Noquis, null, "u1");
+
+        var semana = await servicio.ObtenerCambiosAsync(new DateOnly(2026, 3, 13));   // el viernes
+
+        var cambio = Assert.Single(semana.Cambios);
+        Assert.Equal(("Ensalada César", "Ñoquis", "cocina@recetario.local"), (cambio.Anterior, cambio.Nueva, cambio.Usuario));
+        Assert.Equal(new DateOnly(2026, 3, 9), semana.Lunes);
+        var lineas = semana.Texto().Split('\n');
+        Assert.Contains("Miércoles 11/3", lineas);
+        Assert.Contains("- Entrada: Ensalada César → Ñoquis (no llegó la lechuga)", lineas);
+    }
+
+    [Fact]
+    public async Task Cambios_SinNingunoEnLaSemana_NoHayTexto()
+    {
+        using var context = CrearContexto();
+
+        var semana = await Servicio(context).ObtenerCambiosAsync(Hoy);
+
+        Assert.Empty(semana.Cambios);
+        Assert.Equal(string.Empty, semana.Texto());
+    }
 }
+

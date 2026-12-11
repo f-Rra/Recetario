@@ -1,0 +1,74 @@
+﻿@model MenuCambiosViewModel
+@{
+    ViewData["Title"] = "Cambios de la semana";
+    ViewData["SinTitulo"] = true;
+    var lunes = Model.Lunes.ToString("yyyy-MM-dd");
+}
+
+<div class="mnu-cabecera">
+    <div class="mnu-semana">
+        <a asp-action="Index" asp-route-semana="@lunes" class="btn btn-outline-secondary btn-sm" title="Volver al menú">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <h1>Cambios · semana del @Model.Lunes.ToString("d 'de' MMMM")</h1>
+    </div>
+
+    @if (Model.Cambios.Count > 0)
+    {
+        <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3" id="copiar-cambios">
+            <i class="bi bi-clipboard"></i> Copiar para enviar
+        </button>
+    }
+</div>
+
+@if (Model.Cambios.Count == 0)
+{
+    <p class="text-muted">No hay platos cambiados esta semana. Para cambiar uno, usá la flecha que aparece en cada plato del menú.</p>
+}
+else
+{
+    @foreach (var dia in Model.Cambios.GroupBy(c => c.Fecha))
+    {
+        <h2 class="h6 text-capitalize mt-3">@dia.Key.ToString("dddd d/M")</h2>
+        <ul class="list-unstyled">
+            @foreach (var cambio in dia)
+            {
+                <li class="mb-1">
+                    <span class="text-muted">@NombreFila.De(cambio.Fila):</span>
+                    @cambio.Anterior <i class="bi bi-arrow-right mx-1"></i> <strong>@cambio.Nueva</strong>
+                    @if (cambio.Motivo is not null)
+                    {
+                        <span class="text-muted">· @cambio.Motivo</span>
+                    }
+                    <small class="text-muted d-block">Lo cambió @cambio.Usuario el @cambio.Registrado.ToString("d/M HH:mm")</small>
+                </li>
+            }
+        </ul>
+    }
+
+    <textarea id="texto-cambios" class="visually-hidden" readonly aria-hidden="true">@Model.Texto()</textarea>
+    <span id="copiado" class="text-success small" hidden>Copiado: ya podés pegarlo en el mensaje.</span>
+
+    @section Scripts {
+        <script>
+            document.getElementById('copiar-cambios').addEventListener('click', async () => {
+                const texto = document.getElementById('texto-cambios');
+                let copiado = false;
+                try {
+                    await navigator.clipboard.writeText(texto.value);
+                    copiado = true;
+                } catch {
+                    // Sin permiso del navegador (o sin https): se copia seleccionando el texto
+                    texto.select();
+                    copiado = document.execCommand('copy');
+                }
+                const aviso = document.getElementById('copiado');
+                aviso.textContent = copiado
+                    ? 'Copiado: ya podés pegarlo en el mensaje.'
+                    : 'No se pudo copiar. Seleccioná la lista y copiala a mano.';
+                aviso.className = copiado ? 'text-success small' : 'text-danger small';
+                aviso.hidden = false;
+            });
+        </script>
+    }
+}
