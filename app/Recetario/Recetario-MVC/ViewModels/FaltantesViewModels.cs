@@ -1,0 +1,32 @@
+namespace RecetarioMVC.ViewModels;
+
+/// <summary>Lo que va a faltar en una semana si se cocina el menú cargado.</summary>
+public class FaltantesSemanaViewModel
+{
+    public DateOnly Lunes { get; set; }
+
+    /// <summary>La proyección con que se calculó; 0 es que todavía no se indicó.</summary>
+    public int Comensales { get; set; }
+
+    public List<FaltanteDeSemana> Faltantes { get; set; } = new();
+
+    /// <summary>Cuántos platos del menú se tuvieron en cuenta.</summary>
+    public int Platos { get; set; }
+}
+
+public class FaltanteDeSemana
+{
+    public string Ingrediente { get; set; } = string.Empty;
+    public string Unidad { get; set; } = string.Empty;
+
+    /// <summary>Lo que falta en el peor momento de la semana.</summary>
+    public decimal Falta { get; set; }
+
+    /// <summary>El primer día en que no alcanza.</summary>
+    public DateOnly Desde { get; set; }
+
+    /// <summary>El primer ingreso cargado a partir de ese día que trae el ingrediente, si hay.</summary>
+    public IngresoQueLoCubre? Ingreso { get; set; }
+}
+
+public record IngresoQueLoCubre(DateOnly Fecha, decimal Cantidad);

@@ -54,6 +54,7 @@ builder.Services.AddScoped<RecetarioMVC.Services.IStockService, RecetarioMVC.Ser
 builder.Services.AddScoped<RecetarioMVC.Services.IIngresoService, RecetarioMVC.Services.IngresoService>();
 builder.Services.AddScoped<RecetarioMVC.Services.ISobranteService, RecetarioMVC.Services.SobranteService>();
 builder.Services.AddScoped<RecetarioMVC.Services.IMenuService, RecetarioMVC.Services.MenuService>();
+builder.Services.AddScoped<RecetarioMVC.Services.IFaltantesService, RecetarioMVC.Services.FaltantesService>();
 
 // El reloj de la aplicación: siempre da la hora de Argentina, esté donde esté el servidor
 builder.Services.AddSingleton<TimeProvider, RecetarioMVC.Helpers.RelojArgentina>();

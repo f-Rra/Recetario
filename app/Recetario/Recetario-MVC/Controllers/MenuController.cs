@@ -12,11 +12,13 @@ namespace RecetarioMVC.Controllers;
 public class MenuController : Controller
 {
     private readonly IMenuService _menu;
+    private readonly IFaltantesService _faltantes;
     private readonly TimeProvider _reloj;
 
-    public MenuController(IMenuService menu, TimeProvider reloj)
+    public MenuController(IMenuService menu, IFaltantesService faltantes, TimeProvider reloj)
     {
         _menu = menu;
+        _faltantes = faltantes;
         _reloj = reloj;
     }
 
@@ -44,6 +46,16 @@ public class MenuController : Controller
             TempData["Error"] = error;
 
         return RedirectToAction(nameof(Index), new { semana = Iso(fecha.Lunes()) });
+    }
+
+    /// <summary>Qué se acaba en la semana si se cocina el menú, según el stock y lo que se espera recibir.</summary>
+    public async Task<IActionResult> Faltantes(DateOnly? semana, int comensales)
+    {
+        var hoy = _reloj.Hoy();
+        var actual = hoy.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ? hoy.ProximoDiaHabil() : hoy;
+
+        ViewData["Hoy"] = hoy;
+        return View(await _faltantes.CalcularAsync(semana ?? actual, comensales));
     }
 
     /// <summary>Pasa las recetas del día a la comandera, para revisarlas y generar la comanda.</summary>

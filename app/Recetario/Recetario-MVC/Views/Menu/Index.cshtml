@@ -21,6 +21,11 @@
         }
     </div>
 
+    <a asp-action="Faltantes" asp-route-semana="@Model.Lunes.ToString("yyyy-MM-dd")"
+       class="btn btn-outline-primary btn-sm rounded-pill px-3">
+        <i class="bi bi-exclamation-triangle"></i> Faltantes de la semana
+    </a>
+
     @* Los menús se alternan en el mes: se carga uno y se repite *@
     @if (Model.Vacia)
     {

@@ -1,0 +1,71 @@
+@model FaltantesSemanaViewModel
+@{
+    ViewData["Title"] = "Faltantes de la semana";
+    ViewData["SinTitulo"] = true;
+    var lunes = Model.Lunes.ToString("yyyy-MM-dd");
+}
+
+<div class="mnu-cabecera">
+    <div class="mnu-semana">
+        <a asp-action="Index" asp-route-semana="@lunes" class="btn btn-outline-secondary btn-sm" title="Volver al menú">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <h1>Faltantes · semana del @Model.Lunes.ToString("d 'de' MMMM")</h1>
+    </div>
+
+    <form asp-action="Faltantes" method="get" class="mnu-copiar">
+        <input type="hidden" name="semana" value="@lunes" />
+        <label for="comensales">Proyección por día</label>
+        <input type="number" id="comensales" name="comensales" min="1" required class="form-control form-control-sm"
+               value="@(Model.Comensales > 0 ? Model.Comensales.ToString() : "")" />
+        <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Calcular</button>
+    </form>
+</div>
+
+@if (Model.Comensales == 0)
+{
+    <p class="text-muted">Indicá cuántos comensales se proyectan por día y se cruza el menú con el stock y lo que se espera recibir.</p>
+}
+else if (Model.Platos == 0)
+{
+    <p class="text-muted">No hay platos en el menú de esta semana, de hoy en adelante.</p>
+}
+else if (Model.Faltantes.Count == 0)
+{
+    <div class="bdg-vacio">
+        <i class="bi bi-check2-circle"></i>
+        <p>Con el stock y los ingresos cargados alcanza para los @Model.Platos platos del menú.</p>
+    </div>
+}
+else
+{
+    <p class="text-muted small">
+        Calculado con @Model.Comensales comensales por día y @Model.Platos platos. Cuenta el stock de hoy y lo que se espera recibir.
+    </p>
+
+    <table class="table fal-tabla">
+        <thead>
+            <tr><th>Ingrediente</th><th class="text-end">Falta</th><th>Desde</th><th>Ingreso cargado</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var f in Model.Faltantes)
+            {
+                <tr>
+                    <td>@f.Ingrediente</td>
+                    <td class="text-end text-danger fw-semibold">@FormatoCantidad.Formatear(f.Falta, f.Unidad)</td>
+                    <td class="text-capitalize">@f.Desde.ToString("dddd d/M")</td>
+                    <td>
+                        @if (f.Ingreso is { } ingreso)
+                        {
+                            <span>@ingreso.Fecha.ToString("dddd d/M") · @FormatoCantidad.Formatear(ingreso.Cantidad, f.Unidad)</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Ninguno cargado</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
