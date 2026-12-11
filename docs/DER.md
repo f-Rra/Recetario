@@ -81,6 +81,7 @@ erDiagram
         decimal StockActual "precisión (10,4), con token de concurrencia"
         decimal StockMinimo "precisión (10,4)"
         decimal TamanoEnvase "nulo, precisión (10,4): tamaño del envase cerrado"
+        int Rubro "nulo, 1 Verdulería, 2 Secos, 3 Carnes, 4 Congelados"
     }
     INGREDIENTE_COMANDA {
         int IdIngredienteComanda PK
@@ -199,6 +200,7 @@ erDiagram
 | `CHECK` en las cantidades y las porciones | `COMANDA`, `INGREDIENTE_RECETA`, `MODIFICACION`, `MOVIMIENTO_STOCK`, `PROCEDIMIENTO`, `RECETA` | Siempre mayores que cero. La única excepción es el movimiento de ajuste, que admite cero ("conté y no queda nada") |
 | `CHECK (StockMinimo >= 0)` | `INGREDIENTE` | El stock mínimo no puede ser negativo |
 | `CHECK (TamanoEnvase IS NULL OR TamanoEnvase > 0)` | `INGREDIENTE` | Un envase tiene tamaño, o no hay envase |
+| `CHECK (Rubro IS NULL OR Rubro IN (1, 2, 3, 4))` | `INGREDIENTE` | Un rubro conocido, o no se sabe |
 | `CHECK (CantidadEntregada IS NULL OR CantidadEntregada >= 0)` | `INGREDIENTE_COMANDA` | Se puede entregar cero, pero no una cantidad negativa |
 | `CHECK (Estado IN (2, 3))` e índice `(Estado, Fecha)` | `COMANDA` | Solo los dos estados; el índice sirve a la lista de pendientes de la bodega |
 | `CHECK (CantidadEsperada > 0)` y `CHECK (CantidadRecibida >= 0)` | `INGRESO_DETALLE` | Se espera algo; puede no llegar nada |

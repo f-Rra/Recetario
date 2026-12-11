@@ -34,7 +34,7 @@ Se guarda como la planilla: cada receta en su día y su fila, y una celda puede 
 
 ## Los faltantes se calculan día por día, con lo que ya está armado
 
-Para saber si el menú de la semana alcanza no sirve comparar el total con el stock: un ingreso que llega el miércoles no ayuda a un plato del martes. Se recorre la semana en orden, sumando a la mañana de cada día lo que se espera recibir y restando lo que piden los platos; el primer día con saldo negativo es el «desde». Para no contar dos veces, una comanda ya armada reemplaza al plato del menú: la pendiente cuenta (su stock todavía no bajó) y la entregada no (ya bajó). La proyección de comensales es una sola para todos los días, porque hoy no se conoce con anticipación; cuando haya una por día, entra en el mismo cálculo.
+Para saber si el menú de la semana alcanza no sirve comparar el total con el stock: un ingreso que llega el miércoles no ayuda a un plato del martes. Se recorre la semana en orden, sumando a la mañana de cada día lo que se espera recibir y restando lo que piden los platos; el primer día con saldo negativo es el «desde». Para no contar dos veces, una comanda ya armada reemplaza al plato del menú: la pendiente cuenta (su stock todavía no bajó) y la entregada no (ya bajó). Si no hay un ingreso cargado, se muestra cuándo suele llegar el proveedor del ingrediente (su rubro: verdulería lunes y miércoles, secos martes y jueves; carnes y congelados no tienen día fijo, así que ahí no se promete fecha). La proyección de comensales es una sola para todos los días, porque hoy no se conoce con anticipación; cuando haya una por día, entra en el mismo cálculo.
 
 ## El inventario muestra las diferencias antes de ajustar
 
@@ -50,7 +50,7 @@ Un servidor en la nube corre en UTC, tres horas adelantado. Toda la aplicación 
 
 ## La lógica en servicios
 
-La lógica de negocio vive en `Services/`, con interfaces e inyección de dependencias; los controladores son delgados. Los servicios críticos (comandas y stock) están cubiertos por tests. Son **346** en total, corren en cada push y, entre otras cosas, verifican paridad con el sistema original, el recorrido de las entregas y de los ingresos, los permisos de cada pantalla y que los PDF se dibujen.
+La lógica de negocio vive en `Services/`, con interfaces e inyección de dependencias; los controladores son delgados. Los servicios críticos (comandas y stock) están cubiertos por tests. Son **352** en total, corren en cada push y, entre otras cosas, verifican paridad con el sistema original, el recorrido de las entregas y de los ingresos, los permisos de cada pantalla y que los PDF se dibujen.
 
 ## Sectores y comensales como en una cocina de catering
 
