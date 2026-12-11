@@ -9,8 +9,43 @@ namespace RecetarioMVC.Services;
 public class MenuService : IMenuService
 {
     private readonly ApplicationDbContext _context;
+    private readonly IComandaService _comandas;
+    private readonly TimeProvider _reloj;
 
-    public MenuService(ApplicationDbContext context) => _context = context;
+    public MenuService(ApplicationDbContext context, IComandaService comandas, TimeProvider reloj)
+    {
+        _context = context;
+        _comandas = comandas;
+        _reloj = reloj;
+    }
+
+    public async Task<ArmadoDeComanda> ArmarComandaAsync(DateOnly fecha, int comensales)
+    {
+        if (comensales <= 0)
+            return new(null, "Indicá la proyección de comensales.");
+
+        if (fecha < _reloj.Hoy())
+            return new(null, "La fecha de la comanda no puede ser anterior a hoy.");
+
+        var recetas = await _context.MenuItems
+            .Where(m => m.Fecha == fecha && m.Receta.Activo)
+            .OrderBy(m => m.Fila).ThenBy(m => m.Receta.Nombre)
+            .Select(m => m.IdReceta)
+            .ToListAsync();
+
+        if (recetas.Count == 0)
+            return new(null, "Ese día no tiene menú cargado.");
+
+        var carrito = new CarritoComanda { Comensales = comensales, Fecha = fecha };
+        foreach (var idReceta in recetas)
+        {
+            var item = await _comandas.ObtenerParaCarritoAsync(idReceta);
+            if (item is not null)
+                carrito.Items.Add(item);
+        }
+
+        return new(carrito, null);
+    }
 
     public async Task<MenuSemanaViewModel> ObtenerSemanaAsync(DateOnly dia)
     {

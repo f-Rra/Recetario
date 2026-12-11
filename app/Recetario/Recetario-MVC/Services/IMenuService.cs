@@ -8,6 +8,13 @@ public interface IMenuService
     /// <summary>La semana que contiene a <paramref name="dia"/>, de lunes a viernes.</summary>
     Task<MenuSemanaViewModel> ObtenerSemanaAsync(DateOnly dia);
 
+    /// <summary>
+    /// Arma el pedido de la comandera con las recetas del menú de un día, para que se revise
+    /// (cambiar quién la hace, sustituir ingredientes) y se genere. Los comensales son la proyección
+    /// del día anterior; cada receta toma de ahí su parte según su porcentaje de elección.
+    /// </summary>
+    Task<ArmadoDeComanda> ArmarComandaAsync(DateOnly fecha, int comensales);
+
     /// <returns>Por qué no se agregó, o null si se agregó.</returns>
     Task<string?> AgregarAsync(DateOnly fecha, Models.FilaMenu fila, int idReceta);
 
@@ -20,3 +27,6 @@ public interface IMenuService
     /// <returns>Por qué no se copió, o null si se copió.</returns>
     Task<string?> CopiarSemanaAsync(DateOnly semanaOrigen, DateOnly semanaDestino);
 }
+
+/// <summary>El pedido armado, o por qué no se pudo armar.</summary>
+public record ArmadoDeComanda(CarritoComanda? Carrito, string? Error);

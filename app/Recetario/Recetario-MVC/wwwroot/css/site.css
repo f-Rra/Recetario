@@ -2237,3 +2237,11 @@ td.num + td {
   color: var(--sx-gris-suave);
   border-style: dashed;
 }
+
+.mnu-armar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  text-transform: none;
+}

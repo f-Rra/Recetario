@@ -38,7 +38,8 @@ public class MenuServiceTests
         Clasificacion = sector, PorcionesBase = 6, Activo = activo
     };
 
-    private static MenuService Servicio(ApplicationDbContext context) => new(context);
+    private static MenuService Servicio(ApplicationDbContext context) =>
+        new(context, new ComandaService(context, RelojDePrueba.Cualquiera()), RelojDePrueba.Cualquiera());
 
     [Theory]
     [InlineData("2026-12-07", "2026-12-07")]   // lunes
@@ -162,5 +163,66 @@ public class MenuServiceTests
 
         var copia = await servicio.ObtenerSemanaAsync(Lunes.AddDays(7));
         Assert.Equal("Ensalada César", Assert.Single(copia.Dias[0].Platos).Receta);
+    }
+
+    // ---------- Armar la comanda desde el menú ----------
+
+    private static DateOnly Hoy => RelojDePrueba.Cualquiera().Hoy();
+
+    [Fact]
+    public async Task ArmarComanda_LlevaLasRecetasDelDiaALaComandera_EnElOrdenDeLaPlanilla()
+    {
+        using var context = CrearContexto();
+        var servicio = Servicio(context);
+        var dia = Hoy.ProximoDiaHabil();
+        await servicio.AgregarAsync(dia, FilaMenu.PlatoPrincipal, Noquis);
+        await servicio.AgregarAsync(dia, FilaMenu.Entrada, Ensalada);
+        await servicio.AgregarAsync(dia.ProximoDiaHabil(), FilaMenu.Entrada, Ensalada);   // otro día: no va
+
+        var armado = await servicio.ArmarComandaAsync(dia, 120);
+
+        Assert.Null(armado.Error);
+        var carrito = armado.Carrito!;
+        Assert.Equal((120, dia), (carrito.Comensales, carrito.Fecha));
+        Assert.Equal(["Ensalada César", "Ñoquis"], carrito.Items.Select(i => i.Nombre));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-5)]
+    public async Task ArmarComanda_SinProyeccion_Falla(int comensales)
+    {
+        using var context = CrearContexto();
+        var servicio = Servicio(context);
+        await servicio.AgregarAsync(Hoy.ProximoDiaHabil(), FilaMenu.Entrada, Ensalada);
+
+        Assert.NotNull((await servicio.ArmarComandaAsync(Hoy.ProximoDiaHabil(), comensales)).Error);
+    }
+
+    [Fact]
+    public async Task ArmarComanda_DeUnDiaSinMenuODeUnDiaQueYaPaso_Falla()
+    {
+        using var context = CrearContexto();
+        var servicio = Servicio(context);
+        await servicio.AgregarAsync(Hoy.AddDays(-7).Lunes(), FilaMenu.Entrada, Ensalada);
+
+        Assert.NotNull((await servicio.ArmarComandaAsync(Hoy.ProximoDiaHabil(), 50)).Error);   // sin menú
+        Assert.NotNull((await servicio.ArmarComandaAsync(Hoy.AddDays(-7).Lunes(), 50)).Error);   // ya pasó
+    }
+
+    [Fact]
+    public async Task ArmarComanda_DejaAfueraLasRecetasDadasDeBaja()
+    {
+        using var context = CrearContexto();
+        var servicio = Servicio(context);
+        var dia = Hoy.ProximoDiaHabil();
+        await servicio.AgregarAsync(dia, FilaMenu.Entrada, Ensalada);
+        await servicio.AgregarAsync(dia, FilaMenu.PlatoPrincipal, Noquis);
+        (await context.Recetas.FindAsync(Noquis))!.Activo = false;
+        await context.SaveChangesAsync();
+
+        var armado = await servicio.ArmarComandaAsync(dia, 50);
+
+        Assert.Equal("Ensalada César", Assert.Single(armado.Carrito!.Items).Nombre);
     }
 }

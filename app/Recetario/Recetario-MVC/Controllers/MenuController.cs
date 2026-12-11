@@ -46,6 +46,25 @@ public class MenuController : Controller
         return RedirectToAction(nameof(Index), new { semana = Iso(fecha.Lunes()) });
     }
 
+    /// <summary>Pasa las recetas del día a la comandera, para revisarlas y generar la comanda.</summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ArmarComanda(DateOnly fecha, int comensales)
+    {
+        var armado = await _menu.ArmarComandaAsync(fecha, comensales);
+
+        if (armado.Carrito is null)
+        {
+            TempData["Error"] = armado.Error;
+            return RedirectToAction(nameof(Index), new { semana = Iso(fecha.Lunes()) });
+        }
+
+        // Reemplaza lo que hubiera en la comandera: se arma desde el menú
+        CarritoSesion.Guardar(HttpContext.Session, armado.Carrito);
+        TempData["Exito"] = $"Comanda armada con el menú del {fecha:dddd d/M}. Revisala y generala.";
+        return RedirectToAction("Comandera", "Comandas");
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Quitar(int id, DateOnly semana)
