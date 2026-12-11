@@ -32,6 +32,10 @@ La idea inicial era llevar stock por ubicación (bodega, cámara, pastelería, e
 
 Se guarda como la planilla: cada receta en su día y su fila, y una celda puede tener varios platos. No guarda comensales por plato: eso sale de la proyección del día y del porcentaje de elección de cada receta, que ya se calcula al armar la comanda. «Armar comanda» no genera nada por su cuenta: lleva las recetas a la comandera, con la fecha elegida, para revisarlas (quién las hace, sustituciones) antes de generar. Como los menús se alternan en el mes, una semana se copia a otra vacía. Las fechas viajan en las direcciones como año-mes-día, porque `07/12` se lee distinto según quién lo interprete.
 
+## Los faltantes se calculan día por día, con lo que ya está armado
+
+Para saber si el menú de la semana alcanza no sirve comparar el total con el stock: un ingreso que llega el miércoles no ayuda a un plato del martes. Se recorre la semana en orden, sumando a la mañana de cada día lo que se espera recibir y restando lo que piden los platos; el primer día con saldo negativo es el «desde». Para no contar dos veces, una comanda ya armada reemplaza al plato del menú: la pendiente cuenta (su stock todavía no bajó) y la entregada no (ya bajó). La proyección de comensales es una sola para todos los días, porque hoy no se conoce con anticipación; cuando haya una por día, entra en el mismo cálculo.
+
 ## El inventario muestra las diferencias antes de ajustar
 
 Contar y ajustar en un mismo paso hace que un error de tipeo termine en el stock. Primero se listan las diferencias (se pueden bajar a Excel, que es como trabaja el administrativo) y recién al confirmarlas se guardan los ajustes. Si el stock cambió mientras se revisaba, se muestran las diferencias actualizadas en lugar de ajustar.
@@ -46,7 +50,7 @@ Un servidor en la nube corre en UTC, tres horas adelantado. Toda la aplicación 
 
 ## La lógica en servicios
 
-La lógica de negocio vive en `Services/`, con interfaces e inyección de dependencias; los controladores son delgados. Los servicios críticos (comandas y stock) están cubiertos por tests. Son **337** en total, corren en cada push y, entre otras cosas, verifican paridad con el sistema original, el recorrido de las entregas y de los ingresos, los permisos de cada pantalla y que los PDF se dibujen.
+La lógica de negocio vive en `Services/`, con interfaces e inyección de dependencias; los controladores son delgados. Los servicios críticos (comandas y stock) están cubiertos por tests. Son **346** en total, corren en cada push y, entre otras cosas, verifican paridad con el sistema original, el recorrido de las entregas y de los ingresos, los permisos de cada pantalla y que los PDF se dibujen.
 
 ## Sectores y comensales como en una cocina de catering
 
