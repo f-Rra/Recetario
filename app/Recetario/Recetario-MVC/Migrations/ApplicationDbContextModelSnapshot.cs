@@ -341,6 +341,9 @@ namespace RecetarioMVC.Migrations
                     b.Property<int>("IdUnidad")
                         .HasColumnType("int");
 
+                    b.Property<int?>("Rubro")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("StockActual")
                         .IsConcurrencyToken()
                         .HasPrecision(10, 4)
@@ -363,6 +366,8 @@ namespace RecetarioMVC.Migrations
 
                     b.ToTable("Ingredientes", null, t =>
                         {
+                            t.HasCheckConstraint("CK_Ingredientes_Rubro", "Rubro IS NULL OR Rubro IN (1, 2, 3, 4)");
+
                             t.HasCheckConstraint("CK_Ingredientes_StockMinimo", "StockMinimo >= 0");
 
                             t.HasCheckConstraint("CK_Ingredientes_TamanoEnvase", "TamanoEnvase IS NULL OR TamanoEnvase > 0");

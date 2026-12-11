@@ -160,4 +160,36 @@ public class FaltantesServiceTests
         Assert.Equal(0, resultado.Comensales);
         Assert.Empty(resultado.Faltantes);
     }
+
+    [Theory]
+    [InlineData(Rubro.Verduleria, "2026-03-11", true)]   // desde el martes: el miércoles, un día tarde
+    [InlineData(Rubro.Secos, "2026-03-10", true)]        // el martes mismo
+    [InlineData(Rubro.Carnes, null, false)]              // sin día fijo
+    [InlineData(null, null, false)]                      // sin rubro
+    public async Task SinIngresoCargado_DiceCuandoSuelePasarElProveedor(Rubro? rubro, string? esperado, bool hay)
+    {
+        using var context = CrearContexto(stock: 4m);
+        (await context.Ingredientes.FindAsync(Lechuga))!.Rubro = rubro;
+        context.SaveChanges();
+        MenuEn(context, 0, 1);   // falta desde el martes
+
+        var falta = Assert.Single((await Servicio(context).CalcularAsync(Lunes, 12)).Faltantes);
+
+        Assert.Equal(hay, falta.Habitual is not null);
+        if (hay)
+            Assert.Equal((rubro, DateOnly.Parse(esperado!)), (falta.Habitual!.Rubro, falta.Habitual.Fecha));
+    }
+
+    [Fact]
+    public async Task ConIngresoCargado_NoSeMuestraLoHabitual()
+    {
+        using var context = CrearContexto(stock: 4m);
+        (await context.Ingredientes.FindAsync(Lechuga))!.Rubro = Rubro.Verduleria;
+        context.SaveChanges();
+        MenuEn(context, 0, 1);
+        IngresoEn(context, 2, 10m);
+
+        Assert.Null(Assert.Single((await Servicio(context).CalcularAsync(Lunes, 12)).Faltantes).Habitual);
+    }
 }
+

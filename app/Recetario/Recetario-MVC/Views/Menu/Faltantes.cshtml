@@ -59,6 +59,11 @@ else
                         {
                             <span>@ingreso.Fecha.ToString("dddd d/M") · @FormatoCantidad.Formatear(ingreso.Cantidad, f.Unidad)</span>
                         }
+                        else if (f.Habitual is { } habitual)
+                        {
+                            <span class="text-muted">Ninguno cargado. @NombreRubro.De(habitual.Rubro) suele llegar el
+                                <span class="text-capitalize">@habitual.Fecha.ToString("dddd d/M")</span>@(habitual.Fecha > f.Desde ? ", después de que falte" : "")</span>
+                        }
                         else
                         {
                             <span class="text-muted">Ninguno cargado</span>

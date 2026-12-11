@@ -38,6 +38,19 @@
     </div>
 </div>
 
+<div class="mb-3">
+    <label asp-for="Rubro" class="form-label">Rubro</label>
+    <select asp-for="Rubro" class="form-select">
+        <option value="">Sin definir</option>
+        @foreach (var rubro in Enum.GetValues<RecetarioMVC.Models.Rubro>())
+        {
+            <option value="@((int)rubro)">@NombreRubro.De(rubro)</option>
+        }
+    </select>
+    <div class="form-text">De qué proveedor llega. Con eso los faltantes dicen cuándo es el próximo ingreso.</div>
+    <span asp-validation-for="Rubro" class="text-danger"></span>
+</div>
+
 <div class="row">
     @if (esAlta)
     {

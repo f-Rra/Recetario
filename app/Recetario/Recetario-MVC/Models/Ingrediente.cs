@@ -16,5 +16,11 @@ public class Ingrediente
     /// </summary>
     public decimal? TamanoEnvase { get; set; }
 
+    /// <summary>
+    /// De qué proveedor llega (verdulería, secos...), que es lo que dice cuándo es el próximo
+    /// ingreso. Null mientras no se sepa.
+    /// </summary>
+    public Rubro? Rubro { get; set; }
+
     public Unidad Unidad { get; set; } = null!;
 }

@@ -65,6 +65,7 @@ else
                         <div class="nombre">@sel.Descripcion</div>
                         <div class="meta">
                             @sel.Codigo · se mide en @sel.Unidad · @NombreDeposito.De(sel.Deposito).ToLower()
+                            @if (sel.Rubro is { } rubro) { <text>· @NombreRubro.De(rubro).ToLower()</text> }
                             · mínimo @FormatoCantidad.Formatear(sel.StockMinimo, sel.Unidad)
                         </div>
                     </div>

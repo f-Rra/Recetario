@@ -27,6 +27,13 @@ public class FaltanteDeSemana
 
     /// <summary>El primer ingreso cargado a partir de ese día que trae el ingrediente, si hay.</summary>
     public IngresoQueLoCubre? Ingreso { get; set; }
+
+    /// <summary>
+    /// Cuando no hay ingreso cargado: la próxima entrega habitual de su rubro, desde ese día. Null si
+    /// el ingrediente no tiene rubro o el rubro no tiene día fijo.
+    /// </summary>
+    public EntregaHabitual? Habitual { get; set; }
 }
 
 public record IngresoQueLoCubre(DateOnly Fecha, decimal Cantidad);
+public record EntregaHabitual(Models.Rubro Rubro, DateOnly Fecha);

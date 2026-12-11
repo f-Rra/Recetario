@@ -214,4 +214,26 @@ public class IngredienteServiceTests
         Assert.Equal(1, lechuga!.IdUnidad);
         Assert.Equal("Lechuga", lechuga.Descripcion);
     }
+
+    [Fact]
+    public async Task ElRubro_SeGuardaAlCrearYEditar_YSePuedeQuitar()
+    {
+        using var context = CrearContexto();
+        var servicio = new IngredienteService(context, RelojDePrueba.Cualquiera());
+
+        await servicio.CrearAsync(new RecetarioMVC.ViewModels.IngredienteFormViewModel
+        {
+            Descripcion = "Zapallo", IdUnidad = 1, Deposito = Deposito.Camara, Rubro = Rubro.Verduleria
+        }, "u1");
+        var zapallo = await context.Ingredientes.SingleAsync(i => i.Descripcion == "Zapallo");
+        Assert.Equal(Rubro.Verduleria, zapallo.Rubro);
+
+        var ficha = (await servicio.ObtenerDetalleAsync(zapallo.IdIngrediente))!;
+        Assert.Equal(Rubro.Verduleria, ficha.Rubro);
+
+        ficha.Datos.Rubro = null;
+        await servicio.EditarAsync(ficha.Datos);
+        Assert.Null((await context.Ingredientes.FindAsync(zapallo.IdIngrediente))!.Rubro);
+    }
 }
+

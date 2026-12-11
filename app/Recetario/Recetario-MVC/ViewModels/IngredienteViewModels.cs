@@ -33,6 +33,9 @@ public class IngredienteFormViewModel
     [Range(0.0001, 999999, ErrorMessage = "El envase tiene que ser mayor a cero.")]
     [Display(Name = "Envase cerrado")]
     public decimal? TamanoEnvase { get; set; }
+
+    [Display(Name = "Rubro")]
+    public Models.Rubro? Rubro { get; set; }
 }
 
 public class IngredienteListaItem
@@ -75,6 +78,7 @@ public class IngredienteDetalleViewModel
     public decimal StockActual { get; set; }
     public decimal StockMinimo { get; set; }
     public decimal? TamanoEnvase { get; set; }
+    public Models.Rubro? Rubro { get; set; }
     public string Estado { get; set; } = string.Empty;
 
     /// <summary>Recetas que llevan este ingrediente.</summary>
