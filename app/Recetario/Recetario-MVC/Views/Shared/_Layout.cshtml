@@ -55,6 +55,10 @@
                        asp-controller="Comandas" asp-action="Index">
                         <i class="bi bi-receipt"></i> Comandas
                     </a>
+                    <a class="nav-item-sx @(controllerActual == "Menu" ? "activo" : "")"
+                       asp-controller="Menu" asp-action="Index">
+                        <i class="bi bi-calendar-week"></i> Menú semanal
+                    </a>
                     <a class="nav-item-sx @(controllerActual == "Stock" ? "activo" : "")"
                        asp-controller="Stock" asp-action="Index">
                         <i class="bi bi-box-seam"></i> Stock
@@ -88,6 +92,10 @@
                     <a class="nav-item-sx @(controllerActual == "Recetas" ? "activo" : "")"
                        asp-controller="Recetas" asp-action="Index">
                         <i class="bi bi-journal-text"></i> Listado de recetas
+                    </a>
+                    <a class="nav-item-sx @(controllerActual == "Menu" ? "activo" : "")"
+                       asp-controller="Menu" asp-action="Index">
+                        <i class="bi bi-calendar-week"></i> Menú semanal
                     </a>
                     <a class="nav-item-sx @(controllerActual == "Stock" ? "activo" : "")"
                        asp-controller="Stock" asp-action="Index">

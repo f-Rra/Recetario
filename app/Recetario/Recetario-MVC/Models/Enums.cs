@@ -32,6 +32,17 @@ public enum EstadoComanda
     Entregada = 3
 }
 
+/// <summary>Las filas de la planilla del menú semanal.</summary>
+public enum FilaMenu
+{
+    Entrada = 1,
+    Vegetariano = 2,
+    PlatoPrincipal = 3,
+    Guarnicion = 4,
+    Opcion = 5,
+    Salsa = 6
+}
+
 /// <summary>De qué proveedor llega la mercadería; cada uno tiene sus días.</summary>
 public enum Rubro
 {

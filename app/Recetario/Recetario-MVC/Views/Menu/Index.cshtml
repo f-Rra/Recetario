@@ -1,0 +1,87 @@
+@model MenuSemanaViewModel
+@{
+    ViewData["Title"] = "Menú semanal";
+    ViewData["SinTitulo"] = true;
+    var hoy = (DateOnly)ViewData["Hoy"]!;
+    var filas = Enum.GetValues<FilaMenu>();
+}
+
+<div class="mnu-cabecera">
+    <div class="mnu-semana">
+        <a asp-action="Index" asp-route-semana="@Model.Lunes.AddDays(-7).ToString("yyyy-MM-dd")" class="btn btn-outline-secondary btn-sm" title="Semana anterior">
+            <i class="bi bi-chevron-left"></i>
+        </a>
+        <h1>Semana del @Model.Lunes.ToString("d 'de' MMMM")</h1>
+        <a asp-action="Index" asp-route-semana="@Model.Lunes.AddDays(7).ToString("yyyy-MM-dd")" class="btn btn-outline-secondary btn-sm" title="Semana siguiente">
+            <i class="bi bi-chevron-right"></i>
+        </a>
+        @if (Model.Lunes != (DateOnly)ViewData["SemanaActual"]!)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Esta semana</a>
+        }
+    </div>
+
+    @* Los menús se alternan en el mes: se carga uno y se repite *@
+    @if (Model.Vacia)
+    {
+        <form asp-action="Copiar" method="post" class="mnu-copiar">
+            <input type="hidden" name="semana" value="@Model.Lunes.ToString("yyyy-MM-dd")" />
+            <label for="origen">Copiar el menú de la semana del</label>
+            <input type="date" id="origen" name="origen" class="form-control form-control-sm" required
+                   value="@Model.Lunes.AddDays(-14).ToString("yyyy-MM-dd")" />
+            <button type="submit" class="btn btn-outline-primary btn-sm rounded-pill px-3">Copiar</button>
+        </form>
+    }
+</div>
+
+<div class="mnu-tabla-envoltura">
+    <table class="mnu-tabla">
+        <thead>
+            <tr>
+                <th></th>
+                @foreach (var dia in Model.Dias)
+                {
+                    <th class="@(dia.Fecha == hoy ? "hoy" : "")">@dia.Fecha.ToString("dddd d/M")</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var fila in filas)
+            {
+                <tr>
+                    <th scope="row">@NombreFila.De(fila)</th>
+                    @foreach (var dia in Model.Dias)
+                    {
+                        <td>
+                            @foreach (var plato in dia.Platos.Where(p => p.Fila == fila))
+                            {
+                                <form asp-action="Quitar" asp-route-id="@plato.IdMenuItem" method="post" class="mnu-plato">
+                                    <input type="hidden" name="semana" value="@Model.Lunes.ToString("yyyy-MM-dd")" />
+                                    <span>@plato.Receta</span>
+                                    <button type="submit" title="Quitar @plato.Receta" aria-label="Quitar @plato.Receta"><i class="bi bi-x"></i></button>
+                                </form>
+                            }
+                            <form asp-action="Agregar" method="post" class="mnu-agregar">
+                                <input type="hidden" name="fecha" value="@dia.Fecha.ToString("yyyy-MM-dd")" />
+                                <input type="hidden" name="fila" value="@((int)fila)" />
+                                <select name="idReceta" class="form-select form-select-sm" onchange="this.form.submit()"
+                                        aria-label="Agregar a @NombreFila.De(fila) del @dia.Fecha.ToString("dddd")">
+                                    <option value="">+ Agregar</option>
+                                    @foreach (var sector in Model.Recetas.GroupBy(r => r.Sector))
+                                    {
+                                        <optgroup label="@sector.Key">
+                                            @foreach (var receta in sector)
+                                            {
+                                                <option value="@receta.IdReceta">@receta.Nombre</option>
+                                            }
+                                        </optgroup>
+                                    }
+                                </select>
+                            </form>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

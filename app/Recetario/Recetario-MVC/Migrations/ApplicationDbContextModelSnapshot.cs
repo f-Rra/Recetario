@@ -526,6 +526,36 @@ namespace RecetarioMVC.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RecetarioMVC.Models.MenuItem", b =>
+                {
+                    b.Property<int>("IdMenuItem")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdMenuItem"));
+
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Fila")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdReceta")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdMenuItem");
+
+                    b.HasIndex("IdReceta");
+
+                    b.HasIndex("Fecha", "IdReceta")
+                        .IsUnique();
+
+                    b.ToTable("MenuItems", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_MenuItems_Fila", "Fila IN (1, 2, 3, 4, 5, 6)");
+                        });
+                });
+
             modelBuilder.Entity("RecetarioMVC.Models.Modificacion", b =>
                 {
                     b.Property<int>("IdModificacion")
@@ -1045,6 +1075,17 @@ namespace RecetarioMVC.Migrations
                     b.Navigation("Ingreso");
 
                     b.Navigation("Unidad");
+                });
+
+            modelBuilder.Entity("RecetarioMVC.Models.MenuItem", b =>
+                {
+                    b.HasOne("RecetarioMVC.Models.Receta", "Receta")
+                        .WithMany()
+                        .HasForeignKey("IdReceta")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Receta");
                 });
 
             modelBuilder.Entity("RecetarioMVC.Models.Modificacion", b =>

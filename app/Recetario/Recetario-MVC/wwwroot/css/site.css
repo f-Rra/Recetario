@@ -2133,3 +2133,107 @@ td.num + td {
   gap: 6px;
   flex-shrink: 0;
 }
+
+/* ---------- Menú semanal ---------- */
+
+.mnu-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.mnu-semana {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mnu-semana h1 {
+  font-size: 20px;
+  margin: 0;
+}
+
+.mnu-copiar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+}
+
+.mnu-copiar input {
+  width: auto;
+}
+
+.mnu-tabla-envoltura {
+  overflow-x: auto;
+}
+
+.mnu-tabla {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: separate;
+  border-spacing: 6px;
+  table-layout: fixed;
+}
+
+.mnu-tabla th {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sx-gris-suave);
+  text-transform: capitalize;
+  padding: 4px 6px;
+}
+
+.mnu-tabla thead th {
+  text-align: center;
+}
+
+.mnu-tabla thead th.hoy {
+  color: var(--bs-primary);
+}
+
+.mnu-tabla tbody th {
+  width: 120px;
+  vertical-align: top;
+  padding-top: 12px;
+}
+
+.mnu-tabla td {
+  background: #fff;
+  border: 1px solid #e3e8ee;
+  border-radius: 10px;
+  padding: 6px;
+  vertical-align: top;
+}
+
+.mnu-plato {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 13.5px;
+  padding: 3px 4px;
+  margin-bottom: 4px;
+  background: #eaf3f9;
+  border-radius: 6px;
+}
+
+.mnu-plato button {
+  border: 0;
+  background: none;
+  color: var(--sx-gris-suave);
+  padding: 0;
+  line-height: 1;
+}
+
+.mnu-plato button:hover {
+  color: var(--bs-danger);
+}
+
+.mnu-agregar select {
+  color: var(--sx-gris-suave);
+  border-style: dashed;
+}

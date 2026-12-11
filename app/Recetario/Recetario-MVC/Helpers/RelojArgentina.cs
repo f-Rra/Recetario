@@ -47,6 +47,11 @@ public static class RelojExtensiones
         return dia;
     }
 
+    // El lunes de la semana de ese día: la semana de la cocina va de lunes a viernes, y el fin de
+    // semana pertenece a la que termina
+    public static DateOnly Lunes(this DateOnly dia) =>
+        dia.AddDays(-(((int)dia.DayOfWeek + 6) % 7));
+
     // La fecha y la hora de ahora en Argentina. Reemplaza a DateTime.Now.
     public static DateTime Ahora(this TimeProvider reloj) => reloj.GetLocalNow().DateTime;
 }

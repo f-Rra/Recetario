@@ -1,0 +1,69 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using RecetarioMVC.Data;
+using RecetarioMVC.Helpers;
+using RecetarioMVC.Models;
+using RecetarioMVC.Services;
+
+namespace RecetarioMVC.Controllers;
+
+/// <summary>El menú de la semana, que hoy vive en una planilla. Lo arma quien planifica: Admin y cocina.</summary>
+[Authorize(Roles = DbSeeder.AdminYCocina)]
+public class MenuController : Controller
+{
+    private readonly IMenuService _menu;
+    private readonly TimeProvider _reloj;
+
+    public MenuController(IMenuService menu, TimeProvider reloj)
+    {
+        _menu = menu;
+        _reloj = reloj;
+    }
+
+    public async Task<IActionResult> Index(DateOnly? semana)
+    {
+        var hoy = _reloj.Hoy();
+        // El fin de semana se planifica lo que viene: abre en la semana que empieza el lunes
+        var actual = hoy.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ? hoy.ProximoDiaHabil() : hoy;
+
+        var modelo = await _menu.ObtenerSemanaAsync(semana ?? actual);
+        ViewData["Hoy"] = hoy;
+        ViewData["SemanaActual"] = actual.Lunes();
+        return View(modelo);
+    }
+
+    // Las fechas van en la dirección como año-mes-día: "07/12" se lee distinto según quién la interprete
+    private static string Iso(DateOnly fecha) => fecha.ToString("yyyy-MM-dd");
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Agregar(DateOnly fecha, FilaMenu fila, int idReceta)
+    {
+        var error = await _menu.AgregarAsync(fecha, fila, idReceta);
+        if (error is not null)
+            TempData["Error"] = error;
+
+        return RedirectToAction(nameof(Index), new { semana = Iso(fecha.Lunes()) });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Quitar(int id, DateOnly semana)
+    {
+        await _menu.QuitarAsync(id);
+        return RedirectToAction(nameof(Index), new { semana = Iso(semana) });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Copiar(DateOnly origen, DateOnly semana)
+    {
+        var error = await _menu.CopiarSemanaAsync(origen, semana);
+        if (error is null)
+            TempData["Exito"] = "Menú copiado.";
+        else
+            TempData["Error"] = error;
+
+        return RedirectToAction(nameof(Index), new { semana = Iso(semana) });
+    }
+}
