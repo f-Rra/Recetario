@@ -15,6 +15,7 @@ Sistema de recetas, stock y comandas para cocina. Nació como trabajo práctico 
 - **Sectores y responsables**: la cocina se organiza por sectores (entrada, plato principal, guarnición, parrilla…) y una persona puede cubrir varios. Al armar la comanda se puede cambiar quién hace cada receta.
 - **Comensales por receta**: no todos eligen todo, así que cada receta tiene su estimado, sugerido a partir de qué parte de la proyección suele elegirla.
 - **Entrega desde la bodega**: el stock baja recién al entregar, y por lo que se entregó de verdad, que puede diferir de lo pedido. El bodeguero lo registra desde una pantalla pensada para el celular.
+- **Hoja de bodega en PDF**: lo pendiente sumado por sector y por depósito, con una columna para anotar lo entregado, por si el celular no está a mano.
 - **Envases cerrados**: un ingrediente puede tener su tamaño de envase (un pan rallado de 5 kg); si se piden 1,5 kg, se propone entregar el envase entero.
 - **Sobrantes en la cocina**: lo que se entrega de más queda anotado en pastelería o en la estantería, se avisa en la próxima entrega y se marca cuando se usa o se tira.
 - **Ingreso de mercadería**: se carga lo que se espera recibir de cada proveedor y el bodeguero lo controla desde el celular. Al stock entra lo que llegó de verdad, y las diferencias quedan señaladas.
@@ -137,7 +138,7 @@ El porqué de cada una está en [`docs/decisiones-tecnicas.md`](docs/decisiones-
 
 ## Tests y CI
 
-312 tests de xUnit sobre comandas, entregas, sobrantes, ingresos, envases, inventario, stock (incluida la concurrencia), dashboard, el manejo de la hora, los permisos de cada pantalla y la generación de los PDF. Corren en cada push con GitHub Actions.
+315 tests de xUnit sobre comandas, entregas, sobrantes, ingresos, envases, inventario, stock (incluida la concurrencia), dashboard, el manejo de la hora, los permisos de cada pantalla y la generación de los PDF. Corren en cada push con GitHub Actions.
 
 ## Autor
 
