@@ -1,6 +1,6 @@
 # Modelo de datos
 
-Diagrama entidad-relación de Recetario, armado a partir del modelo de EF Core (el último snapshot de las migraciones). Muestra las dieciséis tablas del negocio y las tres de ASP.NET Core Identity que la aplicación usa para los usuarios y sus roles.
+Diagrama entidad-relación de Recetario, armado a partir del modelo de EF Core (el último snapshot de las migraciones). Muestra las diecisiete tablas del negocio y las tres de ASP.NET Core Identity que la aplicación usa para los usuarios y sus roles.
 
 ```mermaid
 erDiagram
@@ -28,6 +28,7 @@ erDiagram
     PERSONA ||--o{ PERSONA_SECTOR : "cubre"
     RECETA ||--o{ PROCEDIMIENTO : "se hace en pasos"
     CLASIFICACION ||--o{ RECETA : "agrupa"
+    RECETA ||--o{ MENU_ITEM : "figura en el menú"
     COMANDA ||--o{ SOBRANTE : "deja"
     INGREDIENTE ||--o{ SOBRANTE : "queda en la cocina"
     UNIDAD ||--o{ SOBRANTE : "mide"
@@ -113,6 +114,12 @@ erDiagram
         decimal CantidadEsperada "precisión (10,4)"
         decimal CantidadRecibida "nulo hasta el control, precisión (10,4)"
     }
+    MENU_ITEM {
+        int IdMenuItem PK
+        date Fecha "de lunes a viernes"
+        int Fila "1 Entrada, 2 Vegetariano, 3 Plato principal, 4 Guarnición, 5 Opción, 6 Salsa"
+        int IdReceta FK
+    }
     MODIFICACION {
         int IdModificacion PK
         decimal Cantidad "precisión (10,4)"
@@ -188,13 +195,14 @@ erDiagram
 
 | Qué | Dónde | Para qué |
 |---|---|---|
-| Únicos | `CLASIFICACION.Nombre`, `INGREDIENTE.Codigo`, `PASO_COMANDA.IdComanda, NroPaso`, `PROCEDIMIENTO.IdReceta, NroPaso`, `INGRESO_DETALLE.IdIngreso, IdIngrediente`, `RECETA.Codigo`, `UNIDAD.Abreviatura`, `UNIDAD.Nombre` | Un código, un nombre o una abreviatura no se repiten; una receta no tiene dos veces el mismo paso |
+| Únicos | `CLASIFICACION.Nombre`, `INGREDIENTE.Codigo`, `PASO_COMANDA.IdComanda, NroPaso`, `PROCEDIMIENTO.IdReceta, NroPaso`, `INGRESO_DETALLE.IdIngreso, IdIngrediente`, `MENU_ITEM.Fecha, IdReceta`, `RECETA.Codigo`, `UNIDAD.Abreviatura`, `UNIDAD.Nombre` | Un código, un nombre o una abreviatura no se repiten; una receta no tiene dos veces el mismo paso |
 | `CHECK` en las cantidades y las porciones | `COMANDA`, `INGREDIENTE_RECETA`, `MODIFICACION`, `MOVIMIENTO_STOCK`, `PROCEDIMIENTO`, `RECETA` | Siempre mayores que cero. La única excepción es el movimiento de ajuste, que admite cero ("conté y no queda nada") |
 | `CHECK (StockMinimo >= 0)` | `INGREDIENTE` | El stock mínimo no puede ser negativo |
 | `CHECK (TamanoEnvase IS NULL OR TamanoEnvase > 0)` | `INGREDIENTE` | Un envase tiene tamaño, o no hay envase |
 | `CHECK (CantidadEntregada IS NULL OR CantidadEntregada >= 0)` | `INGREDIENTE_COMANDA` | Se puede entregar cero, pero no una cantidad negativa |
 | `CHECK (Estado IN (2, 3))` e índice `(Estado, Fecha)` | `COMANDA` | Solo los dos estados; el índice sirve a la lista de pendientes de la bodega |
 | `CHECK (CantidadEsperada > 0)` y `CHECK (CantidadRecibida >= 0)` | `INGRESO_DETALLE` | Se espera algo; puede no llegar nada |
+| `CHECK (Fila IN (1, 2, 3, 4, 5, 6))` | `MENU_ITEM` | Solo las seis filas de la planilla |
 | `CHECK (Rubro IN (1, 2, 3, 4))` | `INGRESO` | Solo los cuatro rubros |
 | Token de concurrencia en `FechaControl` | `INGRESO` | Un ingreso no se controla dos veces ni se borra mientras se controla |
 | `CHECK (Cantidad > 0)`, `CHECK (Lugar IN (1, 2))` y `CHECK (Cierre IN (1, 2))` | `SOBRANTE` | Solo se anota lo que sobró, en uno de los dos lugares |
