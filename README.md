@@ -12,7 +12,7 @@ Sistema de recetas, stock y comandas para cocina. Nació como trabajo práctico 
 
 - **Recetas** con sus ingredientes (cantidad neta, rendimiento y bruta) y el procedimiento paso a paso.
 - **Comandas con su recorrido**: se elige la receta y los comensales, se pueden sustituir, sumar o sacar ingredientes, y la comanda sale en PDF, una hoja por receta. Se arma el día anterior con la proyección de comensales, queda pendiente de entrega (y se puede anular) y pasa a entregada cuando la bodega entrega la mercadería.
-- **Menú semanal**: la planilla de la cocina pasa al sistema, de lunes a viernes y con sus filas. Se copia de una semana a otra, y la comanda de cualquier día se arma desde ahí con la proyección de comensales. Con el stock y lo que se espera recibir, avisa qué se acaba en la semana, desde qué día y cuándo suele llegar el proveedor de ese ingrediente. Si hay que cambiar un plato, el reemplazo queda registrado y se arma la lista de cambios de la semana para avisarle a planificación.
+- **Menú semanal**: la planilla de la cocina pasa al sistema, de lunes a viernes y con sus filas. Se copia de una semana a otra, y la comanda de cualquier día se arma desde ahí con la proyección de comensales. Con el stock y lo que se espera recibir, avisa qué se acaba en la semana, desde qué día y cuándo suele llegar el proveedor de ese ingrediente. Si hay que cambiar un plato, el reemplazo queda registrado y se arma la lista de cambios de la semana para avisarle a planificación. Al terminar el servicio, el encargado anota cuántas porciones sobraron de cada plato.
 - **Sectores y responsables**: la cocina se organiza por sectores (entrada, plato principal, guarnición, parrilla…) y una persona puede cubrir varios. Al armar la comanda se puede cambiar quién hace cada receta.
 - **Comensales por receta**: no todos eligen todo, así que cada receta tiene su estimado, sugerido a partir de qué parte de la proyección suele elegirla.
 - **Entrega desde la bodega**: el stock baja recién al entregar, y por lo que se entregó de verdad, que puede diferir de lo pedido. El bodeguero lo registra desde una pantalla pensada para el celular.
@@ -85,6 +85,7 @@ erDiagram
         date Fecha
         int Porciones
         enum Estado "Pendiente, Entregada"
+        int PorcionesSobrantes "nulo hasta que se anota"
     }
     INGREDIENTE_COMANDA {
         decimal Cantidad "lo pedido"
@@ -151,7 +152,7 @@ El porqué de cada una está en [`docs/decisiones-tecnicas.md`](docs/decisiones-
 
 ## Tests y CI
 
-365 tests de xUnit sobre comandas, menú semanal, entregas, sobrantes, ingresos, envases, inventario, stock (incluida la concurrencia), dashboard, el manejo de la hora, los permisos de cada pantalla y la generación de los PDF. Corren en cada push con GitHub Actions.
+374 tests de xUnit sobre comandas, menú semanal, entregas, sobrantes, ingresos, envases, inventario, stock (incluida la concurrencia), dashboard, el manejo de la hora, los permisos de cada pantalla y la generación de los PDF. Corren en cada push con GitHub Actions.
 
 ## Autor
 

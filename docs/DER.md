@@ -72,6 +72,7 @@ erDiagram
         int Porciones
         nvarchar(450) UsuarioId FK
         int Estado "2 Pendiente, 3 Entregada, con token de concurrencia"
+        int PorcionesSobrantes "nulo hasta que se anota al terminar el servicio"
     }
     INGREDIENTE {
         int IdIngrediente PK
@@ -214,6 +215,7 @@ erDiagram
 | `CHECK (Rubro IS NULL OR Rubro IN (1, 2, 3, 4))` | `INGREDIENTE` | Un rubro conocido, o no se sabe |
 | `CHECK (CantidadEntregada IS NULL OR CantidadEntregada >= 0)` | `INGREDIENTE_COMANDA` | Se puede entregar cero, pero no una cantidad negativa |
 | `CHECK (Estado IN (2, 3))` e índice `(Estado, Fecha)` | `COMANDA` | Solo los dos estados; el índice sirve a la lista de pendientes de la bodega |
+| `CHECK (PorcionesSobrantes IS NULL OR (PorcionesSobrantes >= 0 AND PorcionesSobrantes <= Porciones))` | `COMANDA` | No puede sobrar más de lo que se cocinó |
 | `CHECK (CantidadEsperada > 0)` y `CHECK (CantidadRecibida >= 0)` | `INGRESO_DETALLE` | Se espera algo; puede no llegar nada |
 | `CHECK (Fila IN (1, 2, 3, 4, 5, 6))` | `MENU_ITEM`, `MENU_CAMBIO` | Solo las seis filas de la planilla |
 | `CHECK (Rubro IN (1, 2, 3, 4))` | `INGRESO` | Solo los cuatro rubros |
