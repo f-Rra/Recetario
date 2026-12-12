@@ -1,0 +1,72 @@
+﻿@model ServicioDiaViewModel
+@{
+    ViewData["Title"] = "Lo que sobró";
+    ViewData["SinTitulo"] = true;
+    var hoy = (DateOnly)ViewData["Hoy"]!;
+    var fecha = Model.Fecha.ToString("yyyy-MM-dd");
+}
+
+<div class="mnu-cabecera">
+    <div class="mnu-semana">
+        <a asp-action="Index" asp-route-fecha="@Model.Fecha.AddDays(-1).ToString("yyyy-MM-dd")" class="btn btn-outline-secondary btn-sm" title="Día anterior">
+            <i class="bi bi-chevron-left"></i>
+        </a>
+        <h1>Lo que sobró · <span class="text-capitalize">@Model.Fecha.ToString("dddd d/M")</span></h1>
+        @if (Model.Fecha < hoy)
+        {
+            <a asp-action="Index" asp-route-fecha="@Model.Fecha.AddDays(1).ToString("yyyy-MM-dd")" class="btn btn-outline-secondary btn-sm" title="Día siguiente">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        }
+        @if (Model.Fecha != hoy)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Hoy</a>
+        }
+    </div>
+</div>
+
+@if (Model.Comandas.Count == 0)
+{
+    <p class="text-muted">Ese día no tiene comandas.</p>
+}
+else
+{
+    <form asp-action="Anotar" method="post">
+        <input type="hidden" name="fecha" value="@fecha" />
+
+        <div class="table-responsive">
+            <table class="table align-middle srv-tabla">
+                <thead>
+                    <tr>
+                        <th>Plato</th>
+                        <th class="text-end">Cocinadas</th>
+                        <th style="width: 10rem">Sobraron</th>
+                        <th class="text-end">Se sirvieron</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var sector in Model.Comandas.GroupBy(c => c.Sector))
+                    {
+                        <tr class="table-light"><th colspan="4" class="small text-uppercase">@sector.Key</th></tr>
+                        @foreach (var c in sector)
+                        {
+                            <tr>
+                                <td>@c.Receta</td>
+                                <td class="text-end">@c.Porciones</td>
+                                <td>
+                                    <input type="number" name="sobrantes[@c.IdComanda]" min="0" max="@c.Porciones" step="1"
+                                           class="form-control form-control-sm" value="@c.Sobrantes" inputmode="numeric"
+                                           aria-label="Porciones que sobraron de @c.Receta" />
+                                </td>
+                                <td class="text-end">@(c.Servidas?.ToString() ?? "—")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <p class="form-text">En porciones. Dejá vacío lo que todavía no anotaste; 0 es que no sobró nada.</p>
+        <button type="submit" class="btn btn-primary rounded-pill px-4">Guardar</button>
+    </form>
+}

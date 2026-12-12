@@ -13,6 +13,12 @@ public class Comanda
     /// <summary>Una comanda nueva queda pendiente de entrega; las anteriores a esto quedaron como entregadas.</summary>
     public EstadoComanda Estado { get; set; } = EstadoComanda.Pendiente;
 
+    /// <summary>
+    /// Las porciones que sobraron al terminar el servicio, que anota el encargado. Null mientras no
+    /// se anotó; 0 es "no sobró nada". Lo servido es lo cocinado menos esto.
+    /// </summary>
+    public int? PorcionesSobrantes { get; set; }
+
     public Receta Receta { get; set; } = null!;
     public ApplicationUser Usuario { get; set; } = null!;
     public Persona Persona { get; set; } = null!;

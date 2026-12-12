@@ -12,6 +12,8 @@ public class ComandaConfiguracion : IEntityTypeConfiguration<Comanda>
         {
             t.HasCheckConstraint("CK_Comandas_Porciones", "Porciones > 0");
             t.HasCheckConstraint("CK_Comandas_Estado", "Estado IN (2, 3)");
+            t.HasCheckConstraint("CK_Comandas_PorcionesSobrantes",
+                "PorcionesSobrantes IS NULL OR (PorcionesSobrantes >= 0 AND PorcionesSobrantes <= Porciones)");
         });
         builder.HasKey(c => c.IdComanda);
 

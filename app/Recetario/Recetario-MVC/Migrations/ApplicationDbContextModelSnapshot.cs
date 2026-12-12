@@ -291,6 +291,9 @@ namespace RecetarioMVC.Migrations
                     b.Property<int>("Porciones")
                         .HasColumnType("int");
 
+                    b.Property<int?>("PorcionesSobrantes")
+                        .HasColumnType("int");
+
                     b.Property<string>("UsuarioId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -312,6 +315,8 @@ namespace RecetarioMVC.Migrations
                             t.HasCheckConstraint("CK_Comandas_Estado", "Estado IN (2, 3)");
 
                             t.HasCheckConstraint("CK_Comandas_Porciones", "Porciones > 0");
+
+                            t.HasCheckConstraint("CK_Comandas_PorcionesSobrantes", "PorcionesSobrantes IS NULL OR (PorcionesSobrantes >= 0 AND PorcionesSobrantes <= Porciones)");
                         });
                 });
 

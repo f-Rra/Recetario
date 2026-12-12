@@ -1,4 +1,4 @@
-using System.Reflection;
+﻿using System.Reflection;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RecetarioMVC.Controllers;
@@ -135,4 +135,13 @@ public class PermisosDeLosControladoresTests
 
         Assert.Empty(sinToken);
     }
+
+    [Fact]
+    public void LoQueSobro_LoAnotanAdminYCocina_YNadieMas()
+    {
+        var controlador = typeof(ServicioController);
+
+        Assert.All(Acciones(controlador), m => Assert.Equal(DbSeeder.AdminYCocina, RolesQuePide(controlador, m)));
+    }
 }
+
