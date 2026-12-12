@@ -29,6 +29,7 @@ erDiagram
     RECETA ||--o{ PROCEDIMIENTO : "se hace en pasos"
     CLASIFICACION ||--o{ RECETA : "agrupa"
     RECETA ||--o{ MENU_ITEM : "figura en el menú"
+    RECETA ||--o{ MENU_CAMBIO : "se reemplaza o reemplaza"
     COMANDA ||--o{ SOBRANTE : "deja"
     INGREDIENTE ||--o{ SOBRANTE : "queda en la cocina"
     UNIDAD ||--o{ SOBRANTE : "mide"
@@ -121,6 +122,16 @@ erDiagram
         int Fila "1 Entrada, 2 Vegetariano, 3 Plato principal, 4 Guarnición, 5 Opción, 6 Salsa"
         int IdReceta FK
     }
+    MENU_CAMBIO {
+        int IdMenuCambio PK
+        date Fecha "el día del menú que cambia"
+        int Fila "1 a 6, la misma del plato reemplazado"
+        int IdRecetaAnterior FK
+        int IdRecetaNueva FK
+        string Motivo "nulo, hasta 200 caracteres"
+        datetime Registrado
+        string UsuarioId FK
+    }
     MODIFICACION {
         int IdModificacion PK
         decimal Cantidad "precisión (10,4)"
@@ -204,7 +215,7 @@ erDiagram
 | `CHECK (CantidadEntregada IS NULL OR CantidadEntregada >= 0)` | `INGREDIENTE_COMANDA` | Se puede entregar cero, pero no una cantidad negativa |
 | `CHECK (Estado IN (2, 3))` e índice `(Estado, Fecha)` | `COMANDA` | Solo los dos estados; el índice sirve a la lista de pendientes de la bodega |
 | `CHECK (CantidadEsperada > 0)` y `CHECK (CantidadRecibida >= 0)` | `INGRESO_DETALLE` | Se espera algo; puede no llegar nada |
-| `CHECK (Fila IN (1, 2, 3, 4, 5, 6))` | `MENU_ITEM` | Solo las seis filas de la planilla |
+| `CHECK (Fila IN (1, 2, 3, 4, 5, 6))` | `MENU_ITEM`, `MENU_CAMBIO` | Solo las seis filas de la planilla |
 | `CHECK (Rubro IN (1, 2, 3, 4))` | `INGRESO` | Solo los cuatro rubros |
 | Token de concurrencia en `FechaControl` | `INGRESO` | Un ingreso no se controla dos veces ni se borra mientras se controla |
 | `CHECK (Cantidad > 0)`, `CHECK (Lugar IN (1, 2))` y `CHECK (Cierre IN (1, 2))` | `SOBRANTE` | Solo se anota lo que sobró, en uno de los dos lugares |
