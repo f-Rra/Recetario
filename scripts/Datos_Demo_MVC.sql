@@ -14,6 +14,10 @@ USE RecetarioMVC;
 GO
 
 -- ---------- Limpieza (orden seguro por claves foráneas) ----------
+DELETE FROM MenuCambios;
+DELETE FROM MenuItems;
+DELETE FROM Sobrantes;
+DELETE FROM Ingresos;          -- también borra su detalle (en cascada)
 DELETE FROM Modificaciones;
 DELETE FROM Comandas;
 DELETE FROM MovimientosStock;
