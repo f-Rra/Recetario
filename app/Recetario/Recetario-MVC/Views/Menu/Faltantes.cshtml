@@ -12,35 +12,32 @@
         </a>
         <h1>Faltantes · semana del @Model.Lunes.ToString("d 'de' MMMM")</h1>
     </div>
-
-    <form asp-action="Faltantes" method="get" class="mnu-copiar">
-        <input type="hidden" name="semana" value="@lunes" />
-        <label for="comensales">Proyección por día</label>
-        <input type="number" id="comensales" name="comensales" min="1" required class="form-control form-control-sm"
-               value="@(Model.Comensales > 0 ? Model.Comensales.ToString() : "")" />
-        <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Calcular</button>
-    </form>
 </div>
 
-@if (Model.Comensales == 0)
+@if (Model.SinCantidad.Count > 0)
 {
-    <p class="text-muted">Indicá cuántos comensales se proyectan por día y se cruza el menú con el stock y lo que se espera recibir.</p>
+    <div class="alert alert-warning small">
+        No se sabe cuántas porciones se van a hacer de:
+        @string.Join(", ", Model.SinCantidad.Select(p => $"{p.Receta} ({p.Fecha:dddd d/M})")).
+        No entran en la cuenta hasta que se armen sus comandas.
+    </div>
 }
-else if (Model.Platos == 0)
+
+@if (Model.Platos == 0)
 {
     <p class="text-muted">No hay platos en el menú de esta semana, de hoy en adelante.</p>
 }
-else if (Model.Faltantes.Count == 0)
+else if (Model.Faltantes.Count == 0 && Model.SinCantidad.Count < Model.Platos)
 {
     <div class="bdg-vacio">
         <i class="bi bi-check2-circle"></i>
-        <p>Con el stock y los ingresos cargados alcanza para los @Model.Platos platos del menú.</p>
+        <p>Con el stock y los ingresos cargados alcanza para los @(Model.Platos - Model.SinCantidad.Count) platos que se pudieron calcular.</p>
     </div>
 }
-else
+else if (Model.Faltantes.Count > 0)
 {
     <p class="text-muted small">
-        Calculado con @Model.Comensales comensales por día y @Model.Platos platos. Cuenta el stock de hoy y lo que se espera recibir.
+        Calculado con las porciones de la última vez, o las de la comanda si ya está armada. Cuenta el stock de hoy y lo que se espera recibir.
     </p>
 
     <table class="table fal-tabla">

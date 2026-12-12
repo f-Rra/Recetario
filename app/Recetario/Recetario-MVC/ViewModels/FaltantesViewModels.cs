@@ -5,13 +5,13 @@ public class FaltantesSemanaViewModel
 {
     public DateOnly Lunes { get; set; }
 
-    /// <summary>La proyección con que se calculó; 0 es que todavía no se indicó.</summary>
-    public int Comensales { get; set; }
-
     public List<FaltanteDeSemana> Faltantes { get; set; } = new();
 
     /// <summary>Cuántos platos del menú se tuvieron en cuenta.</summary>
     public int Platos { get; set; }
+
+    /// <summary>Los que no entraron en la cuenta porque no se sabe cuántas porciones son.</summary>
+    public List<PlatoSinCantidad> SinCantidad { get; set; } = new();
 }
 
 public class FaltanteDeSemana
@@ -36,4 +36,5 @@ public class FaltanteDeSemana
 }
 
 public record IngresoQueLoCubre(DateOnly Fecha, decimal Cantidad);
+public record PlatoSinCantidad(DateOnly Fecha, string Receta);
 public record EntregaHabitual(Models.Rubro Rubro, DateOnly Fecha);

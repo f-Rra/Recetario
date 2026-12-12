@@ -93,7 +93,6 @@ public class RecetaService : IRecetaService
                 Nombre = r.Nombre,
                 Clasificacion = r.Clasificacion.Nombre,
                 PorcionesBase = r.PorcionesBase,
-                PorcentajeEleccion = r.PorcentajeEleccion,
                 Activo = r.Activo
             })
             .FirstOrDefaultAsync();
@@ -143,7 +142,6 @@ public class RecetaService : IRecetaService
                 Nombre = r.Nombre,
                 IdClasificacion = r.IdClasificacion,
                 PorcionesBase = r.PorcionesBase,
-                PorcentajeEleccion = r.PorcentajeEleccion,
                 Activo = r.Activo
             })
             .FirstOrDefaultAsync();
@@ -182,7 +180,6 @@ public class RecetaService : IRecetaService
                 Nombre = modelo.Nombre.Trim(),
                 IdClasificacion = modelo.IdClasificacion!.Value,
                 PorcionesBase = modelo.PorcionesBase!.Value,
-                PorcentajeEleccion = modelo.PorcentajeEleccion,
                 Activo = modelo.Activo
             },
             nueva => _context.Recetas.AnyAsync(r => r.Codigo == nueva.Codigo));
@@ -199,7 +196,6 @@ public class RecetaService : IRecetaService
         receta.Nombre = modelo.Nombre.Trim();
         receta.IdClasificacion = modelo.IdClasificacion!.Value;
         receta.PorcionesBase = modelo.PorcionesBase!.Value;
-        receta.PorcentajeEleccion = modelo.PorcentajeEleccion;
         receta.Activo = modelo.Activo;
         await _context.SaveChangesAsync();
         return true;

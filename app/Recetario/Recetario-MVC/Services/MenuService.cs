@@ -19,11 +19,8 @@ public class MenuService : IMenuService
         _reloj = reloj;
     }
 
-    public async Task<ArmadoDeComanda> ArmarComandaAsync(DateOnly fecha, int comensales)
+    public async Task<ArmadoDeComanda> ArmarComandaAsync(DateOnly fecha)
     {
-        if (comensales <= 0)
-            return new(null, "Indicá la proyección de comensales.");
-
         if (fecha < _reloj.Hoy())
             return new(null, "La fecha de la comanda no puede ser anterior a hoy.");
 
@@ -36,7 +33,7 @@ public class MenuService : IMenuService
         if (recetas.Count == 0)
             return new(null, "Ese día no tiene menú cargado.");
 
-        var carrito = new CarritoComanda { Comensales = comensales, Fecha = fecha };
+        var carrito = new CarritoComanda { Fecha = fecha };
         foreach (var idReceta in recetas)
         {
             var item = await _comandas.ObtenerParaCarritoAsync(idReceta);
@@ -44,6 +41,7 @@ public class MenuService : IMenuService
                 carrito.Items.Add(item);
         }
 
+        await _comandas.CompletarPorcionesAsync(carrito, fecha);
         return new(carrito, null);
     }
 

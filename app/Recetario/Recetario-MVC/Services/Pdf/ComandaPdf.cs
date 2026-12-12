@@ -8,7 +8,7 @@ namespace RecetarioMVC.Services.Pdf;
 
 /// <summary>
 /// Comanda de cocina: una página por receta, titulada con su nombre, con las
-/// cantidades ya escaladas a los comensales y las modificaciones aplicadas.
+/// cantidades ya escaladas a las porciones y las modificaciones aplicadas.
 /// Así cada responsable de sector se queda con su hoja.
 /// </summary>
 public static class ComandaPdf
@@ -27,7 +27,7 @@ public static class ComandaPdf
 
                     pagina.Header().Element(e => EstiloPdf.Encabezado(e,
                         seccion.Receta,
-                        $"{comanda.Fecha:dd/MM/yyyy} · {(seccion.Comensales > 0 ? seccion.Comensales : comanda.Comensales)} comensales"));
+                        $"{comanda.Fecha:dd/MM/yyyy} · {seccion.Porciones} porciones"));
 
                     pagina.Content().PaddingVertical(16).Element(e => Contenido(e, seccion));
                 });

@@ -70,9 +70,9 @@ public class ComandasController : Controller
 
     /// <summary>Previsualización de ingredientes al seleccionar una receta del catálogo.</summary>
     [HttpGet]
-    public async Task<IActionResult> IngredientesReceta(int id, int comensales)
+    public async Task<IActionResult> IngredientesReceta(int id, int porciones)
     {
-        var modelo = await _comandas.ObtenerIngredientesPreviewAsync(id, comensales);
+        var modelo = await _comandas.ObtenerIngredientesPreviewAsync(id, porciones);
         if (modelo is null)
             return NotFound();
 
@@ -81,15 +81,13 @@ public class ComandasController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AgregarAlCarrito(int comensales, List<int>? seleccion)
+    public async Task<IActionResult> AgregarAlCarrito(List<int>? seleccion)
     {
         var carrito = CarritoSesion.Obtener(HttpContext.Session);
-        carrito.Comensales = comensales > 0 ? comensales : carrito.Comensales;
 
         if (seleccion is null || seleccion.Count == 0)
         {
             TempData["Error"] = "Tildá al menos una receta del catálogo.";
-            CarritoSesion.Guardar(HttpContext.Session, carrito);
             return RedirectToAction(nameof(Comandera));
         }
 
@@ -127,20 +125,6 @@ public class ComandasController : Controller
             TempData["Error"] = "La fecha de la comanda no puede ser anterior a hoy.";
         else
             carrito.Fecha = fecha;
-
-        CarritoSesion.Guardar(HttpContext.Session, carrito);
-        return RedirectToAction(nameof(Comandera));
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public IActionResult ActualizarComensales(int comensales)
-    {
-        var carrito = CarritoSesion.Obtener(HttpContext.Session);
-        if (comensales <= 0)
-            TempData["Error"] = "Los comensales deben ser mayores a cero.";
-        else
-            carrito.Comensales = comensales;
 
         CarritoSesion.Guardar(HttpContext.Session, carrito);
         return RedirectToAction(nameof(Comandera));
@@ -253,19 +237,17 @@ public class ComandasController : Controller
         return RedirectToAction(nameof(Comandera));
     }
 
-    /// <summary>
-    /// Estimado de comensales de una receta. Vacío (o cero) vuelve a lo que sugiere la proyección.
-    /// </summary>
+    /// <summary>Las porciones de una receta. Vacío (o cero) vuelve a las de la última vez.</summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult ElegirComensales(int idReceta, int? comensales)
+    public IActionResult ElegirPorciones(int idReceta, int? porciones)
     {
         var carrito = CarritoSesion.Obtener(HttpContext.Session);
         var item = carrito.Items.FirstOrDefault(i => i.IdReceta == idReceta);
 
         if (item is not null)
         {
-            item.Comensales = comensales > 0 ? comensales : null;
+            item.Porciones = porciones > 0 ? porciones : null;
             CarritoSesion.Guardar(HttpContext.Session, carrito);
         }
 
@@ -307,7 +289,6 @@ public class ComandasController : Controller
         var pdf = ComandaPdf.Generar(new ComandaPdfViewModel
         {
             Fecha = carrito.Fecha ?? _reloj.Hoy().ProximoDiaHabil(),
-            Comensales = carrito.Comensales,
             Usuario = usuario?.NombreCompleto ?? string.Empty,
             Secciones = resultado.Secciones
         });
@@ -315,7 +296,7 @@ public class ComandasController : Controller
         // El PDF queda para descargar en el siguiente request: así la pantalla
         // vuelve con el carrito vacío y el aviso de éxito
         HttpContext.Session.Set(ClavePdfPendiente, pdf);
-        CarritoSesion.Vaciar(HttpContext.Session, carrito.Comensales);
+        CarritoSesion.Vaciar(HttpContext.Session);
 
         TempData["Exito"] = "Comanda generada. El PDF se está descargando.";
         return RedirectToAction(nameof(Comandera));
@@ -417,7 +398,6 @@ public class ComandasController : Controller
         var pdf = ComandaPdf.Generar(new ComandaPdfViewModel
         {
             Fecha = comanda.Fecha,
-            Comensales = comanda.Porciones,
             Usuario = comanda.Usuario,
             Secciones =
             [
@@ -427,7 +407,7 @@ public class ComandasController : Controller
                     Codigo = comanda.Codigo,
                     Sector = comanda.Clasificacion,
                     Responsable = comanda.Responsable,
-                    Comensales = comanda.Porciones,
+                    Porciones = comanda.Porciones,
                     Ingredientes = comanda.Ingredientes,
                     Modificaciones = comanda.Modificaciones.Select(m => m.Descripcion).ToList(),
                     Pasos = comanda.Pasos

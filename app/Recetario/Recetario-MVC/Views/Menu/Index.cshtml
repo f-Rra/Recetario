@@ -58,8 +58,6 @@
                         {
                             <form asp-action="ArmarComanda" method="post" class="mnu-armar">
                                 <input type="hidden" name="fecha" value="@dia.Fecha.ToString("yyyy-MM-dd")" />
-                                <input type="number" name="comensales" min="1" required placeholder="Comensales"
-                                       class="form-control form-control-sm" aria-label="Proyección de comensales del @dia.Fecha.ToString("dddd")" />
                                 <button type="submit" class="btn btn-primary btn-sm">Armar comanda</button>
                             </form>
                         }

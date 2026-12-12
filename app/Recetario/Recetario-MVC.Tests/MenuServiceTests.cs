@@ -179,24 +179,29 @@ public class MenuServiceTests
         await servicio.AgregarAsync(dia, FilaMenu.Entrada, Ensalada);
         await servicio.AgregarAsync(dia.ProximoDiaHabil(), FilaMenu.Entrada, Ensalada);   // otro día: no va
 
-        var armado = await servicio.ArmarComandaAsync(dia, 120);
+        var armado = await servicio.ArmarComandaAsync(dia);
 
         Assert.Null(armado.Error);
         var carrito = armado.Carrito!;
-        Assert.Equal((120, dia), (carrito.Comensales, carrito.Fecha));
+        Assert.Equal(dia, carrito.Fecha);
         Assert.Equal(["Ensalada César", "Ñoquis"], carrito.Items.Select(i => i.Nombre));
     }
 
-    [Theory]
-    [InlineData(0)]
-    [InlineData(-5)]
-    public async Task ArmarComanda_SinProyeccion_Falla(int comensales)
+    [Fact]
+    public async Task ArmarComanda_TraeLasPorcionesDeLaUltimaVezEnUnDiaParecido()
     {
         using var context = CrearContexto();
         var servicio = Servicio(context);
-        await servicio.AgregarAsync(Hoy.ProximoDiaHabil(), FilaMenu.Entrada, Ensalada);
+        var dia = Hoy.ProximoDiaHabil();   // miércoles 11/3
+        await servicio.AgregarAsync(dia, FilaMenu.Entrada, Ensalada);
+        await servicio.AgregarAsync(dia, FilaMenu.PlatoPrincipal, Noquis);
+        context.Comandas.Add(new Comanda { IdReceta = Ensalada, Fecha = dia.AddDays(-7), Porciones = 250, PorcionesSobrantes = 12, UsuarioId = "u1", IdPersona = 1 });
+        context.SaveChanges();
 
-        Assert.NotNull((await servicio.ArmarComandaAsync(Hoy.ProximoDiaHabil(), comensales)).Error);
+        var items = (await servicio.ArmarComandaAsync(dia)).Carrito!.Items;
+
+        Assert.Equal((250, 12), (items[0].PorcionesDe, items[0].UltimaVez!.Sobraron));
+        Assert.Null(items[1].PorcionesDe);   // los ñoquis nunca se hicieron
     }
 
     [Fact]
@@ -206,8 +211,8 @@ public class MenuServiceTests
         var servicio = Servicio(context);
         await servicio.AgregarAsync(Hoy.AddDays(-7).Lunes(), FilaMenu.Entrada, Ensalada);
 
-        Assert.NotNull((await servicio.ArmarComandaAsync(Hoy.ProximoDiaHabil(), 50)).Error);   // sin menú
-        Assert.NotNull((await servicio.ArmarComandaAsync(Hoy.AddDays(-7).Lunes(), 50)).Error);   // ya pasó
+        Assert.NotNull((await servicio.ArmarComandaAsync(Hoy.ProximoDiaHabil())).Error);   // sin menú
+        Assert.NotNull((await servicio.ArmarComandaAsync(Hoy.AddDays(-7).Lunes())).Error);   // ya pasó
     }
 
     [Fact]
@@ -221,7 +226,7 @@ public class MenuServiceTests
         (await context.Recetas.FindAsync(Noquis))!.Activo = false;
         await context.SaveChangesAsync();
 
-        var armado = await servicio.ArmarComandaAsync(dia, 50);
+        var armado = await servicio.ArmarComandaAsync(dia);
 
         Assert.Equal("Ensalada César", Assert.Single(armado.Carrito!.Items).Nombre);
     }

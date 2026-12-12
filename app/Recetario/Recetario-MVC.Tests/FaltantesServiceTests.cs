@@ -7,7 +7,8 @@ using RecetarioMVC.ViewModels;
 namespace RecetarioMVC.Tests;
 
 // Qué se acaba en la semana según el menú, el stock y lo que se espera recibir.
-// La ensalada (base 6) lleva 1,5 kg de lechuga: para 12 comensales son 3 kg.
+// La ensalada (base 6) lleva 1,5 kg de lechuga: 12 porciones son 3 kg.
+// La semana anterior se hicieron 12 de cada día, que es lo que se toma como estimado.
 public class FaltantesServiceTests
 {
     private static readonly DateOnly Lunes = new(2026, 3, 9);
@@ -16,7 +17,7 @@ public class FaltantesServiceTests
     private const int Lechuga = 1;
     private const int Ensalada = 1;
 
-    private static ApplicationDbContext CrearContexto(decimal stock = 4m, int? porcentaje = null)
+    private static ApplicationDbContext CrearContexto(decimal stock = 4m, bool conHistorial = true)
     {
         var context = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
@@ -27,14 +28,23 @@ public class FaltantesServiceTests
         context.AddRange(
             kg, entrada,
             new Ingrediente { IdIngrediente = Lechuga, Codigo = "ING001", Descripcion = "Lechuga", IdUnidad = 1, Unidad = kg, StockActual = stock },
-            new Receta { IdReceta = Ensalada, Codigo = "REC001", Nombre = "Ensalada", IdClasificacion = 1, Clasificacion = entrada, PorcionesBase = 6, PorcentajeEleccion = porcentaje },
+            new Receta { IdReceta = Ensalada, Codigo = "REC001", Nombre = "Ensalada", IdClasificacion = 1, Clasificacion = entrada, PorcionesBase = 6 },
             new ApplicationUser { Id = "u1", Nombre = "Admin", Apellido = "Test" },
             new Persona { IdPersona = 1, Nombre = "María", Apellido = "López", Sectores = [entrada] });
         context.IngredientesReceta.Add(
             new IngredienteReceta { IdReceta = Ensalada, IdIngrediente = Lechuga, CantNeta = 1.2m, Rendimiento = 80m, CantBruta = 1.5m, IdUnidad = 1 });
+        // Lunes, martes y viernes de la semana anterior
+        if (conHistorial)
+            foreach (var dia in new[] { -7, -6, -3 })
+                context.Comandas.Add(Cocinada(Lunes.AddDays(dia), 12));
         context.SaveChanges();
         return context;
     }
+
+    private static Comanda Cocinada(DateOnly fecha, int porciones) => new()
+    {
+        Fecha = fecha, IdPersona = 1, IdReceta = Ensalada, Porciones = porciones, UsuarioId = "u1", Estado = EstadoComanda.Entregada
+    };
 
     private static FaltantesService Servicio(ApplicationDbContext context, int diaDeLaSemana = 0) =>
         new(context, RelojDePrueba.EnArgentina(2026, 3, 9 + diaDeLaSemana, 8, 0));
@@ -63,7 +73,7 @@ public class FaltantesServiceTests
         using var context = CrearContexto(stock: 4m);
         MenuEn(context, 0, 1);   // lunes y martes: 3 kg por día
 
-        var resultado = await Servicio(context).CalcularAsync(Lunes, 12);
+        var resultado = await Servicio(context).CalcularAsync(Lunes);
 
         var falta = Assert.Single(resultado.Faltantes);
         Assert.Equal(("Lechuga", Dia(1), 2m), (falta.Ingrediente, falta.Desde, falta.Falta));
@@ -77,7 +87,7 @@ public class FaltantesServiceTests
         using var context = CrearContexto(stock: 6m);
         MenuEn(context, 0, 1);
 
-        Assert.Empty((await Servicio(context).CalcularAsync(Lunes, 12)).Faltantes);
+        Assert.Empty((await Servicio(context).CalcularAsync(Lunes)).Faltantes);
     }
 
     [Fact]
@@ -87,13 +97,13 @@ public class FaltantesServiceTests
         MenuEn(context, 0, 1);
         IngresoEn(context, 2, 10m);   // el miércoles: tarde para el martes
 
-        var falta = Assert.Single((await Servicio(context).CalcularAsync(Lunes, 12)).Faltantes);
+        var falta = Assert.Single((await Servicio(context).CalcularAsync(Lunes)).Faltantes);
 
         Assert.Equal(new IngresoQueLoCubre(Dia(2), 10m), falta.Ingreso);
 
         // Si llega el lunes, no falta
         IngresoEn(context, 0, 10m);
-        Assert.Empty((await Servicio(context).CalcularAsync(Lunes, 12)).Faltantes);
+        Assert.Empty((await Servicio(context).CalcularAsync(Lunes)).Faltantes);
     }
 
     [Fact]
@@ -103,18 +113,33 @@ public class FaltantesServiceTests
         MenuEn(context, 0, 1);
         IngresoEn(context, 0, 10m, controlado: true);
 
-        Assert.Single((await Servicio(context).CalcularAsync(Lunes, 12)).Faltantes);
+        Assert.Single((await Servicio(context).CalcularAsync(Lunes)).Faltantes);
     }
 
     [Fact]
-    public async Task CadaRecetaTomaSuParteDeLaProyeccion()
+    public async Task UsaLasPorcionesDeLaUltimaVezEnUnDiaParecido()
     {
-        using var context = CrearContexto(stock: 1m, porcentaje: 50);   // 6 de 12: 1,5 kg
+        using var context = CrearContexto(stock: 1m);
+        context.Comandas.Add(Cocinada(Lunes.AddDays(-5), 6));   // el miércoles pasado: es como un lunes
+        context.SaveChanges();
         MenuEn(context, 0);
 
-        var falta = Assert.Single((await Servicio(context).CalcularAsync(Lunes, 12)).Faltantes);
+        var falta = Assert.Single((await Servicio(context).CalcularAsync(Lunes)).Faltantes);
 
-        Assert.Equal(0.5m, falta.Falta);
+        Assert.Equal(0.5m, falta.Falta);   // 6 porciones son 1,5 kg
+    }
+
+    [Fact]
+    public async Task UnPlatoSinCantidad_NoSeAdivina_YSeAvisa()
+    {
+        using var context = CrearContexto(stock: 0m, conHistorial: false);
+        MenuEn(context, 0);
+
+        var resultado = await Servicio(context).CalcularAsync(Lunes);
+
+        Assert.Empty(resultado.Faltantes);
+        Assert.Equal(new PlatoSinCantidad(Lunes, "Ensalada"), Assert.Single(resultado.SinCantidad));
+        Assert.Equal(1, resultado.Platos);
     }
 
     [Fact]
@@ -132,7 +157,7 @@ public class FaltantesServiceTests
         context.SaveChanges();
 
         // Lunes no cuenta; martes pide 3 de los 4 que hay
-        Assert.Empty((await Servicio(context).CalcularAsync(Lunes, 12)).Faltantes);
+        Assert.Empty((await Servicio(context).CalcularAsync(Lunes)).Faltantes);
     }
 
     [Fact]
@@ -141,24 +166,10 @@ public class FaltantesServiceTests
         using var context = CrearContexto(stock: 4m);
         MenuEn(context, 0, 1);   // lunes y martes
 
-        var resultado = await Servicio(context, diaDeLaSemana: 2).CalcularAsync(Lunes, 12);   // hoy es miércoles
+        var resultado = await Servicio(context, diaDeLaSemana: 2).CalcularAsync(Lunes);   // hoy es miércoles
 
         Assert.Empty(resultado.Faltantes);
         Assert.Equal(0, resultado.Platos);
-    }
-
-    [Theory]
-    [InlineData(0)]
-    [InlineData(-3)]
-    public async Task SinProyeccion_NoCalcula(int comensales)
-    {
-        using var context = CrearContexto(stock: 0m);
-        MenuEn(context, 0);
-
-        var resultado = await Servicio(context).CalcularAsync(Lunes, comensales);
-
-        Assert.Equal(0, resultado.Comensales);
-        Assert.Empty(resultado.Faltantes);
     }
 
     [Theory]
@@ -173,7 +184,7 @@ public class FaltantesServiceTests
         context.SaveChanges();
         MenuEn(context, 0, 1);   // falta desde el martes
 
-        var falta = Assert.Single((await Servicio(context).CalcularAsync(Lunes, 12)).Faltantes);
+        var falta = Assert.Single((await Servicio(context).CalcularAsync(Lunes)).Faltantes);
 
         Assert.Equal(hay, falta.Habitual is not null);
         if (hay)
@@ -189,7 +200,7 @@ public class FaltantesServiceTests
         MenuEn(context, 0, 1);
         IngresoEn(context, 2, 10m);
 
-        Assert.Null(Assert.Single((await Servicio(context).CalcularAsync(Lunes, 12)).Faltantes).Habitual);
+        Assert.Null(Assert.Single((await Servicio(context).CalcularAsync(Lunes)).Faltantes).Habitual);
     }
 }
 

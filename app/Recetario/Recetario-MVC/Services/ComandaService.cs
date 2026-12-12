@@ -70,7 +70,7 @@ public class ComandaService : IComandaService
         return catalogo;
     }
 
-    public async Task<IngredientesPreviewViewModel?> ObtenerIngredientesPreviewAsync(int idReceta, int comensales)
+    public async Task<IngredientesPreviewViewModel?> ObtenerIngredientesPreviewAsync(int idReceta, int porciones)
     {
         var receta = await _context.Recetas
             .Where(r => r.IdReceta == idReceta)
@@ -80,8 +80,8 @@ public class ComandaService : IComandaService
         if (receta is null)
             return null;
 
-        if (comensales <= 0)
-            comensales = receta.PorcionesBase;
+        if (porciones <= 0)
+            porciones = receta.PorcionesBase;
 
         var ingredientes = await _context.IngredientesReceta
             .Where(ir => ir.IdReceta == idReceta)
@@ -97,12 +97,12 @@ public class ComandaService : IComandaService
             })
             .ToListAsync();
 
-        var factor = comensales / (decimal)receta.PorcionesBase;
+        var factor = porciones / (decimal)receta.PorcionesBase;
 
         return new IngredientesPreviewViewModel
         {
             Receta = receta.Nombre,
-            Comensales = comensales,
+            Porciones = porciones,
             Ingredientes = ingredientes.Select(i =>
             {
                 // La misma cantidad que se va a descontar al generar
@@ -131,8 +131,7 @@ public class ComandaService : IComandaService
                 Nombre = r.Nombre,
                 Clasificacion = r.Clasificacion.Nombre,
                 IdClasificacion = r.IdClasificacion,
-                PorcionesBase = r.PorcionesBase,
-                PorcentajeEleccion = r.PorcentajeEleccion
+                PorcionesBase = r.PorcionesBase
             })
             .FirstOrDefaultAsync();
     }
@@ -251,17 +250,19 @@ public class ComandaService : IComandaService
             return resultado;
         }
 
-        if (carrito.Comensales <= 0)
-        {
-            resultado.Error = "Ingresá una cantidad de comensales mayor a cero.";
-            return resultado;
-        }
-
         var hoy = _reloj.Hoy();
         var fecha = carrito.Fecha ?? hoy.ProximoDiaHabil();
         if (fecha < hoy)
         {
             resultado.Error = "La fecha de la comanda no puede ser anterior a hoy.";
+            return resultado;
+        }
+
+        await CompletarPorcionesAsync(carrito, fecha);
+        var sinPorciones = carrito.Items.Where(i => i.PorcionesDe is not > 0).Select(i => i.Nombre).ToList();
+        if (sinPorciones.Count > 0)
+        {
+            resultado.Error = $"Indicá las porciones de: {string.Join(", ", sinPorciones)}.";
             return resultado;
         }
 
@@ -322,14 +323,14 @@ public class ComandaService : IComandaService
                 {
                     IdReceta = item.IdReceta,
                     Fecha = fecha,
-                    Porciones = carrito.ComensalesDe(item),
+                    Porciones = item.PorcionesDe!.Value,
                     UsuarioId = usuarioId,
                     IdPersona = responsables[item.IdReceta].IdPersona
                 };
                 _context.Comandas.Add(comanda);
                 await _context.SaveChangesAsync();
 
-                await PersistirModificacionesAsync(comanda.IdComanda, item, carrito.ComensalesDe(item));
+                await PersistirModificacionesAsync(comanda.IdComanda, item, comanda.Porciones);
 
                 foreach (var paso in pasosPorReceta[item.IdReceta])
                 {
@@ -362,7 +363,7 @@ public class ComandaService : IComandaService
                     Receta = item.Nombre,
                     Sector = item.Clasificacion,
                     Responsable = responsables[item.IdReceta].Nombre + " " + responsables[item.IdReceta].Apellido,
-                    Comensales = carrito.ComensalesDe(item),
+                    Porciones = comanda.Porciones,
                     Ingredientes = efectivos
                         .Select(e => new IngredienteEscaladoItem
                         {
@@ -406,13 +407,13 @@ public class ComandaService : IComandaService
         }
     }
 
-    private async Task PersistirModificacionesAsync(int idComanda, CarritoItem item, int comensales)
+    private async Task PersistirModificacionesAsync(int idComanda, CarritoItem item, int porciones)
     {
         if (item.Modificaciones.Count == 0)
             return;
 
         var baseIngredientes = await ObtenerIngredientesBaseAsync(item.IdReceta);
-        var factor = comensales / (decimal)item.PorcionesBase;
+        var factor = porciones / (decimal)item.PorcionesBase;
         var reemplazos = await ObtenerIngredientesDeModificacionesAsync(item);
 
         foreach (var mod in item.Modificaciones)
@@ -506,7 +507,7 @@ public class ComandaService : IComandaService
 
     /// <summary>
     /// Lo que realmente se cocina por receta: la receta escalada a los
-    /// comensales con las modificaciones aplicadas. Es a la vez lo que se
+    /// porciones con las modificaciones aplicadas. Es a la vez lo que se
     /// descuenta de stock y lo que sale impreso en la comanda.
     /// </summary>
     private async Task<Dictionary<int, List<IngredienteEfectivo>>> CalcularEfectivosPorRecetaAsync(
@@ -520,7 +521,7 @@ public class ComandaService : IComandaService
         foreach (var item in carrito.Items)
         {
             var baseIngredientes = await ObtenerIngredientesBaseAsync(item.IdReceta);
-            var factor = carrito.ComensalesDe(item) / (decimal)item.PorcionesBase;
+            var factor = item.PorcionesDe!.Value / (decimal)item.PorcionesBase;
             var efectivos = new List<IngredienteEfectivo>();
 
             foreach (var ing in baseIngredientes)
@@ -579,6 +580,13 @@ public class ComandaService : IComandaService
         return resultado;
     }
 
+    public async Task CompletarPorcionesAsync(CarritoComanda carrito, DateOnly fecha)
+    {
+        var ultimas = await _context.UltimasPorcionesAsync(carrito.Items.Select(i => i.IdReceta).ToList(), fecha);
+        foreach (var item in carrito.Items)
+            item.UltimaVez = ultimas.GetValueOrDefault(item.IdReceta);
+    }
+
     // ================= Revisión previa =================
 
     /// <summary>
@@ -589,10 +597,14 @@ public class ComandaService : IComandaService
     public async Task<RevisionComanda> RevisarAsync(CarritoComanda carrito)
     {
         var revision = new RevisionComanda();
-        if (carrito.EstaVacio || carrito.Comensales <= 0)
+        if (carrito.EstaVacio)
             return revision;
 
-        var ingredientesPorReceta = await CalcularEfectivosPorRecetaAsync(carrito);
+        await CompletarPorcionesAsync(carrito, carrito.Fecha ?? _reloj.Hoy().ProximoDiaHabil());
+
+        // Las que todavía no tienen porciones no piden nada: se revisa lo que ya se sabe
+        var conPorciones = new CarritoComanda { Items = carrito.Items.Where(i => i.PorcionesDe > 0).ToList() };
+        var ingredientesPorReceta = await CalcularEfectivosPorRecetaAsync(conPorciones);
         revision.Faltantes = await ValidarStockAsync(ingredientesPorReceta);
         revision.Incompletas = await BuscarIncompletasAsync(carrito);
         return revision;

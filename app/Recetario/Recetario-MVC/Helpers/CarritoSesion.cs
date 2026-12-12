@@ -10,21 +10,19 @@ namespace RecetarioMVC.Helpers;
 public static class CarritoSesion
 {
     private const string Clave = "ComanderaCarrito";
-    public const int ComensalesPorDefecto = 1;
-
     public static CarritoComanda Obtener(ISession sesion)
     {
         var json = sesion.GetString(Clave);
         if (string.IsNullOrEmpty(json))
-            return new CarritoComanda { Comensales = ComensalesPorDefecto };
+            return new CarritoComanda();
 
         return JsonSerializer.Deserialize<CarritoComanda>(json)
-               ?? new CarritoComanda { Comensales = ComensalesPorDefecto };
+               ?? new CarritoComanda();
     }
 
     public static void Guardar(ISession sesion, CarritoComanda carrito) =>
         sesion.SetString(Clave, JsonSerializer.Serialize(carrito));
 
-    public static void Vaciar(ISession sesion, int comensales) =>
-        Guardar(sesion, new CarritoComanda { Comensales = comensales });
+    public static void Vaciar(ISession sesion) =>
+        Guardar(sesion, new CarritoComanda());
 }

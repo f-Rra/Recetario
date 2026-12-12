@@ -88,14 +88,14 @@ public class StockConcurrenciaTests
         return (await lector.Ingredientes.FindAsync(Harina))!.StockActual;
     }
 
-    // 12 comensales sobre base 6 → factor 2 → 1,25 kg, que redondea a 1,5 kg de harina
+    // 12 porciones sobre base 6 → factor 2 → 1,25 kg, que redondea a 1,5 kg de harina
     private static CarritoComanda CarritoDeNoquis() => new()
     {
-        Comensales = 12,
         Items =
         [
             new CarritoItem
             {
+                Porciones = 12,
                 IdReceta = Noquis,
                 Nombre = "Ñoquis",
                 Clasificacion = "Plato Principal",

@@ -19,21 +19,18 @@ public class FaltantesService : IFaltantesService
 
     private sealed record Ingrediente(int Id, string Nombre, string Unidad);
 
-    public async Task<FaltantesSemanaViewModel> CalcularAsync(DateOnly semana, int comensales)
+    public async Task<FaltantesSemanaViewModel> CalcularAsync(DateOnly semana)
     {
         var lunes = semana.Lunes();
         var viernes = lunes.AddDays(4);
         var hoy = _reloj.Hoy();
-        var resultado = new FaltantesSemanaViewModel { Lunes = lunes, Comensales = Math.Max(0, comensales) };
-
-        if (comensales <= 0)
-            return resultado;
+        var resultado = new FaltantesSemanaViewModel { Lunes = lunes };
 
         var menu = await _context.MenuItems
             .Where(m => m.Fecha >= lunes && m.Fecha <= viernes && m.Fecha >= hoy && m.Receta.Activo)
             .Select(m => new
             {
-                m.Fecha, m.IdReceta, m.Receta.PorcionesBase, m.Receta.PorcentajeEleccion,
+                m.Fecha, m.IdReceta, m.Receta.Nombre, m.Receta.PorcionesBase,
                 Ingredientes = m.Receta.Ingredientes.Select(i => new
                 {
                     i.IdIngrediente, i.Ingrediente.Descripcion, i.CantBruta, Unidad = i.Unidad.Abreviatura
@@ -69,7 +66,11 @@ public class FaltantesService : IFaltantesService
             necesidad[(fecha, id)] = necesidad.GetValueOrDefault((fecha, id)) + cantidad;
         }
 
-        foreach (var plato in menu)
+        var ultimas = new Dictionary<DateOnly, Dictionary<int, UltimaVez>>();
+        foreach (var dia in menu.GroupBy(m => m.Fecha))
+            ultimas[dia.Key] = await _context.UltimasPorcionesAsync(dia.Select(m => m.IdReceta).ToList(), dia.Key);
+
+        foreach (var plato in menu.OrderBy(m => m.Fecha).ThenBy(m => m.Nombre))
         {
             var armada = armadas.FirstOrDefault(c => c.Fecha == plato.Fecha && c.IdReceta == plato.IdReceta);
             if (armada is not null)
@@ -80,10 +81,14 @@ public class FaltantesService : IFaltantesService
                 continue;
             }
 
-            var porReceta = plato.PorcentajeEleccion is int porcentaje
-                ? Math.Max(1, (int)Math.Ceiling(comensales * porcentaje / 100m))
-                : comensales;
-            var factor = porReceta / (decimal)plato.PorcionesBase;
+            // Sin una vez anterior parecida no se adivina: se avisa que ese plato no entró en la cuenta
+            if (ultimas[plato.Fecha].GetValueOrDefault(plato.IdReceta) is not { MismoTipoDeDia: true } ultima)
+            {
+                resultado.SinCantidad.Add(new PlatoSinCantidad(plato.Fecha, plato.Nombre));
+                continue;
+            }
+
+            var factor = ultima.Porciones / (decimal)plato.PorcionesBase;
 
             // La misma cantidad que se va a pedir al armar la comanda
             foreach (var i in plato.Ingredientes)

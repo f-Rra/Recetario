@@ -75,10 +75,6 @@ public class RecetaFormViewModel
     [Display(Name = "Porciones base")]
     public int? PorcionesBase { get; set; }
 
-    [Range(1, 100, ErrorMessage = "El porcentaje va de {1} a {2}.")]
-    [Display(Name = "Lo elige (%)")]
-    public int? PorcentajeEleccion { get; set; }
-
     [Display(Name = "Activa")]
     public bool Activo { get; set; } = true;
 }
@@ -90,7 +86,6 @@ public class RecetaDetalleViewModel
     public string Nombre { get; set; } = string.Empty;
     public string Clasificacion { get; set; } = string.Empty;
     public int PorcionesBase { get; set; }
-    public int? PorcentajeEleccion { get; set; }
     public bool Activo { get; set; }
 
     public List<IngredienteRecetaItem> Ingredientes { get; set; } = new();

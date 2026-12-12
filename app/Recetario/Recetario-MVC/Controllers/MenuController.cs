@@ -89,21 +89,21 @@ public class MenuController : Controller
     }
 
     /// <summary>Qué se acaba en la semana si se cocina el menú, según el stock y lo que se espera recibir.</summary>
-    public async Task<IActionResult> Faltantes(DateOnly? semana, int comensales)
+    public async Task<IActionResult> Faltantes(DateOnly? semana)
     {
         var hoy = _reloj.Hoy();
         var actual = hoy.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ? hoy.ProximoDiaHabil() : hoy;
 
         ViewData["Hoy"] = hoy;
-        return View(await _faltantes.CalcularAsync(semana ?? actual, comensales));
+        return View(await _faltantes.CalcularAsync(semana ?? actual));
     }
 
     /// <summary>Pasa las recetas del día a la comandera, para revisarlas y generar la comanda.</summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ArmarComanda(DateOnly fecha, int comensales)
+    public async Task<IActionResult> ArmarComanda(DateOnly fecha)
     {
-        var armado = await _menu.ArmarComandaAsync(fecha, comensales);
+        var armado = await _menu.ArmarComandaAsync(fecha);
 
         if (armado.Carrito is null)
         {

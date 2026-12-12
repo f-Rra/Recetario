@@ -44,7 +44,6 @@ public class ElegirResponsableTests
         var sesion = new SesionEnMemoria();
         CarritoSesion.Guardar(sesion, new CarritoComanda
         {
-            Comensales = 10,
             Items = [new CarritoItem { IdReceta = 7, Nombre = "Milanesas", IdClasificacion = 1 }]
         });
 
@@ -90,45 +89,41 @@ public class ElegirResponsableTests
     }
 
     [Fact]
-    public void ElegirComensales_QuedaGuardadoEnLaReceta_YNoCambiaLosQueIngresaron()
+    public void ElegirPorciones_QuedanGuardadasEnLaReceta()
     {
         var (controlador, sesion, contexto) = Armar();
         using var _ = contexto;
 
-        controlador.ElegirComensales(idReceta: 7, comensales: 4);
+        controlador.ElegirPorciones(idReceta: 7, porciones: 40);
 
-        var carrito = CarritoSesion.Obtener(sesion);
-        Assert.Equal(4, carrito.Items.Single().Comensales);
-        Assert.Equal(10, carrito.Comensales);
-        Assert.Equal(4, carrito.ComensalesDe(carrito.Items.Single()));
+        var item = CarritoSesion.Obtener(sesion).Items.Single();
+        Assert.Equal((40, 40), (item.Porciones, item.PorcionesDe));
     }
 
     [Theory]
     [InlineData(null)]
     [InlineData(0)]
     [InlineData(-3)]
-    public void ElegirComensales_VacioOInvalido_VuelveALosQueIngresaron(int? comensales)
+    public void ElegirPorciones_VacioOInvalido_LasDejaSinDefinir(int? porciones)
     {
         var (controlador, sesion, contexto) = Armar();
         using var _ = contexto;
-        controlador.ElegirComensales(idReceta: 7, comensales: 4);
+        controlador.ElegirPorciones(idReceta: 7, porciones: 40);
 
-        controlador.ElegirComensales(idReceta: 7, comensales: comensales);
+        controlador.ElegirPorciones(idReceta: 7, porciones: porciones);
 
-        var carrito = CarritoSesion.Obtener(sesion);
-        Assert.Null(carrito.Items.Single().Comensales);
-        Assert.Equal(10, carrito.ComensalesDe(carrito.Items.Single()));
+        Assert.Null(CarritoSesion.Obtener(sesion).Items.Single().Porciones);
     }
 
     [Fact]
-    public void ElegirComensalesDeUnaRecetaQueNoEstaEnElCarrito_NoCambiaNada()
+    public void ElegirPorcionesDeUnaRecetaQueNoEstaEnElCarrito_NoCambiaNada()
     {
         var (controlador, sesion, contexto) = Armar();
         using var _ = contexto;
 
-        controlador.ElegirComensales(idReceta: 99, comensales: 4);
+        controlador.ElegirPorciones(idReceta: 99, porciones: 40);
 
-        Assert.Null(CarritoSesion.Obtener(sesion).Items.Single().Comensales);
+        Assert.Null(CarritoSesion.Obtener(sesion).Items.Single().Porciones);
     }
 
     [Fact]

@@ -816,9 +816,6 @@ namespace RecetarioMVC.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<int?>("PorcentajeEleccion")
-                        .HasColumnType("int");
-
                     b.Property<int>("PorcionesBase")
                         .HasColumnType("int");
 
@@ -831,8 +828,6 @@ namespace RecetarioMVC.Migrations
 
                     b.ToTable("Recetas", null, t =>
                         {
-                            t.HasCheckConstraint("CK_Recetas_PorcentajeEleccion", "PorcentajeEleccion IS NULL OR (PorcentajeEleccion BETWEEN 1 AND 100)");
-
                             t.HasCheckConstraint("CK_Recetas_PorcionesBase", "PorcionesBase > 0");
                         });
                 });

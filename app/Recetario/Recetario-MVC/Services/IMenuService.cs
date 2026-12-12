@@ -10,10 +10,10 @@ public interface IMenuService
 
     /// <summary>
     /// Arma el pedido de la comandera con las recetas del menú de un día, para que se revise
-    /// (cambiar quién la hace, sustituir ingredientes) y se genere. Los comensales son la proyección
-    /// del día anterior; cada receta toma de ahí su parte según su porcentaje de elección.
+    /// (cambiar quién la hace, sustituir ingredientes) y se genere. Cada receta llega con las porciones
+    /// que se cocinaron la última vez en un día parecido.
     /// </summary>
-    Task<ArmadoDeComanda> ArmarComandaAsync(DateOnly fecha, int comensales);
+    Task<ArmadoDeComanda> ArmarComandaAsync(DateOnly fecha);
 
     /// <returns>Por qué no se agregó, o null si se agregó.</returns>
     Task<string?> AgregarAsync(DateOnly fecha, Models.FilaMenu fila, int idReceta);

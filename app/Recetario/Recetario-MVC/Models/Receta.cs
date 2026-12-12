@@ -9,13 +9,6 @@ public class Receta
     public int PorcionesBase { get; set; }
     public bool Activo { get; set; } = true;
 
-    /// <summary>
-    /// Qué parte de los comensales suele elegirla (1 a 100). Sirve para sugerir los comensales
-    /// de la receta en el menú del día: una parrilla la pide el 40 %, un plato único el 100 %.
-    /// Null es "no se sabe": se usa toda la proyección.
-    /// </summary>
-    public int? PorcentajeEleccion { get; set; }
-
     public Clasificacion Clasificacion { get; set; } = null!;
     public ICollection<IngredienteReceta> Ingredientes { get; set; } = new List<IngredienteReceta>();
     public ICollection<Procedimiento> Procedimientos { get; set; } = new List<Procedimiento>();

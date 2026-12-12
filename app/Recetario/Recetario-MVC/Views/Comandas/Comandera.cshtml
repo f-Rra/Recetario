@@ -77,7 +77,6 @@
                     else
                     {
                         <form asp-action="AgregarAlCarrito" method="post">
-                            <input type="hidden" name="comensales" value="@Model.Carrito.Comensales" />
                             <input type="hidden" name="seleccion" value="@receta.IdReceta" />
                             <button type="submit" class="cmd-agregar" title="Agregar a la comanda">
                                 <i class="bi bi-plus-lg"></i>
@@ -150,15 +149,26 @@
                             </form>
                         </span>
                     </div>
-                    @* No todos eligen todo: cada receta puede tener su estimado *@
-                    <form asp-action="ElegirComensales" method="post" class="cmd-estimado">
+                    @* La cocina sabe cuánto sale de cada plato: se cargan las de la última vez y se corrige *@
+                    <form asp-action="ElegirPorciones" method="post" class="cmd-estimado">
                         <input type="hidden" name="idReceta" value="@item.IdReceta" />
-                        <label for="estimado-@item.IdReceta">Comensales estimados</label>
-                        <input type="number" min="1" id="estimado-@item.IdReceta" name="comensales"
-                               value="@item.Comensales" placeholder="@Model.Carrito.ComensalesSugeridos(item)"
-                               title="@(item.PorcentajeEleccion is int p ? $"La suele elegir el {p} % de los comensales" : "Sin cargar: toda la proyección")"
+                        <label for="porciones-@item.IdReceta">Porciones</label>
+                        <input type="number" min="1" id="porciones-@item.IdReceta" name="porciones"
+                               class="@(item.PorcionesDe is null ? "falta" : "")"
+                               value="@item.Porciones" placeholder="@(item.PorcionesDe?.ToString() ?? "?")"
                                onchange="this.form.submit()" />
                     </form>
+                    <div class="cmd-ultima">
+                        @if (item.UltimaVez is { } ultima)
+                        {
+                            <text>@(ultima.MismoTipoDeDia ? "La última vez" : "Otro tipo de día"), @ultima.Fecha.ToString("ddd d/M"):
+                            @ultima.Porciones porciones@(ultima.Sobraron is int sobraron ? $", sobraron {sobraron}" : "")</text>
+                        }
+                        else
+                        {
+                            <text>Nunca se hizo: indicá las porciones.</text>
+                        }
+                    </div>
                     @for (var i = 0; i < item.Modificaciones.Count; i++)
                     {
                         <span class="cmd-mod">
@@ -183,15 +193,6 @@
                    value="@(((DateOnly)ViewData["Fecha"]!).ToString("yyyy-MM-dd"))"
                    min="@(((DateOnly)ViewData["Hoy"]!).ToString("yyyy-MM-dd"))"
                    onchange="this.form.submit()" />
-        </form>
-
-        <form asp-action="ActualizarComensales" method="post" id="formComensales" class="cmd-comensales">
-            <span class="etiqueta">Proyección</span>
-            <span class="cmd-stepper">
-                <button type="button" data-paso="-1" aria-label="Menos comensales">−</button>
-                <input type="number" min="1" id="comensales" name="comensales" value="@Model.Carrito.Comensales" />
-                <button type="button" data-paso="1" aria-label="Más comensales">+</button>
-            </span>
         </form>
 
         @if (Model.Revision.Faltantes.Count > 0)
@@ -246,8 +247,7 @@
                     <p class="mb-2">
                         <b>@Model.Carrito.Items.Count</b>
                         @(Model.Carrito.Items.Count == 1 ? "receta" : "recetas") para
-                        <b>@Model.Carrito.Comensales</b>
-                        @(Model.Carrito.Comensales == 1 ? "comensal" : "comensales").
+                        el <b>@(((DateOnly)ViewData["Fecha"]!).ToString("dddd d/M"))</b>.
                     </p>
 
                     <ul class="lista-resumen">
@@ -255,7 +255,7 @@
                         {
                             <li>
                                 @item.Nombre
-                                <span class="text-muted">· @item.Clasificacion · para @Model.Carrito.ComensalesDe(item)</span>
+                                <span class="text-muted">· @item.Clasificacion · @(item.PorcionesDe is int porciones ? $"{porciones} porciones" : "sin porciones")</span>
                                 @if (item.Modificaciones.Count > 0)
                                 {
                                     <span class="text-muted">
@@ -294,7 +294,7 @@
                             </table>
                             <div class="pie">
                                 Se puede generar igual: el stock se controla al entregar la mercadería.
-                                Si no va a llegar, bajá los comensales o sustituí el ingrediente.
+                                Si no va a llegar, bajá las porciones o sustituí el ingrediente.
                             </div>
                         </div>
                     }
@@ -309,6 +309,13 @@
                         </div>
                     }
 
+                    @if (Model.Carrito.Items.Any(i => i.PorcionesDe is null))
+                    {
+                        <div class="bloque-incompletas">
+                            <div><i class="bi bi-exclamation-triangle-fill"></i> Faltan las porciones de alguna receta.</div>
+                        </div>
+                    }
+
                     <p class="text-muted small mb-0">
                         Queda pendiente de entrega y se descarga el PDF. El stock baja recién cuando la
                         bodega entrega la mercadería.
@@ -319,7 +326,7 @@
                         Cancelar
                     </button>
                     <form asp-action="Generar" method="post" class="d-inline">
-                        <button type="submit" class="btn btn-generar">
+                        <button type="submit" class="btn btn-generar" disabled="@(Model.Carrito.Items.Any(i => i.PorcionesDe is null))">
                             <i class="bi bi-file-earmark-pdf"></i> Generar comanda
                         </button>
                     </form>
@@ -369,10 +376,7 @@
                     <div class="mb-1 d-none" id="grupoCantidad">
                         <label class="form-label" for="modalCantidad">Cantidad para toda la comanda</label>
                         <input name="Cantidad" id="modalCantidad" class="form-control" placeholder="0,00" />
-                        <div class="form-text">
-                            Total a usar para
-                            @(Model.Carrito.Comensales == 1 ? "1 comensal" : $"los {Model.Carrito.Comensales} comensales").
-                        </div>
+                        <div class="form-text">Total para todas las porciones de esta receta.</div>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -388,7 +392,6 @@
     <script>
         const ingredientesPorReceta = @Html.Raw(ingredientesJson);
         const todosLosIngredientes = @Html.Raw(ViewBag.IngredientesJson);
-        const comensalesActuales = @Model.Carrito.Comensales;
 
         // Solo se puede sustituir entre unidades de la misma familia:
         // la cantidad se convierte sola (kg con g, L con ml)
@@ -423,7 +426,7 @@
             panel.innerHTML = '<span class="text-muted">Cargando…</span>';
             card.appendChild(panel);
 
-            const respuesta = await fetch(`@Url.Action("IngredientesReceta")?id=${card.dataset.id}&comensales=${comensalesActuales}`);
+            const respuesta = await fetch(`@Url.Action("IngredientesReceta")?id=${card.dataset.id}`);
             if (!respuesta.ok) {
                 panel.innerHTML = '<span class="text-danger">No se pudieron cargar los ingredientes.</span>';
                 return;
@@ -435,7 +438,10 @@
                 return;
             }
 
-            panel.replaceChildren(...datos.ingredientes.map(i => {
+            // El catálogo muestra la receta tal cual está cargada; las cantidades del pedido van en el ticket
+            const titulo = elemento("div", `Para ${datos.porciones} porciones`);
+            titulo.className = "text-muted small";
+            panel.replaceChildren(titulo, ...datos.ingredientes.map(i => {
                 const fila = document.createElement("div");
                 fila.className = i.alcanza ? "fila" : "fila falta";
                 const puntos = elemento("span", "");
@@ -523,33 +529,6 @@
         function mostrar(id, visible) {
             document.getElementById(id).classList.toggle("d-none", !visible);
         }
-
-        // ---- Comensales: el contador aplica solo, sin botón ----
-        const campoComensales = document.getElementById("comensales");
-        const formComensales = document.getElementById("formComensales");
-
-        document.querySelectorAll(".cmd-stepper button").forEach(boton => {
-            boton.addEventListener("click", () => {
-                const actual = parseInt(campoComensales.value, 10) || comensalesActuales;
-                campoComensales.value = Math.max(1, actual + parseInt(boton.dataset.paso, 10));
-                formComensales.submit();
-            });
-        });
-
-        // "change" salta al salir del campo o al apretar Enter: no recarga
-        // mientras se está tipeando
-        campoComensales.addEventListener("change", () => {
-            const valor = parseInt(campoComensales.value, 10);
-
-            if (Number.isInteger(valor) && valor > 0) {
-                if (valor !== comensalesActuales)
-                    formComensales.submit();
-                return;
-            }
-
-            // Valor vacío o inválido: se vuelve al anterior sin molestar
-            campoComensales.value = comensalesActuales;
-        });
 
         @if (ViewBag.HayPdfPendiente == true)
         {

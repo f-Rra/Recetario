@@ -633,6 +633,15 @@ td.num + td {
   text-align: center;
 }
 
+.cmd-estimado input.falta {
+  border-color: var(--bs-danger);
+}
+
+.cmd-ultima {
+  font-size: 12px;
+  color: var(--sx-gris-suave);
+}
+
 .cmd-item-acciones {
   margin-left: auto;
   display: flex;

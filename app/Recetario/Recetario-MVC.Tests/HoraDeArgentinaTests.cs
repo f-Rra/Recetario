@@ -46,11 +46,11 @@ public class HoraDeArgentinaTests
 
     private static CarritoComanda CarritoDeNoquis() => new()
     {
-        Comensales = 6,
         Items =
         [
             new CarritoItem
             {
+                Porciones = 6,
                 IdReceta = Noquis,
                 Nombre = "Ñoquis",
                 Clasificacion = "Plato Principal",

@@ -25,13 +25,6 @@
         <b>@Model.PorcionesBase</b>
         <span>PORCIONES BASE</span>
     </div>
-    @if (Model.PorcentajeEleccion is int eleccion)
-    {
-        <div class="dtc-numero">
-            <b>@eleccion %</b>
-            <span>LA ELIGE</span>
-        </div>
-    }
     @if (esAdmin)
     {
         <a asp-action="Editar" asp-route-id="@Model.IdReceta"
@@ -49,7 +42,7 @@
         else
         {
             @* La cantidad bruta: es la que hay que preparar y la que la comanda
-               escala a los comensales *@
+               escala a las porciones *@
             <div class="dtc-lista">
                 @foreach (var ing in Model.Ingredientes)
                 {

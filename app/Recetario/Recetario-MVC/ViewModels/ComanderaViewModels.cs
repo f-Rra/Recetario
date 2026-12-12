@@ -9,26 +9,11 @@ namespace RecetarioMVC.ViewModels;
 /// </summary>
 public class CarritoComanda
 {
-    /// <summary>La proyección de comensales: es la cantidad de cada receta mientras no tenga la suya.</summary>
-    public int Comensales { get; set; }
-
     /// <summary>El día para el que se arma; sin elegir, el próximo día hábil.</summary>
     public DateOnly? Fecha { get; set; }
     public List<CarritoItem> Items { get; set; } = new();
 
     public bool EstaVacio => Items.Count == 0;
-
-    /// <summary>
-    /// Lo que se sugiere para una receta: la parte que suele elegirla de los proyectados
-    /// (redondeada para arriba, que es más seguro que quedarse corto). Sin porcentaje, todos.
-    /// </summary>
-    public int ComensalesSugeridos(CarritoItem item) =>
-        item.PorcentajeEleccion is int porcentaje
-            ? Math.Max(1, (int)Math.Ceiling(Comensales * porcentaje / 100m))
-            : Comensales;
-
-    /// <summary>Para cuántos se cocina una receta: su estimado, o si no lo sugerido.</summary>
-    public int ComensalesDe(CarritoItem item) => item.Comensales ?? ComensalesSugeridos(item);
 }
 
 public class CarritoItem
@@ -45,25 +30,30 @@ public class CarritoItem
     /// </summary>
     public int? IdPersonaElegida { get; set; }
 
-    /// <summary>
-    /// Cuántos comensales se estiman para esta receta. No todos eligen todo (en el menú del día,
-    /// una parte pide cada opción), así que no siempre coincide con la proyección. Null es
-    /// "lo que sugiere la proyección".
-    /// </summary>
-    public int? Comensales { get; set; }
+    /// <summary>Las porciones que escribió el cocinero; null es "las de la última vez".</summary>
+    public int? Porciones { get; set; }
 
-    /// <summary>Del catálogo: qué parte de los comensales suele elegirla, para sugerir el estimado.</summary>
-    public int? PorcentajeEleccion { get; set; }
+    /// <summary>Lo que se cocinó la última vez, según la fecha de la comanda.</summary>
+    public UltimaVez? UltimaVez { get; set; }
+
+    /// <summary>
+    /// Para cuántas porciones se cocina. Null si no se escribieron y nunca se hizo en un día
+    /// parecido: ahí no se adivina, se pide.
+    /// </summary>
+    public int? PorcionesDe => Porciones ?? (UltimaVez is { MismoTipoDeDia: true } ultima ? ultima.Porciones : null);
 
     public List<ModificacionCarrito> Modificaciones { get; set; } = new();
 }
+
+/// <summary>Cuándo se cocinó una receta por última vez, cuánto y cuánto sobró.</summary>
+public record UltimaVez(DateOnly Fecha, int Porciones, int? Sobraron, bool MismoTipoDeDia);
 
 /// <summary>
 /// Modificación pendiente sobre una receta del carrito.
 /// <see cref="Cantidad"/> en null significa "la que tenga el ingrediente
 /// original en la receta escalada": así el cocinero no ingresa números al
 /// sustituir o quitar, y el valor sigue siendo correcto aunque cambie
-/// la cantidad de comensales después.
+/// las porciones después.
 /// </summary>
 public class ModificacionCarrito
 {
@@ -170,7 +160,7 @@ public class RecetaCatalogoItem : IRecetaBuscada
     };
 }
 
-/// <summary>Ingrediente de la receta seleccionada, escalado a los comensales.</summary>
+/// <summary>Ingrediente de la receta seleccionada, escalado a las porciones.</summary>
 public class IngredientePreviewItem
 {
     public int IdIngrediente { get; set; }
@@ -188,7 +178,7 @@ public class IngredientePreviewItem
 public class IngredientesPreviewViewModel
 {
     public string Receta { get; set; } = string.Empty;
-    public int Comensales { get; set; }
+    public int Porciones { get; set; }
     public List<IngredientePreviewItem> Ingredientes { get; set; } = new();
 }
 
@@ -276,7 +266,6 @@ public class ResultadoEntrega
 public class ComandaPdfViewModel
 {
     public DateOnly Fecha { get; set; }
-    public int Comensales { get; set; }
     public string Usuario { get; set; } = string.Empty;
     public List<SeccionComandaPdf> Secciones { get; set; } = new();
 }
@@ -288,8 +277,7 @@ public class SeccionComandaPdf
     public string Sector { get; set; } = string.Empty;
     public string Responsable { get; set; } = string.Empty;
 
-    /// <summary>Para cuántos se cocina esta receta; 0 si la hoja no lo indica y vale el de la comanda.</summary>
-    public int Comensales { get; set; }
+    public int Porciones { get; set; }
 
     /// <summary>Ingredientes con las modificaciones ya aplicadas.</summary>
     public List<IngredienteEscaladoItem> Ingredientes { get; set; } = new();

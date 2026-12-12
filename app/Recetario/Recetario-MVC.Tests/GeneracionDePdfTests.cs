@@ -25,7 +25,6 @@ public class GeneracionDePdfTests
         var comanda = new ComandaPdfViewModel
         {
             Fecha = new DateOnly(2026, 12, 1),
-            Comensales = 40,
             Usuario = "Cocina",
             Secciones =
             [

@@ -47,42 +47,6 @@ public class RecetaServiceTests
     }
 
     [Fact]
-    public async Task Editar_GuardaElPorcentajeDeEleccion_YSePuedeBorrar()
-    {
-        using var context = CrearContexto();
-        var servicio = new RecetaService(context);
-        var form = (await servicio.ObtenerFormAsync(Noquis))!;
-        Assert.Null(form.PorcentajeEleccion);
-
-        form.PorcentajeEleccion = 40;
-        await servicio.EditarAsync(form);
-        Assert.Equal(40, (await servicio.ObtenerFormAsync(Noquis))!.PorcentajeEleccion);
-        Assert.Equal(40, (await servicio.ObtenerDetalleAsync(Noquis))!.PorcentajeEleccion);
-
-        form.PorcentajeEleccion = null;
-        await servicio.EditarAsync(form);
-        Assert.Null((await servicio.ObtenerFormAsync(Noquis))!.PorcentajeEleccion);
-    }
-
-    [Theory]
-    [InlineData(0)]
-    [InlineData(101)]
-    [InlineData(-5)]
-    public void PorcentajeDeEleccionFueraDeRango_NoValida(int valor)
-    {
-        var form = new RecetarioMVC.ViewModels.RecetaFormViewModel
-        {
-            Nombre = "X", IdClasificacion = 1, PorcionesBase = 1, PorcentajeEleccion = valor
-        };
-        var resultados = new List<System.ComponentModel.DataAnnotations.ValidationResult>();
-
-        var valido = System.ComponentModel.DataAnnotations.Validator.TryValidateObject(
-            form, new System.ComponentModel.DataAnnotations.ValidationContext(form), resultados, true);
-
-        Assert.False(valido);
-    }
-
-    [Fact]
     public async Task Listar_BuscaPorNombreYPorIngrediente()
     {
         using var context = CrearContexto();

@@ -35,13 +35,12 @@ public class EntregaServiceTests
         return context;
     }
 
-    // Una comanda de ñoquis para 12 comensales: 1,25 kg de harina que redondean a 1,5
-    private static async Task<int> ComandaAsync(ApplicationDbContext context, int comensales = 12)
+    // Una comanda de ñoquis para 12 porciones: 1,25 kg de harina que redondean a 1,5
+    private static async Task<int> ComandaAsync(ApplicationDbContext context, int porciones = 12)
     {
         var carrito = new CarritoComanda
         {
-            Comensales = comensales,
-            Items = [new CarritoItem { IdReceta = Noquis, Nombre = "Ñoquis", Clasificacion = "Plato Principal", IdClasificacion = 1, PorcionesBase = 6 }]
+            Items = [new CarritoItem { Porciones = porciones, IdReceta = Noquis, Nombre = "Ñoquis", Clasificacion = "Plato Principal", IdClasificacion = 1, PorcionesBase = 6 }]
         };
         var resultado = await new ComandaService(context, RelojDePrueba.Cualquiera()).GenerarAsync(carrito, "u1");
         return Assert.Single(resultado.IdsComandas);
@@ -87,8 +86,8 @@ public class EntregaServiceTests
     public async Task Entregar_SinStockSuficiente_AvisaLosFaltantesYNoCambiaNada()
     {
         using var context = CrearContexto();
-        // 200 comensales piden 20,83 kg (redondea a 21) y hay 10
-        var id = await ComandaAsync(context, comensales: 200);
+        // 200 porciones piden 20,83 kg (redondea a 21) y hay 10
+        var id = await ComandaAsync(context, porciones: 200);
         var servicio = Servicio(context);
 
         var resultado = await servicio.EntregarAsync(id, "u1");
@@ -106,7 +105,7 @@ public class EntregaServiceTests
     public async Task Entregar_SiLlegoMercaderiaDespuesDeArmarla_AlcanzaYEntrega()
     {
         using var context = CrearContexto();
-        var id = await ComandaAsync(context, comensales: 200);
+        var id = await ComandaAsync(context, porciones: 200);
         var servicio = Servicio(context);
         Assert.False((await servicio.EntregarAsync(id, "u1")).Ok);
 
@@ -264,7 +263,7 @@ public class EntregaServiceTests
     public async Task Pendientes_AvisaCuandoElStockNoAlcanza()
     {
         using var context = CrearContexto();
-        var id = await ComandaAsync(context, comensales: 200);
+        var id = await ComandaAsync(context, porciones: 200);
         var servicio = Servicio(context);
 
         var ingrediente = Assert.Single((await servicio.ObtenerPendientesAsync()).Pendientes.Single().Ingredientes);

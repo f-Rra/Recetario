@@ -10,8 +10,11 @@ public interface IComandaService
     /// <summary>Catálogo de recetas activas, filtrable por texto y clasificación.</summary>
     Task<List<RecetaCatalogoItem>> ListarCatalogoAsync(string? busqueda, int? idClasificacion);
 
-    /// <summary>Ingredientes de una receta escalados a los comensales, con estado de stock.</summary>
-    Task<IngredientesPreviewViewModel?> ObtenerIngredientesPreviewAsync(int idReceta, int comensales);
+    /// <summary>Ingredientes de una receta escalados a las porciones, con estado de stock.</summary>
+    Task<IngredientesPreviewViewModel?> ObtenerIngredientesPreviewAsync(int idReceta, int porciones);
+
+    /// <summary>Le pone a cada receta del carrito lo que se cocinó la última vez, mirado desde esa fecha.</summary>
+    Task CompletarPorcionesAsync(CarritoComanda carrito, DateOnly fecha);
 
     /// <summary>Datos mínimos de la receta para sumarla al carrito. Null si no existe o está inactiva.</summary>
     Task<CarritoItem?> ObtenerParaCarritoAsync(int idReceta);
