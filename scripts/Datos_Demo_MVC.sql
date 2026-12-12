@@ -104,25 +104,23 @@ DECLARE @Guarnicion INT = (SELECT IdClasificacion FROM Clasificaciones WHERE Nom
 DECLARE @Opcional INT = (SELECT IdClasificacion FROM Clasificaciones WHERE Nombre = N'Opcional');
 DECLARE @Parrilla INT = (SELECT IdClasificacion FROM Clasificaciones WHERE Nombre = N'Parrilla');
 
-/* PorcentajeEleccion: qué parte de los que ingresan suele elegirla. Sirve para sugerir los
-   comensales de cada receta en el menú del día; las que no lo tienen se hacen para todos. */
-INSERT INTO Recetas (IdReceta, Codigo, Nombre, IdClasificacion, PorcionesBase, Activo, PorcentajeEleccion) VALUES
-(1, 'REC001', N'Ensalada César',           @Ensalada,   10, 1, NULL),
+INSERT INTO Recetas (IdReceta, Codigo, Nombre, IdClasificacion, PorcionesBase, Activo) VALUES
+(1, 'REC001', N'Ensalada César',           @Ensalada,   10, 1),
 -- Las cantidades de la sopa son de olla, no de plato: van para 10 porciones
-(2, 'REC002', N'Sopa de papas y puerros',  @Entrada,    10, 1, NULL),
-(3, 'REC003', N'Salsa blanca',             @Salsa,      10, 1, NULL),
-(4, 'REC004', N'Pollo al horno con arroz', @Principal,  10, 1, NULL),
-(5, 'REC005', N'Tarta de manzana',         @Postre,    100, 1, NULL),
+(2, 'REC002', N'Sopa de papas y puerros',  @Entrada,    10, 1),
+(3, 'REC003', N'Salsa blanca',             @Salsa,      10, 1),
+(4, 'REC004', N'Pollo al horno con arroz', @Principal,  10, 1),
+(5, 'REC005', N'Tarta de manzana',         @Postre,    100, 1),
 -- La mayonesa es una decoración: las cantidades del script viejo son para
 -- 100 porciones, no para 1 (con base 1 pedía 750 kg de zanahorias)
-(6, 'REC006', N'Mayonesa de zanahorias',   @Decoracion,100, 1, NULL),
+(6, 'REC006', N'Mayonesa de zanahorias',   @Decoracion,100, 1),
 -- Las guarniciones llevan cinco vegetales "a ojo": acá quedan en 250 g por comensal en total
--- (el cocinero usa entre 200 y 250) y las pide cerca del 30 % de los que ingresan
-(7, 'REC007', N'Vegetales asados',         @Guarnicion, 10, 1, 30),
-(8, 'REC008', N'Puré de papas',            @Guarnicion, 10, 1, 40),
-(9, 'REC009', N'Papas rústicas al horno',  @Opcional,   10, 1, 30),
--- Parrilla: porción fija por comensal (250 g de bife y 100 g de chorizo); la elige el 40 %
-(10, 'REC010', N'Parrilla mixta',          @Parrilla,   10, 1, 40);
+-- (el cocinero usa entre 200 y 250)
+(7, 'REC007', N'Vegetales asados',         @Guarnicion, 10, 1),
+(8, 'REC008', N'Puré de papas',            @Guarnicion, 10, 1),
+(9, 'REC009', N'Papas rústicas al horno',  @Opcional,   10, 1),
+-- Parrilla: porción fija por comensal (250 g de bife y 100 g de chorizo)
+(10, 'REC010', N'Parrilla mixta',          @Parrilla,   10, 1);
 SET IDENTITY_INSERT Recetas OFF;
 GO
 
