@@ -808,6 +808,9 @@ namespace RecetarioMVC.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<bool>("Fija")
+                        .HasColumnType("bit");
+
                     b.Property<int>("IdClasificacion")
                         .HasColumnType("int");
 

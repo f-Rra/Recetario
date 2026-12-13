@@ -1,0 +1,16 @@
+@model PlatoDelDia
+
+<div class="mdd-plato">
+    <span class="mdd-rotulo @(Model.Vegetariano ? "veg" : "")">@Model.Rotulo</span>
+    <b class="mdd-nombre">@Model.Nombre</b>
+    <span class="mdd-porciones"><b>@Model.Porciones</b> @(Model.Porciones == 1 ? "porción" : "porciones")</span>
+    <span class="mdd-estados">
+        <span class="mdd-estado @(Model.Entregado ? "si" : "no")">@(Model.Entregado ? "Entregado" : "No entregado")</span>
+        @if (Model.Reemplaza is not null)
+        {
+            <span class="mdd-cambio" title="Reemplaza a @Model.Reemplaza" aria-label="Reemplaza a @Model.Reemplaza">
+                <i class="bi bi-arrow-left-right"></i>
+            </span>
+        }
+    </span>
+</div>

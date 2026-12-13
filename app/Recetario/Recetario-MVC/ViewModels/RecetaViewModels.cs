@@ -77,6 +77,9 @@ public class RecetaFormViewModel
 
     [Display(Name = "Activa")]
     public bool Activo { get; set; } = true;
+
+    [Display(Name = "Sale todos los días")]
+    public bool Fija { get; set; }
 }
 
 public class RecetaDetalleViewModel

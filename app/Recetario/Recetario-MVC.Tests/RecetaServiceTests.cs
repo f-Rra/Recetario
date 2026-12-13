@@ -104,4 +104,18 @@ public class RecetaServiceTests
         Assert.False(ensalada.Completa);
         Assert.Equal("sin procedimiento", ensalada.AdvertenciaCorta);
     }
+
+    [Fact]
+    public async Task Editar_GuardaLaMarcaDeRecetaFija()
+    {
+        using var context = CrearContexto();
+        var servicio = new RecetaService(context);
+        var form = (await servicio.ObtenerFormAsync(Ensalada))!;
+        Assert.False(form.Fija);
+
+        form.Fija = true;
+        await servicio.EditarAsync(form);
+
+        Assert.True((await servicio.ObtenerFormAsync(Ensalada))!.Fija);
+    }
 }

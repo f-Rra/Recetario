@@ -1,157 +1,75 @@
-@model DashboardViewModel
+@model MenuDelDiaViewModel
 @{
-    ViewData["Title"] = "Dashboard";
-    ViewData["SinTitulo"] = true; // las tarjetas encabezan la pantalla
-    var variacion = Model.VariacionPorciones;
+    ViewData["Title"] = "Menú del día";
+    ViewData["SinTitulo"] = true; // la fecha y el título van juntos
 }
 
-@* ---------- Las cuatro tarjetas ---------- *@
-<div class="dsh-tarjetas">
-    <div class="dsh-kpi">
-        <div class="lbl">RECETAS ACTIVAS</div>
-        <div class="val">@Model.RecetasActivas</div>
-        <div class="pie">
-            @if (Model.RecetasIncompletas > 0)
-            {
-                <span class="ambar">
-                    @Model.RecetasIncompletas @(Model.RecetasIncompletas == 1 ? "incompleta" : "incompletas")
-                </span>
-            }
-            else
-            {
-                <text>todas con ingredientes y pasos</text>
-            }
-        </div>
-    </div>
-
-    <div class="dsh-kpi">
-        <div class="lbl">INGREDIENTES</div>
-        <div class="val">@Model.TotalIngredientes</div>
-        <div class="pie">@Model.IngredientesBodega bodega · @Model.IngredientesCamara cámara</div>
-    </div>
-
-    <div class="dsh-kpi">
-        <div class="lbl">PORCIONES DEL MES</div>
-        <div class="val">@Model.PorcionesDelMes.ToString("N0")</div>
-        <div class="pie">
-            @if (variacion is null)
-            {
-                <text>sin producción el mes pasado</text>
-            }
-            else if (variacion >= 0)
-            {
-                <span class="verde">+@variacion.Value.ToString("N1")% vs. el mes pasado</span>
-            }
-            else
-            {
-                <span class="rojo">@variacion.Value.ToString("N1")% vs. el mes pasado</span>
-            }
-        </div>
-    </div>
-
-    <div class="dsh-kpi">
-        <div class="lbl">BAJO EL MÍNIMO</div>
-        <div class="val">@Model.IngredientesCriticos</div>
-        <div class="pie">
-            @if (Model.IngredientesCriticos > 0)
-            {
-                <span class="rojo">@(Model.IngredientesCriticos == 1 ? "ingrediente crítico" : "ingredientes críticos")</span>
-            }
-            else
-            {
-                <text>todo por encima del mínimo</text>
-            }
-            @if (Model.IngredientesBajos > 0)
-            {
-                <text> · </text><span class="ambar">@Model.IngredientesBajos cerca</span>
-            }
-        </div>
-    </div>
+<div class="mdd-encabezado">
+    <span class="mdd-fecha">
+        <small>@Model.Fecha.ToString("MMM").TrimEnd('.').ToUpperInvariant()</small>
+        <b>@Model.Fecha.Day</b>
+    </span>
+    <h1>Menú del día</h1>
+    <span class="text-muted">
+        @Model.Recetas @(Model.Recetas == 1 ? "receta" : "recetas") · @Model.Porciones.ToString("N0") porciones
+    </span>
 </div>
 
-@* ---------- Los dos paneles ---------- *@
-<div class="dsh-paneles">
+@if (Model.Recetas == 0)
+{
     <div class="mdt-panel">
-        <h4>STOCK BAJO</h4>
-        @if (Model.StockBajo.Count == 0)
-        {
-            <p class="text-muted mb-0">Ningún ingrediente cerca del mínimo.</p>
-        }
-        else
-        {
-            @foreach (var item in Model.StockBajo)
-            {
-                <div class="dsh-fila">
-                    <span>@item.Descripcion</span>
-                    <span class="der">
-                        <span class="text-muted">
-                            @FormatoCantidad.Formatear(item.StockActual, item.Unidad) de
-                            @FormatoCantidad.Formatear(item.StockMinimo, item.Unidad)
-                        </span>
-                        @if (item.EsCritico)
-                        {
-                            <span class="badge rounded-pill badge-estado-critico">Crítico</span>
-                        }
-                        else
-                        {
-                            <span class="badge rounded-pill badge-estado-bajo">Bajo</span>
-                        }
-                    </span>
-                </div>
-            }
-        }
+        <p class="mb-0 text-muted">
+            Todavía no hay comandas para hoy. Se arman desde el
+            <a asp-controller="Menu" asp-action="Index">menú semanal</a>.
+        </p>
     </div>
+}
 
-    <div class="mdt-panel">
-        <h4>ÚLTIMAS COMANDAS</h4>
-        @if (Model.UltimasComandas.Count == 0)
-        {
-            <p class="text-muted mb-0">Todavía no se generó ninguna comanda.</p>
-        }
-        else
-        {
-            @foreach (var comanda in Model.UltimasComandas)
-            {
-                <div class="dsh-fila">
-                    <a asp-controller="Comandas" asp-action="Detalle" asp-route-id="@comanda.IdComanda"
-                       class="enlace">@comanda.Receta</a>
-                    <span class="der text-muted">
-                        @comanda.Porciones @(comanda.Porciones == 1 ? "porción" : "porciones")
-                        · @comanda.Fecha.ToString("dd/MM")
-                    </span>
-                </div>
-            }
-        }
-    </div>
-</div>
-
-@* ---------- El registro de actividad ---------- *@
-<div class="mdt-panel">
-    <h4>ACTIVIDAD</h4>
-    @if (Model.Actividad.Count == 0)
+<div class="mdd-grilla">
+    @foreach (var tarjeta in Model.Tarjetas)
     {
-        <p class="text-muted mb-0">Sin movimientos todavía.</p>
-    }
-    else
-    {
-        @foreach (var dia in Model.Actividad.GroupBy(a => a.Fecha))
-        {
-            <div class="dsh-dia">@dia.Key.ToString("dddd d 'de' MMMM").ToUpperInvariant()</div>
-            <div class="dsh-feed">
-                @foreach (var item in dia)
+        <section class="mdd-tarjeta">
+            <h2>@tarjeta.Titulo</h2>
+            <div class="mdd-columnas">
+                @foreach (var plato in tarjeta.Platos)
                 {
-                    <div class="item @item.Tipo">
-                        <div class="cab">
-                            <b>@item.Titulo</b>
-                            @if (item.Hora is not null)
-                            {
-                                <span class="hora">@item.Hora.Value.ToString("HH:mm")</span>
-                            }
-                        </div>
-                        <div class="text-muted">@item.Detalle</div>
-                    </div>
+                    <partial name="_Plato" model="plato" />
                 }
             </div>
-        }
+        </section>
+    }
+</div>
+
+<div class="mdd-grilla">
+    @foreach (var sector in Model.Sectores)
+    {
+        <section class="mdd-tarjeta">
+            <h2>@sector.Titulo</h2>
+            @if (sector.Fijas.Count > 0)
+            {
+                <h3>Fijas</h3>
+                <ul class="mdd-tira">
+                    @foreach (var plato in sector.Fijas)
+                    {
+                        var estado = plato.Entregado ? "Entregado" : "No entregado";
+                        <li>
+                            @plato.Nombre <b>@plato.Porciones</b>
+                            <i class="bi @(plato.Entregado ? "bi-check-circle-fill si" : "bi-x-circle-fill no")"
+                               role="img" aria-label="@estado" title="@estado"></i>
+                        </li>
+                    }
+                </ul>
+            }
+            @if (sector.Elaboradas.Count > 0)
+            {
+                <h3>Elaboradas</h3>
+                <div class="mdd-columnas">
+                    @foreach (var plato in sector.Elaboradas)
+                    {
+                        <partial name="_Plato" model="plato" />
+                    }
+                </div>
+            }
+        </section>
     }
 </div>

@@ -2265,3 +2265,42 @@ td.num + td {
   margin-top: 6px;
   text-transform: none;
 }
+
+/* ============ Inicio: el menú del día ============ */
+/* Pensado para verse entero, sin bajar, en una pantalla de 1366 x 650 */
+
+.mdd-encabezado { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; font-size: .85rem; }
+.mdd-encabezado h1 { font-size: 1.3rem; font-weight: 600; margin: 0; color: var(--sx-azul-oscuro); }
+.mdd-fecha { width: 44px; overflow: hidden; text-align: center; background: #fff; border: 1px solid #DCE7EF; border-radius: 10px; }
+.mdd-fecha small { display: block; background: var(--sx-rojo); color: #fff; font-size: .62rem; font-weight: 700; }
+.mdd-fecha b { display: block; font-size: 1.05rem; line-height: 1.4; }
+
+.mdd-grilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.mdd-tarjeta { background: #fff; border: 1px solid #DCE7EF; border-radius: 14px; padding-top: 4px; display: flex; flex-direction: column; }
+.mdd-tarjeta h2 { font-size: .85rem; font-weight: 600; color: var(--sx-azul); text-align: center; margin: 0; }
+.mdd-tarjeta h3 { font-size: .72rem; font-weight: 600; color: var(--sx-gris-suave); text-align: center; margin: 0; padding-top: 4px; }
+.mdd-columnas { flex: 1; display: flex; flex-wrap: wrap; }
+
+.mdd-plato { flex: 1 1 0; min-width: 105px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 4px 6px 8px; line-height: 1.2; }
+.mdd-plato + .mdd-plato { border-left: 1px solid #E4EDF3; }
+.mdd-rotulo { min-height: 1em; font-size: .72rem; font-weight: 600; color: var(--sx-azul); }
+.mdd-rotulo.veg { color: #146C40; }
+.mdd-nombre { font-size: .92rem; font-weight: 600; color: var(--sx-azul-oscuro); }
+.mdd-porciones { font-size: .76rem; color: var(--sx-gris-suave); }
+.mdd-porciones b { font-size: .95rem; color: var(--sx-azul); }
+.mdd-estados { display: flex; align-items: center; gap: 6px; }
+.mdd-estado { font-size: .7rem; font-weight: 600; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.mdd-estado.si { background: rgba(30, 138, 84, .12); color: #146C40; }
+.mdd-estado.no { background: rgba(224, 24, 32, .11); color: #B0121A; }
+.mdd-cambio { font-size: .75rem; color: var(--sx-azul-oscuro); background: var(--sx-celeste-claro); border-radius: 999px; padding: 0 6px; }
+
+/* Las fijas: una tira, con el estado en un icono */
+.mdd-tira { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 4px; list-style: none; margin: 0; padding: 8px 4px 12px; }
+.mdd-tira li { display: flex; align-items: center; gap: 3px; background: var(--sx-celeste-claro); border-radius: 999px; padding: 3px 3px 3px 7px; font-size: .72rem; font-weight: 600; color: var(--sx-azul-oscuro); }
+.mdd-tira b { color: var(--sx-azul); }
+.mdd-tira i { font-size: 1.15rem; line-height: 1; }
+.mdd-tira i.si { color: #1E8A54; }
+.mdd-tira i.no { color: var(--sx-rojo); }
+.mdd-tira + h3 { border-top: 1px solid #E4EDF3; }
+
+@media (max-width: 1000px) { .mdd-grilla { grid-template-columns: minmax(0, 1fr); } }
