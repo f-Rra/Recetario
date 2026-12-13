@@ -11,6 +11,7 @@ Sistema de recetas, stock y comandas para cocina. Nació como trabajo práctico 
 ## Funcionalidades
 
 - **Recetas** con sus ingredientes (cantidad neta, rendimiento y bruta) y el procedimiento paso a paso.
+- **Menú del día**: el inicio del administrador muestra lo que se cocina hoy, con las porciones de cada plato y si la bodega ya lo entregó. En ensaladas y pastelería separa las recetas fijas, que salen todos los días, de las elaboradas.
 - **Comandas con su recorrido**: se elige la receta y las porciones, se pueden sustituir, sumar o sacar ingredientes, y la comanda sale en PDF, una hoja por receta. Se arma el día anterior, queda pendiente de entrega (y se puede anular) y pasa a entregada cuando la bodega entrega la mercadería.
 - **Menú semanal**: la planilla de la cocina pasa al sistema, de lunes a viernes y con sus filas. Se copia de una semana a otra, y la comanda de cualquier día se arma desde ahí. Con el stock y lo que se espera recibir, avisa qué se acaba en la semana, desde qué día y cuándo suele llegar el proveedor de ese ingrediente. Si hay que cambiar un plato, el reemplazo queda registrado y se arma la lista de cambios de la semana para avisarle a planificación. Al terminar el servicio, el encargado anota cuántas porciones sobraron de cada plato.
 - **Sectores y responsables**: la cocina se organiza por sectores (entrada, plato principal, guarnición, parrilla…) y una persona puede cubrir varios. Al armar la comanda se puede cambiar quién hace cada receta.
@@ -20,7 +21,7 @@ Sistema de recetas, stock y comandas para cocina. Nació como trabajo práctico 
 - **Envases cerrados**: un ingrediente puede tener su tamaño de envase (un pan rallado de 5 kg); si se piden 1,5 kg, se propone entregar el envase entero.
 - **Sobrantes en la cocina**: lo que se entrega de más queda anotado en pastelería o en la estantería, se avisa en la próxima entrega y se marca cuando se usa o se tira.
 - **Ingreso de mercadería**: se carga lo que se espera recibir de cada proveedor y el bodeguero lo controla desde el celular. Al stock entra lo que llegó de verdad, y las diferencias quedan señaladas.
-- **Stock auditado**: cada entrada, salida o ajuste queda como un movimiento con usuario y fecha, y el dashboard avisa qué ingredientes están por agotarse.
+- **Stock auditado**: cada entrada, salida o ajuste queda como un movimiento con usuario y fecha, y la pantalla de resumen avisa qué ingredientes están por agotarse.
 - **Inventario con diferencias**: al contar se muestra primero cuánto falta o sobra de cada ingrediente, se puede bajar a Excel y recién al confirmar se ajusta el stock.
 - **Ingredientes** con su depósito, su stock y su mínimo, y las recetas donde se usan.
 - **Tres perfiles**: administrador, cocina y bodeguero, con permisos distintos. El bodeguero solo ve sus pantallas de entrega, recepción y sobrantes.
@@ -32,7 +33,7 @@ Una copia local con datos de demostración.
 | | | |
 |---|---|---|
 | <img src="docs/capturas/01-dashboard.png" width="200"> | <img src="docs/capturas/07-comandera.png" width="200"> | <img src="docs/capturas/03-receta.png" width="200"> |
-| Dashboard con métricas y actividad de stock | Comandera: escala a las porciones y arma la comanda | Receta con su procedimiento paso a paso |
+| Resumen con métricas y actividad de stock | Comandera: escala a las porciones y arma la comanda | Receta con su procedimiento paso a paso |
 | <img src="docs/capturas/02-ingredientes.png" width="200"> | <img src="docs/capturas/05-stock.png" width="200"> | <img src="docs/capturas/06-historial-comandas.png" width="200"> |
 | Ingredientes con su stock | Movimientos de stock, filtrables y auditados | Historial de comandas |
 
@@ -66,6 +67,7 @@ erDiagram
         string Codigo
         string Nombre
         int PorcionesBase
+        bool Fija "sale todos los días"
     }
     INGREDIENTE {
         string Descripcion
@@ -151,7 +153,7 @@ El porqué de cada una está en [`docs/decisiones-tecnicas.md`](docs/decisiones-
 
 ## Tests y CI
 
-369 tests de xUnit sobre comandas, menú semanal, entregas, sobrantes, ingresos, envases, inventario, stock (incluida la concurrencia), dashboard, el manejo de la hora, los permisos de cada pantalla y la generación de los PDF. Corren en cada push con GitHub Actions.
+376 tests de xUnit sobre comandas, menú semanal, menú del día, entregas, sobrantes, ingresos, envases, inventario, stock (incluida la concurrencia), resumen, el manejo de la hora, los permisos de cada pantalla y la generación de los PDF. Corren en cada push con GitHub Actions.
 
 ## Autor
 

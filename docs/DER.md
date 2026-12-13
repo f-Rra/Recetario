@@ -182,6 +182,7 @@ erDiagram
         int IdClasificacion FK
         nvarchar(100) Nombre
         int PorcionesBase
+        bit Fija "sale todos los días"
     }
     SOBRANTE {
         int IdSobrante PK
