@@ -8,7 +8,7 @@ Dos personas moviendo el stock a la vez no pueden dejarlo mal. Al entregar, el s
 
 Antes el stock bajaba al generar la comanda. En la cocina real la mercadería sale de la bodega después, y no siempre es lo calculado, así que la comanda queda **pendiente** hasta que se entrega. Recién ahí se descuenta el stock, y por lo que se entregó de verdad (`CantidadEntregada`), no por lo pedido. Una entrega en cero no deja movimiento, y si no alcanza el stock de algún ingrediente no cambia nada y se informan los faltantes. Generar una comanda no se bloquea por falta de stock: la comandera solo avisa.
 
-La primera versión tenía además un paso de confirmación a la mañana, con los comensales que habían ingresado. Se sacó porque en la operación real no se usa: la comanda se arma el día anterior con la proyección y no se espera nada más. Por eso lleva la fecha en que se cocina (por defecto, el próximo día hábil) y, si se armó mal, se anula y se vuelve a hacer. El estado es un token de concurrencia para que no se pueda borrar una comanda mientras otra persona la entrega.
+La primera versión tenía además un paso de confirmación a la mañana, con los comensales que habían ingresado. Se sacó porque en la operación real no se usa: la comanda se arma el día anterior y no se espera nada más. Por eso lleva la fecha en que se cocina (por defecto, el próximo día hábil) y, si se armó mal, se anula y se vuelve a hacer. El estado es un token de concurrencia para que no se pueda borrar una comanda mientras otra persona la entrega.
 
 Las comandas anteriores a las entregas se migraron como entregadas, con lo pedido como entregado, porque para el sistema ya habían descontado.
 
@@ -30,11 +30,11 @@ La idea inicial era llevar stock por ubicación (bodega, cámara, pastelería, e
 
 ## El menú semanal repite la planilla, y la comanda sale de ahí
 
-Se guarda como la planilla: cada receta en su día y su fila, y una celda puede tener varios platos. No guarda comensales por plato: eso sale de la proyección del día y del porcentaje de elección de cada receta, que ya se calcula al armar la comanda. «Armar comanda» no genera nada por su cuenta: lleva las recetas a la comandera, con la fecha elegida, para revisarlas (quién las hace, sustituciones) antes de generar. Como los menús se alternan en el mes, una semana se copia a otra vacía. Las fechas viajan en las direcciones como año-mes-día, porque `07/12` se lee distinto según quién lo interprete.
+Se guarda como la planilla: cada receta en su día y su fila, y una celda puede tener varios platos. No guarda cantidades por plato: salen del historial al armar la comanda. «Armar comanda» no genera nada por su cuenta: lleva las recetas a la comandera, con la fecha elegida, para revisarlas (quién las hace, sustituciones) antes de generar. Como los menús se alternan en el mes, una semana se copia a otra vacía. Las fechas viajan en las direcciones como año-mes-día, porque `07/12` se lee distinto según quién lo interprete.
 
 ## Los faltantes se calculan día por día, con lo que ya está armado
 
-Para saber si el menú de la semana alcanza no sirve comparar el total con el stock: un ingreso que llega el miércoles no ayuda a un plato del martes. Se recorre la semana en orden, sumando a la mañana de cada día lo que se espera recibir y restando lo que piden los platos; el primer día con saldo negativo es el «desde». Para no contar dos veces, una comanda ya armada reemplaza al plato del menú: la pendiente cuenta (su stock todavía no bajó) y la entregada no (ya bajó). Si no hay un ingreso cargado, se muestra cuándo suele llegar el proveedor del ingrediente (su rubro: verdulería lunes y miércoles, secos martes y jueves; carnes y congelados no tienen día fijo, así que ahí no se promete fecha). La proyección de comensales es una sola para todos los días, porque hoy no se conoce con anticipación; cuando haya una por día, entra en el mismo cálculo.
+Para saber si el menú de la semana alcanza no sirve comparar el total con el stock: un ingreso que llega el miércoles no ayuda a un plato del martes. Se recorre la semana en orden, sumando a la mañana de cada día lo que se espera recibir y restando lo que piden los platos; el primer día con saldo negativo es el «desde». Para no contar dos veces, una comanda ya armada reemplaza al plato del menú: la pendiente cuenta (su stock todavía no bajó) y la entregada no (ya bajó). Si no hay un ingreso cargado, se muestra cuándo suele llegar el proveedor del ingrediente (su rubro: verdulería lunes y miércoles, secos martes y jueves; carnes y congelados no tienen día fijo, así que ahí no se promete fecha). Las porciones de cada plato son las de su comanda si ya está armada, y si no, las de la última vez en un día parecido; los platos que no tienen ninguna se listan aparte en lugar de inventarles un número.
 
 ## El inventario muestra las diferencias antes de ajustar
 
@@ -50,13 +50,19 @@ Un servidor en la nube corre en UTC, tres horas adelantado. Toda la aplicación 
 
 ## La lógica en servicios
 
-La lógica de negocio vive en `Services/`, con interfaces e inyección de dependencias; los controladores son delgados. Los servicios críticos (comandas y stock) están cubiertos por tests. Son **374** en total, corren en cada push y, entre otras cosas, verifican paridad con el sistema original, el recorrido de las entregas y de los ingresos, los permisos de cada pantalla y que los PDF se dibujen.
+La lógica de negocio vive en `Services/`, con interfaces e inyección de dependencias; los controladores son delgados. Los servicios críticos (comandas y stock) están cubiertos por tests. Son **369** en total, corren en cada push y, entre otras cosas, verifican paridad con el sistema original, el recorrido de las entregas y de los ingresos, los permisos de cada pantalla y que los PDF se dibujen.
 
-## Sectores y comensales como en una cocina de catering
+## Sectores y porciones como en una cocina de catering
 
 El modelo sigue cómo se trabaja de verdad. Una persona puede cubrir varios sectores (el cocinero del plato principal tiene ayudantes que hacen las guarniciones y los opcionales), así que la relación es de muchos a muchos, con la tabla `PersonasSectores`. La migración copia lo que ya había antes de borrar la columna vieja, y se probó hacia arriba y hacia abajo con datos.
 
-Al armar la comanda se puede cambiar quién hace cada receta (por defecto, el primero que cubre su sector) y para cuántos comensales. No todos eligen todo, así que cada receta tiene su estimado; si no se carga, se sugiere la parte que suele elegirla (`PorcentajeEleccion`) de la proyección, redondeada para arriba. Ese estimado define las cantidades, el stock que se descuenta, la revisión de faltantes y las porciones guardadas en la comanda.
+Al armar la comanda se puede cambiar quién hace cada receta (por defecto, el primero que cubre su sector) y cuántas porciones son.
+
+## Las porciones salen del historial, no de una cuenta
+
+La primera idea fue la habitual: una proyección de comensales y, por receta, qué porcentaje la elige. Se descartó al ver cómo trabaja la cocina: quienes cocinan saben cuántas porciones salen de cada plato según el día, casi sin error, y lo que molestaba del sistema actual era justamente que calculaba cantidades a partir de la proyección. Ahora la comanda propone lo que se hizo la última vez en un día parecido (lunes y miércoles son los de más gente, martes y jueves los de home office, y el viernes va aparte por los invitados), con lo que sobró aquella vez para decidir si ajustar.
+
+Si una receta nunca se hizo en un día parecido, el casillero queda vacío y no se puede generar hasta completarlo: completar con el número de otro tipo de día haría pasar 600 porciones por 450 sin que se note. Ese otro número se muestra como referencia.
 
 ## Sin claves en el repositorio
 

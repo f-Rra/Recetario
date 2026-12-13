@@ -182,7 +182,6 @@ erDiagram
         int IdClasificacion FK
         nvarchar(100) Nombre
         int PorcionesBase
-        int PorcentajeEleccion "nulo, de 1 a 100: qué parte de los comensales la suele elegir"
     }
     SOBRANTE {
         int IdSobrante PK
@@ -222,7 +221,6 @@ erDiagram
 | Token de concurrencia en `FechaControl` | `INGRESO` | Un ingreso no se controla dos veces ni se borra mientras se controla |
 | `CHECK (Cantidad > 0)`, `CHECK (Lugar IN (1, 2))` y `CHECK (Cierre IN (1, 2))` | `SOBRANTE` | Solo se anota lo que sobró, en uno de los dos lugares |
 | `CHECK (Rendimiento > 0 AND Rendimiento <= 100)` | `INGREDIENTE_RECETA` | El rendimiento es un porcentaje |
-| `CHECK (PorcentajeEleccion IS NULL OR PorcentajeEleccion BETWEEN 1 AND 100)` | `RECETA` | Es un porcentaje, o no se sabe |
 | Token de concurrencia en `StockActual` | `INGREDIENTE` | Si dos entregas o ingresos tocan el stock a la vez, EF lo detecta y reintenta |
 | Token de concurrencia en `Estado` | `COMANDA` | No se puede anular una comanda que se está entregando |
 | Claves foráneas con `ON DELETE RESTRICT` | Todas, salvo las de abajo | La base no deja borrar algo que tiene historial |
