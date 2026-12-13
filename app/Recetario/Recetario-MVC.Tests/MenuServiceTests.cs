@@ -372,7 +372,10 @@ public class MenuServiceTests
         var cambio = Assert.Single(semana.Cambios);
         Assert.Equal(("Ensalada César", "Ñoquis", "cocina@recetario.local"), (cambio.Anterior, cambio.Nueva, cambio.Usuario));
         Assert.Equal(new DateOnly(2026, 3, 9), semana.Lunes);
+        // Con la máquina en inglés, como la del CI, el texto tiene que salir igual en castellano
+        System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("en-US");
         var lineas = semana.Texto().Split('\n');
+        Assert.Equal("Cambios de menú · semana del 9 de marzo", lineas[0]);
         Assert.Contains("Miércoles 11/3", lineas);
         Assert.Contains("- Entrada: Ensalada César → Ñoquis (no llegó la lechuga)", lineas);
     }

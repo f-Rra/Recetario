@@ -1,4 +1,5 @@
-﻿using RecetarioMVC.Helpers;
+﻿using System.Globalization;
+using RecetarioMVC.Helpers;
 using RecetarioMVC.Models;
 
 namespace RecetarioMVC.ViewModels;
@@ -47,11 +48,14 @@ public class MenuCambiosViewModel
         if (Cambios.Count == 0)
             return string.Empty;
 
-        var lineas = new List<string> { $"Cambios de menú · semana del {Lunes:d 'de' MMMM}" };
+        // Los nombres de días y meses van en castellano sin depender del idioma de la máquina
+        var cultura = CultureInfo.GetCultureInfo("es-AR");
+        var lineas = new List<string> { $"Cambios de menú · semana del {Lunes.ToString("d 'de' MMMM", cultura)}" };
         foreach (var dia in Cambios.GroupBy(c => c.Fecha))
         {
             lineas.Add(string.Empty);
-            lineas.Add(char.ToUpper(dia.Key.ToString("dddd d/M")[0]) + dia.Key.ToString("dddd d/M")[1..]);
+            var fecha = dia.Key.ToString("dddd d/M", cultura);
+            lineas.Add(char.ToUpper(fecha[0], cultura) + fecha[1..]);
             foreach (var c in dia)
                 lineas.Add($"- {NombreFila.De(c.Fila)}: {c.Anterior} → {c.Nueva}" + (c.Motivo is null ? "" : $" ({c.Motivo})"));
         }
