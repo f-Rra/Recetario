@@ -202,5 +202,15 @@ public class FaltantesServiceTests
 
         Assert.Null(Assert.Single((await Servicio(context).CalcularAsync(Lunes)).Faltantes).Habitual);
     }
-}
 
+    [Fact]
+    public async Task MarcaLosPlatosDesdeElDiaEnQueNoAlcanza()
+    {
+        using var context = CrearContexto(stock: 4m);
+        MenuEn(context, 0, 1);   // el lunes alcanza; el martes ya no
+
+        var resultado = await Servicio(context).CalcularAsync(Lunes);
+
+        Assert.Equal((Dia(1), Ensalada), Assert.Single(resultado.Afectados));
+    }
+}

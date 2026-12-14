@@ -11,6 +11,11 @@ public class MenuSemanaViewModel
     public List<MenuDia> Dias { get; set; } = new();
     public List<MenuRecetaOpcion> Recetas { get; set; } = new();
 
+    /// <summary>Las ensaladas que salen todos los días: no se cargan en el menú.</summary>
+    public List<MenuRecetaOpcion> EnsaladasFijas { get; set; } = new();
+
+    public List<MenuRecetaOpcion> PostresFijos { get; set; } = new();
+
     public bool Vacia => Dias.All(d => d.Platos.Count == 0);
 }
 
@@ -26,6 +31,12 @@ public class MenuPlato
     public FilaMenu Fila { get; set; }
     public int IdReceta { get; set; }
     public string Receta { get; set; } = string.Empty;
+
+    /// <summary>No alcanza la mercadería para cocinarlo ese día.</summary>
+    public bool Falta { get; set; }
+
+    /// <summary>El plato que estaba antes en su lugar, si se cambió.</summary>
+    public string? Anterior { get; set; }
 }
 
 /// <summary>Lo que se puede elegir para un casillero: las recetas activas, por sector.</summary>
@@ -83,3 +94,6 @@ public class MenuReemplazoViewModel
     public string Actual { get; set; } = string.Empty;
     public List<MenuRecetaOpcion> Recetas { get; set; } = new();
 }
+
+/// <summary>Un lugar de la grilla: el plato que hay, o el hueco para sumar uno.</summary>
+public record CasilleroMenu(MenuPlato? Plato, DateOnly Fecha, FilaMenu Fila, bool DeHoyEnAdelante);

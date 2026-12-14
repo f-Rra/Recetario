@@ -10,6 +10,9 @@ public class FaltantesSemanaViewModel
     /// <summary>Cuántos platos del menú se tuvieron en cuenta.</summary>
     public int Platos { get; set; }
 
+    /// <summary>Los platos que usan algo que para su día ya no alcanza.</summary>
+    public HashSet<(DateOnly Fecha, int IdReceta)> Afectados { get; set; } = new();
+
     /// <summary>Los que no entraron en la cuenta porque no se sabe cuántas porciones son.</summary>
     public List<PlatoSinCantidad> SinCantidad { get; set; } = new();
 }

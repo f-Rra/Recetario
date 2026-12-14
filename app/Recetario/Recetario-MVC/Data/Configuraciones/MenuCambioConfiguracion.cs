@@ -8,7 +8,7 @@ public class MenuCambioConfiguracion : IEntityTypeConfiguration<MenuCambio>
 {
     public void Configure(EntityTypeBuilder<MenuCambio> builder)
     {
-        builder.ToTable("MenuCambios", t => t.HasCheckConstraint("CK_MenuCambios_Fila", "Fila IN (1, 2, 3, 4, 5, 6)"));
+        builder.ToTable("MenuCambios", t => t.HasCheckConstraint("CK_MenuCambios_Fila", "Fila IN (1, 2, 3, 4, 5, 6, 7, 8, 9)"));
         builder.HasKey(c => c.IdMenuCambio);
         builder.Property(c => c.Motivo).HasMaxLength(200);
 

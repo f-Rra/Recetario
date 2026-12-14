@@ -579,7 +579,7 @@ namespace RecetarioMVC.Migrations
 
                     b.ToTable("MenuCambios", null, t =>
                         {
-                            t.HasCheckConstraint("CK_MenuCambios_Fila", "Fila IN (1, 2, 3, 4, 5, 6)");
+                            t.HasCheckConstraint("CK_MenuCambios_Fila", "Fila IN (1, 2, 3, 4, 5, 6, 7, 8, 9)");
                         });
                 });
 
@@ -609,7 +609,7 @@ namespace RecetarioMVC.Migrations
 
                     b.ToTable("MenuItems", null, t =>
                         {
-                            t.HasCheckConstraint("CK_MenuItems_Fila", "Fila IN (1, 2, 3, 4, 5, 6)");
+                            t.HasCheckConstraint("CK_MenuItems_Fila", "Fila IN (1, 2, 3, 4, 5, 6, 7, 8, 9)");
                         });
                 });
 

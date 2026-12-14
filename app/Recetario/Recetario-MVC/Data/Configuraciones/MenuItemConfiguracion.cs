@@ -8,7 +8,7 @@ public class MenuItemConfiguracion : IEntityTypeConfiguration<MenuItem>
 {
     public void Configure(EntityTypeBuilder<MenuItem> builder)
     {
-        builder.ToTable("MenuItems", t => t.HasCheckConstraint("CK_MenuItems_Fila", "Fila IN (1, 2, 3, 4, 5, 6)"));
+        builder.ToTable("MenuItems", t => t.HasCheckConstraint("CK_MenuItems_Fila", "Fila IN (1, 2, 3, 4, 5, 6, 7, 8, 9)"));
         builder.HasKey(m => m.IdMenuItem);
 
         // Una receta va una sola vez por día; además es lo que busca la semana

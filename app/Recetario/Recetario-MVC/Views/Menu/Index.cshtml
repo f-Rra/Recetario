@@ -1,40 +1,72 @@
+@using System.Globalization
 @model MenuSemanaViewModel
 @{
     ViewData["Title"] = "Menú semanal";
     ViewData["SinTitulo"] = true;
     var hoy = (DateOnly)ViewData["Hoy"]!;
-    var filas = Enum.GetValues<FilaMenu>();
+    var semanaActual = (DateOnly)ViewData["SemanaActual"]!;
+    var viernes = Model.Lunes.AddDays(4);
+    var rango = Model.Lunes.Month == viernes.Month
+        ? $"{Model.Lunes.Day} al {viernes:d 'de' MMMM}"
+        : $"{Model.Lunes:d 'de' MMMM} al {viernes:d 'de' MMMM}";
+    var elegido = Model.Dias.Any(d => d.Fecha == hoy) ? hoy : Model.Lunes;
+    var columna = elegido.DayNumber - Model.Lunes.DayNumber;
+
+    string Dia(DateOnly fecha) =>
+        CultureInfo.CurrentCulture.TextInfo.ToTitleCase(fecha.ToString("dddd")) + " " + fecha.Day;
+
+    // Los bloques de cada pestaña y cuántos casilleros tiene cada fila como mínimo
+    var menu = new (string Titulo, (FilaMenu Fila, int Minimo)[] Filas)[]
+    {
+        ("Entradas", [(FilaMenu.Entrada, 2)]),
+        ("Plato principal", [(FilaMenu.PlatoPrincipal, 1), (FilaMenu.Guarnicion, 1)]),
+        ("Parrilla", [(FilaMenu.Parrilla, 2)]),
+        ("Opcionales", [(FilaMenu.Vegetariano, 1), (FilaMenu.Opcion, 1), (FilaMenu.Salsa, 1)])
+    };
+    var partes = new (string Id, string Titulo, FilaMenu? Elaboradas, List<MenuRecetaOpcion> Fijas)[]
+    {
+        ("menu", "Menú", null, []),
+        ("ensaladas", "Ensaladas", FilaMenu.Ensalada, Model.EnsaladasFijas),
+        ("postres", "Postres", FilaMenu.Postre, Model.PostresFijos)
+    };
+
+    int Cantidad(FilaMenu fila, int minimo) =>
+        Math.Max(minimo, Model.Dias.Max(d => d.Platos.Count(p => p.Fila == fila)));
+
+    CasilleroMenu Casillero(MenuDia dia, FilaMenu fila, int i) =>
+        new(dia.Platos.Where(p => p.Fila == fila).ElementAtOrDefault(i), dia.Fecha, fila, dia.Fecha >= hoy);
 }
 
-<div class="mnu-cabecera">
-    <div class="mnu-semana">
-        <a asp-action="Index" asp-route-semana="@Model.Lunes.AddDays(-7).ToString("yyyy-MM-dd")" class="btn btn-outline-secondary btn-sm" title="Semana anterior">
-            <i class="bi bi-chevron-left"></i>
-        </a>
-        <h1>Semana del @Model.Lunes.ToString("d 'de' MMMM")</h1>
-        <a asp-action="Index" asp-route-semana="@Model.Lunes.AddDays(7).ToString("yyyy-MM-dd")" class="btn btn-outline-secondary btn-sm" title="Semana siguiente">
-            <i class="bi bi-chevron-right"></i>
-        </a>
-        @if (Model.Lunes != (DateOnly)ViewData["SemanaActual"]!)
-        {
-            <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Esta semana</a>
-        }
+<div class="sem">
+    <div class="sem-cabecera">
+        <div class="sem-titulo">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="3" width="20" height="26" rx="3" /><path class="sem-rojo" d="M6 9h20" /><path d="M11 16h10M11 20h10M11 24h6" /></svg>
+            <h1>Menú semanal</h1>
+            <span class="sem-rango">
+                <a asp-action="Index" asp-route-semana="@Model.Lunes.AddDays(-7).ToString("yyyy-MM-dd")" title="Semana anterior" aria-label="Semana anterior"><i class="bi bi-chevron-left"></i></a>
+                @rango
+                <a asp-action="Index" asp-route-semana="@Model.Lunes.AddDays(7).ToString("yyyy-MM-dd")" title="Semana siguiente" aria-label="Semana siguiente"><i class="bi bi-chevron-right"></i></a>
+                @if (Model.Lunes != semanaActual)
+                {
+                    <a asp-action="Index" class="sem-volver">Esta semana</a>
+                }
+            </span>
+        </div>
+        <div class="sem-pestanas" role="tablist">
+            @foreach (var parte in partes)
+            {
+                <button type="button" role="tab" data-parte="@parte.Id" aria-selected="@(parte.Id == "menu" ? "true" : "false")">@parte.Titulo</button>
+            }
+        </div>
+        <button type="button" class="btn btn-primary btn-sm sem-imprimir" data-imprimir>
+            <i class="bi bi-printer"></i> Imprimir semana
+        </button>
     </div>
-
-    <a asp-action="Faltantes" asp-route-semana="@Model.Lunes.ToString("yyyy-MM-dd")"
-       class="btn btn-outline-primary btn-sm rounded-pill px-3">
-        <i class="bi bi-exclamation-triangle"></i> Faltantes de la semana
-    </a>
-
-    <a asp-action="Cambios" asp-route-semana="@Model.Lunes.ToString("yyyy-MM-dd")"
-       class="btn btn-outline-primary btn-sm rounded-pill px-3">
-        <i class="bi bi-arrow-left-right"></i> Cambios de la semana
-    </a>
 
     @* Los menús se alternan en el mes: se carga uno y se repite *@
     @if (Model.Vacia)
     {
-        <form asp-action="Copiar" method="post" class="mnu-copiar">
+        <form asp-action="Copiar" method="post" class="sem-copiar">
             <input type="hidden" name="semana" value="@Model.Lunes.ToString("yyyy-MM-dd")" />
             <label for="origen">Copiar el menú de la semana del</label>
             <input type="date" id="origen" name="origen" class="form-control form-control-sm" required
@@ -42,72 +74,191 @@
             <button type="submit" class="btn btn-outline-primary btn-sm rounded-pill px-3">Copiar</button>
         </form>
     }
-</div>
 
-<div class="mnu-tabla-envoltura">
-    <table class="mnu-tabla">
-        <thead>
-            <tr>
-                <th></th>
-                @foreach (var dia in Model.Dias)
-                {
-                    <th class="@(dia.Fecha == hoy ? "hoy" : "")">
-                        @dia.Fecha.ToString("dddd d/M")
-                        @* Del día de hoy en adelante, con lo que haya cargado: pasa a la comandera *@
-                        @if (dia.Fecha >= hoy && dia.Platos.Count > 0)
-                        {
-                            <form asp-action="ArmarComanda" method="post" class="mnu-armar">
-                                <input type="hidden" name="fecha" value="@dia.Fecha.ToString("yyyy-MM-dd")" />
-                                <button type="submit" class="btn btn-primary btn-sm">Armar comanda</button>
-                            </form>
-                        }
-                    </th>
-                }
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var fila in filas)
-            {
-                <tr>
-                    <th scope="row">@NombreFila.De(fila)</th>
+    <div class="sem-rodillo">
+        @foreach (var parte in partes)
+        {
+            <section class="sem-grilla" data-grilla="@parte.Id" hidden="@(parte.Id != "menu")" style="--columna: @columna">
+                <div class="sem-fila sem-dias">
                     @foreach (var dia in Model.Dias)
                     {
-                        <td>
-                            @foreach (var plato in dia.Platos.Where(p => p.Fila == fila))
+                        <div class="@(dia.Fecha == elegido ? "elegido" : "")" data-dia="@dia.Fecha.ToString("yyyy-MM-dd")">
+                            <button type="button" class="sem-dia">@Dia(dia.Fecha)</button>
+                            @* Del día de hoy en adelante, con lo que haya cargado: pasa a la comandera *@
+                            @if (dia.Fecha >= hoy && dia.Platos.Count > 0)
                             {
-                                <form asp-action="Quitar" asp-route-id="@plato.IdMenuItem" method="post" class="mnu-plato">
-                                    <input type="hidden" name="semana" value="@Model.Lunes.ToString("yyyy-MM-dd")" />
-                                    <span>@plato.Receta</span>
-                                    @* Solo de hoy en adelante: lo anterior ya se cocinó *@
-                                    @if (dia.Fecha >= hoy)
-                                    {
-                                        <a asp-action="Reemplazar" asp-route-id="@plato.IdMenuItem" class="mnu-cambiar"
-                                           title="Cambiar @plato.Receta por otro plato" aria-label="Cambiar @plato.Receta por otro plato"><i class="bi bi-arrow-left-right"></i></a>
-                                    }
-                                    <button type="submit" title="Quitar @plato.Receta" aria-label="Quitar @plato.Receta"><i class="bi bi-x"></i></button>
+                                <form asp-action="ArmarComanda" method="post">
+                                    <input type="hidden" name="fecha" value="@dia.Fecha.ToString("yyyy-MM-dd")" />
+                                    <button type="submit" class="sem-armar" title="Armar la comanda del @Dia(dia.Fecha)" aria-label="Armar la comanda del @Dia(dia.Fecha)"><i class="bi bi-clipboard-plus"></i></button>
                                 </form>
                             }
-                            <form asp-action="Agregar" method="post" class="mnu-agregar">
-                                <input type="hidden" name="fecha" value="@dia.Fecha.ToString("yyyy-MM-dd")" />
-                                <input type="hidden" name="fila" value="@((int)fila)" />
-                                <select name="idReceta" class="form-select form-select-sm" onchange="this.form.submit()"
-                                        aria-label="Agregar a @NombreFila.De(fila) del @dia.Fecha.ToString("dddd")">
-                                    <option value="">+ Agregar</option>
-                                    @foreach (var sector in Model.Recetas.GroupBy(r => r.Sector))
-                                    {
-                                        <optgroup label="@sector.Key">
-                                            @foreach (var receta in sector)
-                                            {
-                                                <option value="@receta.IdReceta">@receta.Nombre</option>
-                                            }
-                                        </optgroup>
-                                    }
-                                </select>
-                            </form>
-                        </td>
+                        </div>
                     }
-                </tr>
-            }
-        </tbody>
-    </table>
+                </div>
+
+                @if (parte.Elaboradas is null)
+                {
+                    foreach (var bloque in menu)
+                    {
+                        <h2>@bloque.Titulo</h2>
+                        foreach (var (fila, minimo) in bloque.Filas)
+                        {
+                            for (var i = 0; i < Cantidad(fila, minimo); i++)
+                            {
+                                <div class="sem-fila">
+                                    @foreach (var dia in Model.Dias)
+                                    {
+                                        <div data-dia="@dia.Fecha.ToString("yyyy-MM-dd")">
+                                            <partial name="_Casillero" model="Casillero(dia, fila, i)" />
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    var filaElaboradas = parte.Elaboradas.Value;
+
+                    @if (parte.Fijas.Count > 0)
+                    {
+                        <h2>Fijas</h2>
+                        foreach (var fija in parte.Fijas)
+                        {
+                            <div class="sem-fila">
+                                @foreach (var dia in Model.Dias)
+                                {
+                                    <div data-dia="@dia.Fecha.ToString("yyyy-MM-dd")">
+                                        <a class="sem-plato" asp-controller="Recetas" asp-action="Detalle" asp-route-id="@fija.IdReceta" title="@fija.Nombre"><span>@fija.Nombre</span></a>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    }
+
+                    <h2>Elaboradas</h2>
+                    for (var i = 0; i < Cantidad(filaElaboradas, 4); i++)
+                    {
+                        <div class="sem-fila">
+                            @foreach (var dia in Model.Dias)
+                            {
+                                <div data-dia="@dia.Fecha.ToString("yyyy-MM-dd")">
+                                    <partial name="_Casillero" model="Casillero(dia, filaElaboradas, i)" />
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+            </section>
+        }
+    </div>
 </div>
+
+@* Sumar una receta: un solo formulario para todos los casilleros *@
+<div class="modal fade" id="sem-agregar" tabindex="-1" aria-labelledby="sem-agregar-titulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <form asp-action="Agregar" method="post" class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-6" id="sem-agregar-titulo">Sumar al menú</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="fecha" />
+                <input type="hidden" name="fila" />
+                <select name="idReceta" class="form-select" required aria-label="Receta">
+                    <option value="">Elegí la receta</option>
+                    @foreach (var sector in Model.Recetas.GroupBy(r => r.Sector))
+                    {
+                        <optgroup label="@sector.Key">
+                            @foreach (var receta in sector)
+                            {
+                                <option value="@receta.IdReceta">@receta.Nombre</option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary btn-sm">Sumar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@* Lo que sale impreso: una hoja por parte *@
+<div class="sem-impresion">
+    @foreach (var parte in partes)
+    {
+        <article class="sem-hoja">
+            <header>
+                <h2>@parte.Titulo</h2>
+                <span>Grupo Southex · Semana del @rango</span>
+            </header>
+            <table>
+                <thead>
+                    <tr>
+                        @foreach (var dia in Model.Dias)
+                        {
+                            <th>@Dia(dia.Fecha)</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (parte.Elaboradas is null)
+                    {
+                        foreach (var bloque in menu)
+                        {
+                            <tr class="sem-bloque"><th colspan="5">@bloque.Titulo</th></tr>
+                            foreach (var (fila, minimo) in bloque.Filas)
+                            {
+                                for (var i = 0; i < Cantidad(fila, minimo); i++)
+                                {
+                                    <tr>
+                                        @foreach (var dia in Model.Dias)
+                                        {
+                                            <td>@Casillero(dia, fila, i).Plato?.Receta</td>
+                                        }
+                                    </tr>
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        var filaElaboradas = parte.Elaboradas.Value;
+
+                        @if (parte.Fijas.Count > 0)
+                        {
+                            <tr class="sem-bloque"><th colspan="5">Fijas</th></tr>
+                            foreach (var fija in parte.Fijas)
+                            {
+                                <tr>
+                                    @foreach (var dia in Model.Dias)
+                                    {
+                                        <td>@fija.Nombre</td>
+                                    }
+                                </tr>
+                            }
+                        }
+
+                        <tr class="sem-bloque"><th colspan="5">Elaboradas</th></tr>
+                        for (var i = 0; i < Cantidad(filaElaboradas, 4); i++)
+                        {
+                            <tr>
+                                @foreach (var dia in Model.Dias)
+                                {
+                                    <td>@Casillero(dia, filaElaboradas, i).Plato?.Receta</td>
+                                }
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </article>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/menu-semanal.js" asp-append-version="true"></script>
+}

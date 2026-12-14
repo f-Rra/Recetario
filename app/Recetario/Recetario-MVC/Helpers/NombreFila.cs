@@ -12,6 +12,9 @@ public static class NombreFila
         FilaMenu.PlatoPrincipal => "Plato principal",
         FilaMenu.Guarnicion => "Guarnición",
         FilaMenu.Opcion => "Opción",
-        _ => "Salsa"
+        FilaMenu.Salsa => "Salsa",
+        FilaMenu.Parrilla => "Parrilla",
+        FilaMenu.Ensalada => "Ensalada",
+        _ => "Postre"
     };
 }

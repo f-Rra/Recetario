@@ -33,6 +33,14 @@ public class MenuService : IMenuService
         if (recetas.Count == 0)
             return new(null, "Ese día no tiene menú cargado.");
 
+        // Las fijas salen todos los días sin estar cargadas en el menú: van en la misma comanda
+        var fijas = await _context.Recetas
+            .Where(r => r.Activo && r.Fija && SectoresDelMenu.ConFijas.Contains(r.Clasificacion.Nombre))
+            .OrderBy(r => r.Clasificacion.Nombre).ThenBy(r => r.Nombre)
+            .Select(r => r.IdReceta)
+            .ToListAsync();
+        recetas.AddRange(fijas.Except(recetas).ToList());
+
         var carrito = new CarritoComanda { Fecha = fecha };
         foreach (var idReceta in recetas)
         {
@@ -59,16 +67,35 @@ public class MenuService : IMenuService
             } })
             .ToListAsync();
 
-        var recetas = await _context.Recetas
+        var cambios = await _context.MenuCambios
+            .Where(c => c.Fecha >= lunes && c.Fecha <= viernes)
+            .OrderBy(c => c.Registrado)
+            .Select(c => new { c.Fecha, c.IdRecetaNueva, Anterior = c.RecetaAnterior.Nombre })
+            .ToListAsync();
+
+        foreach (var p in platos)
+            p.Plato.Anterior = cambios
+                .LastOrDefault(c => c.Fecha == p.Fecha && c.IdRecetaNueva == p.Plato.IdReceta)?.Anterior;
+
+        var activas = await _context.Recetas
             .Where(r => r.Activo)
             .OrderBy(r => r.Clasificacion.Nombre).ThenBy(r => r.Nombre)
-            .Select(r => new MenuRecetaOpcion { IdReceta = r.IdReceta, Nombre = r.Nombre, Sector = r.Clasificacion.Nombre })
+            .Select(r => new { r.IdReceta, r.Nombre, Sector = r.Clasificacion.Nombre, r.Fija })
             .ToListAsync();
+
+        var recetas = activas
+            .Select(r => new MenuRecetaOpcion { IdReceta = r.IdReceta, Nombre = r.Nombre, Sector = r.Sector })
+            .ToList();
+        var idsFijas = activas.Where(r => r.Fija).Select(r => r.IdReceta).ToHashSet();
 
         return new MenuSemanaViewModel
         {
             Lunes = lunes,
             Recetas = recetas,
+            EnsaladasFijas = recetas
+                .Where(r => idsFijas.Contains(r.IdReceta) && SectoresDelMenu.Ensaladas.Contains(r.Sector)).ToList(),
+            PostresFijos = recetas
+                .Where(r => idsFijas.Contains(r.IdReceta) && SectoresDelMenu.Postres.Contains(r.Sector)).ToList(),
             Dias = Enumerable.Range(0, 5).Select(i => lunes.AddDays(i))
                 .Select(fecha => new MenuDia
                 {

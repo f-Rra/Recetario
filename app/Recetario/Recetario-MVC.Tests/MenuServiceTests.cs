@@ -390,5 +390,58 @@ public class MenuServiceTests
         Assert.Empty(semana.Cambios);
         Assert.Equal(string.Empty, semana.Texto());
     }
-}
 
+    private const int Lechuga = 4;   // ensalada fija
+    private const int Waldorf = 5;   // ensalada del día
+
+    private static void ConEnsaladas(ApplicationDbContext context)
+    {
+        var sector = new Clasificacion { IdClasificacion = 3, Nombre = "Ensalada" };
+        var fija = Receta(Lechuga, "Lechuga", sector);
+        fija.Fija = true;
+        context.AddRange(sector, fija, Receta(Waldorf, "Waldorf", sector));
+        context.SaveChanges();
+    }
+
+    [Fact]
+    public async Task Semana_SeparaLasEnsaladasFijas_QueNoSeCarganEnElMenu()
+    {
+        using var context = CrearContexto();
+        ConEnsaladas(context);
+
+        var semana = await Servicio(context).ObtenerSemanaAsync(Lunes);
+
+        Assert.Equal("Lechuga", Assert.Single(semana.EnsaladasFijas).Nombre);
+        Assert.Empty(semana.PostresFijos);
+    }
+
+    [Fact]
+    public async Task Semana_UnPlatoCambiado_DiceCualEstabaAntes()
+    {
+        using var context = CrearContexto();
+        context.Users.Add(new ApplicationUser { Id = "u1", Nombre = "Cocina", Apellido = "Test", UserName = "cocina" });
+        context.SaveChanges();
+        var servicio = Servicio(context);
+        var fecha = RelojDePrueba.Cualquiera().Hoy().AddDays(7).Lunes();
+        await servicio.AgregarAsync(fecha, FilaMenu.Entrada, Ensalada);
+        await servicio.ReemplazarAsync(context.MenuItems.Single().IdMenuItem, Noquis, null, "u1");
+
+        var semana = await servicio.ObtenerSemanaAsync(fecha);
+
+        Assert.Equal("Ensalada César", Assert.Single(semana.Dias[0].Platos).Anterior);
+    }
+
+    [Fact]
+    public async Task ArmarComanda_SumaLasEnsaladasFijasAlMenuDelDia()
+    {
+        using var context = CrearContexto();
+        ConEnsaladas(context);
+        var servicio = Servicio(context);
+        var fecha = RelojDePrueba.Cualquiera().Hoy().AddDays(7).Lunes();
+        await servicio.AgregarAsync(fecha, FilaMenu.Ensalada, Waldorf);
+
+        var armado = await servicio.ArmarComandaAsync(fecha);
+
+        Assert.Equal([Waldorf, Lechuga], armado.Carrito!.Items.Select(i => i.IdReceta));
+    }
+}

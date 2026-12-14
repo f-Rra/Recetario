@@ -40,7 +40,10 @@ public enum FilaMenu
     PlatoPrincipal = 3,
     Guarnicion = 4,
     Opcion = 5,
-    Salsa = 6
+    Salsa = 6,
+    Parrilla = 7,
+    Ensalada = 8,
+    Postre = 9
 }
 
 /// <summary>De qué proveedor llega la mercadería; cada uno tiene sus días.</summary>

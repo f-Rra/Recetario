@@ -2165,105 +2165,70 @@ td.num + td {
   margin: 0;
 }
 
-.mnu-copiar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13.5px;
+.sem-copiar { display: flex; align-items: center; gap: 8px; font-size: 13.5px; margin-bottom: 8px; }
+.sem-copiar input { width: auto; }
+
+/* La pantalla entra sin bajar en 1366 x 650 */
+.contenido:has(.sem) { padding: 0 16px 16px; }
+
+.sem-cabecera { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; height: 56px; border-bottom: 3px solid var(--sx-azul); margin-bottom: 8px; }
+.sem-titulo { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--sx-azul-oscuro); }
+.sem-titulo svg { width: 36px; height: 36px; flex: none; fill: none; stroke: var(--sx-azul); stroke-width: 2; stroke-linecap: round; }
+.sem-titulo svg .sem-rojo { stroke: var(--sx-rojo); stroke-width: 4; }
+.sem-titulo h1 { font-size: 1.2rem; font-weight: 600; margin: 0; white-space: nowrap; }
+.sem-rango { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: .78rem; color: var(--sx-gris-suave); }
+.sem-rango a { text-decoration: none; padding: 0 3px; }
+.sem-pestanas { display: flex; align-items: flex-end; gap: 3px; }
+.sem-pestanas button { border: 1px solid #DCE7EF; border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--sx-celeste-claro); color: var(--sx-azul-oscuro); font-weight: 700; font-size: .88rem; padding: 9px 20px; min-width: 130px; }
+.sem-pestanas button[aria-selected=true] { background: var(--sx-azul); border-color: var(--sx-azul); color: #fff; }
+.sem-imprimir { justify-self: end; align-self: center; white-space: nowrap; }
+
+.sem-rodillo { overflow-x: auto; }
+.sem-grilla { position: relative; min-width: 880px; background: #fff; border: 1px solid #DCE7EF; border-radius: 14px; padding-bottom: 4px; }
+.sem-grilla[hidden] { display: none; }
+.sem-fila { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.sem-fila > div { min-width: 0; padding: 2px 5px; }
+/* El recuadro del día elegido va de arriba abajo, también por los títulos de sección */
+.sem-grilla::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--columna) * 20%); width: 20%; border: 2px solid var(--sx-azul); border-radius: 10px; box-sizing: border-box; pointer-events: none; }
+.sem-dias > div { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 3px; border-bottom: 2px solid var(--sx-azul); }
+.sem-dias > div.elegido { background: var(--sx-azul); }
+.sem-dia { border: 0; background: none; font-weight: 700; font-size: .84rem; color: var(--sx-azul-oscuro); }
+.sem-armar { border: 0; background: none; color: var(--sx-azul); padding: 0 2px; line-height: 1; }
+.sem-dias > div.elegido .sem-dia, .sem-dias > div.elegido .sem-armar { color: #fff; }
+
+.sem-grilla h2 { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 12px 5px; font-size: .82rem; font-weight: 600; color: var(--sx-azul); }
+.sem-grilla h2::before, .sem-grilla h2::after { content: ""; flex: 1; height: 1px; background: #DCE7EF; }
+
+.sem-plato { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; border: 0; border-radius: 6px; background: rgba(16, 120, 176, .07); color: var(--sx-azul-oscuro); font-weight: 600; font-size: .82rem; line-height: 1.15; padding: 10px 4px; text-decoration: none; white-space: nowrap; }
+.sem-plato span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sem-plato:hover { background: var(--sx-celeste-claro); color: var(--sx-azul-oscuro); }
+.sem-plato.veg { color: #146C40; }
+.sem-plato.falta { background: rgba(224, 24, 32, .09); color: #B0121A; }
+.sem-sumar { background: none; font-weight: 500; color: var(--sx-gris-suave); }
+.sem-cambiado { font-size: .75rem; }
+.sem-grilla .dropdown-item { font-size: .85rem; display: flex; gap: 8px; }
+
+.sem-impresion { display: none; }
+
+@media (max-width: 1150px) {
+  .sem-cabecera { display: flex; flex-wrap: wrap; height: auto; gap: 8px; }
+  .sem-pestanas button { min-width: 0; }
 }
 
-.mnu-copiar input {
-  width: auto;
-}
-
-.mnu-tabla-envoltura {
-  overflow-x: auto;
-}
-
-.mnu-tabla {
-  width: 100%;
-  min-width: 860px;
-  border-collapse: separate;
-  border-spacing: 6px;
-  table-layout: fixed;
-}
-
-.mnu-tabla th {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--sx-gris-suave);
-  text-transform: capitalize;
-  padding: 4px 6px;
-}
-
-.mnu-tabla thead th {
-  text-align: center;
-}
-
-.mnu-tabla thead th.hoy {
-  color: var(--bs-primary);
-}
-
-.mnu-tabla tbody th {
-  width: 120px;
-  vertical-align: top;
-  padding-top: 12px;
-}
-
-.mnu-tabla td {
-  background: #fff;
-  border: 1px solid #e3e8ee;
-  border-radius: 10px;
-  padding: 6px;
-  vertical-align: top;
-}
-
-.mnu-plato {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 4px;
-  font-size: 13.5px;
-  padding: 3px 4px;
-  margin-bottom: 4px;
-  background: #eaf3f9;
-  border-radius: 6px;
-}
-
-.mnu-plato button {
-  border: 0;
-  background: none;
-  color: var(--sx-gris-suave);
-  padding: 0;
-  line-height: 1;
-}
-
-.mnu-plato button:hover {
-  color: var(--bs-danger);
-}
-
-.mnu-plato .mnu-cambiar {
-  margin-left: auto;
-  color: var(--sx-gris-suave);
-  line-height: 1;
-  text-decoration: none;
-}
-
-.mnu-plato .mnu-cambiar:hover {
-  color: var(--bs-primary);
-}
-
-.mnu-agregar select {
-  color: var(--sx-gris-suave);
-  border-style: dashed;
-}
-
-.mnu-armar {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 6px;
-  text-transform: none;
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  body:has(.sem-impresion) { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .app-shell:has(.sem-impresion) .sidebar, .sem, .modal, .toast-container { display: none !important; }
+  .contenido:has(.sem) { padding: 0; }
+  .sem-impresion { display: block; }
+  .sem-hoja { break-after: page; color: #0B2F47; }
+  .sem-hoja:last-child { break-after: auto; }
+  .sem-hoja header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px solid var(--sx-azul); padding-bottom: 6px; margin-bottom: 10px; }
+  .sem-hoja h2 { font-size: 1.4rem; margin: 0; }
+  .sem-hoja table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; font-size: .85rem; }
+  .sem-hoja th, .sem-hoja td { border: 1px solid #9DBFD8; padding: 5px 4px; }
+  .sem-hoja thead th { background: var(--sx-azul); color: #fff; }
+  .sem-hoja .sem-bloque th { background: #E3F1FB; font-size: .78rem; padding: 2px; }
 }
 
 /* ============ Inicio: el menú del día ============ */

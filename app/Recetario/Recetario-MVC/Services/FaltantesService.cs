@@ -60,8 +60,12 @@ public class FaltantesService : IFaltantesService
         var necesidad = new Dictionary<(DateOnly, int), decimal>();
         var datos = new Dictionary<int, Ingrediente>();
 
-        void Sumar(DateOnly fecha, int id, string nombre, string unidad, decimal cantidad)
+        // Qué ingredientes usa cada plato, para saber después cuáles quedan sin mercadería
+        var usos = new List<(DateOnly Fecha, int IdReceta, int IdIngrediente)>();
+
+        void Sumar(DateOnly fecha, int idReceta, int id, string nombre, string unidad, decimal cantidad)
         {
+            usos.Add((fecha, idReceta, id));
             datos[id] = new Ingrediente(id, nombre, unidad);
             necesidad[(fecha, id)] = necesidad.GetValueOrDefault((fecha, id)) + cantidad;
         }
@@ -77,7 +81,7 @@ public class FaltantesService : IFaltantesService
             {
                 if (armada.Estado == EstadoComanda.Pendiente)
                     foreach (var i in armada.Ingredientes)
-                        Sumar(plato.Fecha, i.IdIngrediente, i.Descripcion, i.Unidad, i.Cantidad);
+                        Sumar(plato.Fecha, plato.IdReceta, i.IdIngrediente, i.Descripcion, i.Unidad, i.Cantidad);
                 continue;
             }
 
@@ -92,7 +96,7 @@ public class FaltantesService : IFaltantesService
 
             // La misma cantidad que se va a pedir al armar la comanda
             foreach (var i in plato.Ingredientes)
-                Sumar(plato.Fecha, i.IdIngrediente, i.Descripcion, i.Unidad,
+                Sumar(plato.Fecha, plato.IdReceta, i.IdIngrediente, i.Descripcion, i.Unidad,
                     RedondeoCocina.Redondear(i.CantBruta * factor, i.Unidad));
         }
 
@@ -112,6 +116,8 @@ public class FaltantesService : IFaltantesService
 
         var dias = Enumerable.Range(0, 5).Select(i => lunes.AddDays(i)).Where(d => d >= hoy).ToList();
 
+        var sinStock = new HashSet<(DateOnly, int)>();
+
         foreach (var id in ids)
         {
             var saldo = stock.GetValueOrDefault(id);
@@ -125,6 +131,7 @@ public class FaltantesService : IFaltantesService
 
                 if (saldo < 0)
                 {
+                    sinStock.Add((dia, id));
                     desde ??= dia;
                     peor = Math.Max(peor, -saldo);
                 }
@@ -156,6 +163,10 @@ public class FaltantesService : IFaltantesService
             });
         }
 
+        resultado.Afectados = usos
+            .Where(u => sinStock.Contains((u.Fecha, u.IdIngrediente)))
+            .Select(u => (u.Fecha, u.IdReceta))
+            .ToHashSet();
         resultado.Faltantes = resultado.Faltantes.OrderBy(f => f.Desde).ThenBy(f => f.Ingrediente).ToList();
         return resultado;
     }

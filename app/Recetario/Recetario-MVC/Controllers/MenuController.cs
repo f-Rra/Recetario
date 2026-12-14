@@ -32,6 +32,12 @@ public class MenuController : Controller
         var actual = hoy.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ? hoy.ProximoDiaHabil() : hoy;
 
         var modelo = await _menu.ObtenerSemanaAsync(semana ?? actual);
+
+        var faltantes = await _faltantes.CalcularAsync(semana ?? actual);
+        foreach (var dia in modelo.Dias)
+            foreach (var plato in dia.Platos)
+                plato.Falta = faltantes.Afectados.Contains((dia.Fecha, plato.IdReceta));
+
         ViewData["Hoy"] = hoy;
         ViewData["SemanaActual"] = actual.Lunes();
         return View(modelo);
