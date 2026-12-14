@@ -1,6 +1,6 @@
 /* ============================================================
    Recetario MVC — Sistema de diseño
-   Paleta Grupo Southex + layout sidebar/topbar
+   Paleta Grupo Southex + layout con barra arriba
    ============================================================ */
 
 :root {
@@ -33,125 +33,94 @@ html, body {
   font-size: 16px;
 }
 
-/* ============ Layout general: sidebar + main ============ */
+/* ============ Layout general: barra arriba + contenido ============ */
 
 .app-shell {
   display: flex;
+  flex-direction: column;
   min-height: 100vh;
 }
 
-/* ---------- Sidebar ---------- */
+/* ---------- Barra de secciones ---------- */
 
-.sidebar {
-  width: 240px;
-  flex-shrink: 0;
-  background: var(--sx-azul);
-  color: #fff;
-  display: flex;
-  flex-direction: column;
-  position: sticky;
-  top: 0;
-  height: 100vh;
-}
-
-.sidebar-brand {
-  padding: 22px 20px 16px;
-  font-size: 19px;
-  font-weight: 650;
-  color: #fff;
-  text-decoration: none;
-}
-
-.sidebar-brand small {
-  display: block;
-  font-weight: 400;
-  font-size: 11px;
-  opacity: 0.75;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin-top: 2px;
-}
-
-.sidebar-nav {
-  flex: 1;
-  padding: 6px 0;
-  overflow-y: auto;
-}
-
-.nav-seccion {
-  padding: 12px 20px 4px;
-  font-size: 10.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  opacity: 0.65;
-}
-
-.nav-item-sx {
+.barra {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 20px;
-  color: rgba(255, 255, 255, 0.88);
+  gap: 12px;
+  margin: 10px 16px 0;
+  padding: 6px 10px;
+  background: #fff;
+  border: 1px solid #DCE7EF;
+  border-radius: 16px;
+}
+
+.barra-marca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--sx-azul);
   text-decoration: none;
-  border-left: 3px solid transparent;
-  font-size: 14.5px;
+  white-space: nowrap;
 }
 
-.nav-item-sx:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+.barra-nav {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.nav-item-sx.activo {
-  background: rgba(255, 255, 255, 0.14);
-  border-left-color: #fff;
+.barra-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--sx-azul-oscuro);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.barra-item:hover {
+  background: var(--sx-celeste-claro);
+  color: var(--sx-azul-oscuro);
+}
+
+.barra-item.activo {
+  background: var(--sx-rojo);
   color: #fff;
   font-weight: 600;
 }
 
-.nav-item-sx.deshabilitado {
-  color: rgba(255, 255, 255, 0.38);
-  cursor: default;
-  pointer-events: none;
+.barra-cuenta {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--sx-celeste-claro);
+  color: var(--sx-azul-oscuro);
+  font-size: 1.1rem;
 }
 
-.nav-item-sx .bi {
-  font-size: 15px;
-  width: 18px;
-  text-align: center;
-}
-
-.sidebar-usuario {
-  padding: 14px 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 13.5px;
-}
-
-.sidebar-usuario-datos {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.sidebar-usuario .btn-salir,
-.sidebar-usuario .enlace-clave {
-  background: none;
-  border: none;
-  padding: 0;
-  color: rgba(255, 255, 255, 0.7);
-  text-decoration: underline;
-  font-size: 12.5px;
-  cursor: pointer;
-}
-
-.sidebar-usuario .btn-salir:hover,
-.sidebar-usuario .enlace-clave:hover {
+.barra-cuenta.activo {
+  background: var(--sx-rojo);
   color: #fff;
+}
+
+/* En pantallas angostas las secciones pasan a un segundo renglón, que se desliza */
+@media (max-width: 900px) {
+  .barra { flex-wrap: wrap; justify-content: space-between; }
+  .barra-nav { order: 3; flex-basis: 100%; }
 }
 
 /* ---------- Página de error (sin layout) ---------- */
@@ -2169,7 +2138,7 @@ td.num + td {
 .sem-copiar input { width: auto; }
 
 /* La pantalla entra sin bajar en 1366 x 650 */
-.contenido:has(.sem) { padding: 0 16px 16px; }
+.contenido:has(.sem) { padding: 0 16px 12px; }
 
 .sem-cabecera { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; height: 56px; border-bottom: 3px solid var(--sx-azul); margin-bottom: 8px; }
 .sem-titulo { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--sx-azul-oscuro); }
@@ -2218,7 +2187,7 @@ td.num + td {
 @media print {
   @page { size: A4 landscape; margin: 10mm; }
   body:has(.sem-impresion) { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .app-shell:has(.sem-impresion) .sidebar, .sem, .modal, .toast-container { display: none !important; }
+  .app-shell:has(.sem-impresion) .barra, .sem, .modal, .toast-container { display: none !important; }
   .contenido:has(.sem) { padding: 0; }
   .sem-impresion { display: block; }
   .sem-hoja { break-after: page; color: #0B2F47; }

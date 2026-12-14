@@ -12,6 +12,32 @@
         ? await UserManager.GetUserAsync(User)
         : null;
     var esAdmin = User.IsInRole(DbSeeder.RolAdmin);
+
+    // La barra se arma por rol: cada uno ve primero lo que más usa. Armar
+    // comandas es trabajo de cocina: el admin no lo necesita
+    (string Texto, string Icono, string Controlador, string Accion, bool Activo)[] secciones = esAdmin
+        ?
+        [
+            ("Inicio", "grid-1x2", "Home", "Index", controllerActual == "Home" && accionActual != "Resumen"),
+            ("Menú semanal", "calendar-week", "Menu", "Index", controllerActual == "Menu"),
+            ("Comandas", "receipt", "Comandas", "Index", esHistorialComandas),
+            ("Sobrantes", "clock", "Servicio", "Index", controllerActual == "Servicio"),
+            ("Recetas", "book", "Recetas", "Index", controllerActual == "Recetas"),
+            ("Ingredientes", "basket", "Ingredientes", "Index", controllerActual == "Ingredientes"),
+            ("Stock", "box-seam", "Stock", "Index", controllerActual == "Stock"),
+            ("Ingresos", "truck", "Ingresos", "Index", controllerActual == "Ingresos"),
+            ("Equipo", "person-badge", "Responsables", "Index", controllerActual == "Responsables"),
+            ("Resumen", "bar-chart", "Home", "Resumen", accionActual == "Resumen"),
+        ]
+        :
+        [
+            ("Nueva comanda", "plus-lg", "Comandas", "Comandera", esComandera),
+            ("Menú semanal", "calendar-week", "Menu", "Index", controllerActual == "Menu"),
+            ("Comandas", "receipt", "Comandas", "Index", esHistorialComandas),
+            ("Sobrantes", "clock", "Servicio", "Index", controllerActual == "Servicio"),
+            ("Recetas", "book", "Recetas", "Index", controllerActual == "Recetas"),
+            ("Stock", "box-seam", "Stock", "Index", controllerActual == "Stock"),
+        ];
 }
 <!DOCTYPE html>
 <html lang="es">
@@ -25,113 +51,49 @@
 </head>
 <body>
     <div class="app-shell">
-        <aside class="sidebar">
-            <a class="sidebar-brand" asp-controller="Home" asp-action="Index">
+        <header class="barra">
+            <a class="barra-marca" asp-controller="Home" asp-action="Index">
+                <img src="~/img/southex-x.png" alt="Grupo Southex" height="28" />
                 Recetario
-                <small>Grupo Southex</small>
             </a>
 
-            @* La sidebar se arma por rol: cada uno ve primero lo que más usa *@
-            <nav class="sidebar-nav">
-                @if (esAdmin)
+            <nav class="barra-nav">
+                @foreach (var seccion in secciones)
                 {
-                    @* Lista plana: con ocho accesos, los rótulos de sección
-                       agregaban ruido sin ayudar a encontrar nada. Armar
-                       comandas es trabajo de cocina: el admin no lo necesita *@
-                    <div class="pt-2"></div>
-                    <a class="nav-item-sx @(controllerActual == "Home" && accionActual != "Resumen" ? "activo" : "")"
-                       asp-controller="Home" asp-action="Index">
-                        <i class="bi bi-calendar-day"></i> Menú del día
-                    </a>
-                    <a class="nav-item-sx @(accionActual == "Resumen" ? "activo" : "")"
-                       asp-controller="Home" asp-action="Resumen">
-                        <i class="bi bi-grid-1x2-fill"></i> Resumen
-                    </a>
-                    <a class="nav-item-sx @(controllerActual == "Recetas" ? "activo" : "")"
-                       asp-controller="Recetas" asp-action="Index">
-                        <i class="bi bi-journal-text"></i> Recetas
-                    </a>
-                    <a class="nav-item-sx @(controllerActual == "Ingredientes" ? "activo" : "")"
-                       asp-controller="Ingredientes" asp-action="Index">
-                        <i class="bi bi-egg-fried"></i> Ingredientes
-                    </a>
-                    <a class="nav-item-sx @(esHistorialComandas ? "activo" : "")"
-                       asp-controller="Comandas" asp-action="Index">
-                        <i class="bi bi-receipt"></i> Comandas
-                    </a>
-                    <a class="nav-item-sx @(controllerActual == "Menu" ? "activo" : "")"
-                       asp-controller="Menu" asp-action="Index">
-                        <i class="bi bi-calendar-week"></i> Menú semanal
-                    </a>
-                    <a class="nav-item-sx @(controllerActual == "Servicio" ? "activo" : "")"
-                       asp-controller="Servicio" asp-action="Index">
-                        <i class="bi bi-clipboard-check"></i> Lo que sobró
-                    </a>
-                    <a class="nav-item-sx @(controllerActual == "Stock" ? "activo" : "")"
-                       asp-controller="Stock" asp-action="Index">
-                        <i class="bi bi-box-seam"></i> Stock
-                    </a>
-                    <a class="nav-item-sx @(controllerActual == "Ingresos" ? "activo" : "")"
-                       asp-controller="Ingresos" asp-action="Index">
-                        <i class="bi bi-truck"></i> Ingresos
-                    </a>
-                    <a class="nav-item-sx @(controllerActual == "Responsables" ? "activo" : "")"
-                       asp-controller="Responsables" asp-action="Index">
-                        <i class="bi bi-person-badge"></i> Responsables
-                    </a>
-                    <a class="nav-item-sx @(controllerActual == "Usuarios" ? "activo" : "")"
-                       asp-controller="Usuarios" asp-action="Index">
-                        <i class="bi bi-people-fill"></i> Usuarios
-                    </a>
-                }
-                else
-                {
-                    @* Cocina tiene pocos accesos: van sin secciones, con el
-                       nombre completo de cada pantalla *@
-                    <div class="pt-2"></div>
-                    <a class="nav-item-sx @(esComandera ? "activo" : "")"
-                       asp-controller="Comandas" asp-action="Comandera">
-                        <i class="bi bi-plus-square"></i> Nueva comanda
-                    </a>
-                    <a class="nav-item-sx @(esHistorialComandas ? "activo" : "")"
-                       asp-controller="Comandas" asp-action="Index">
-                        <i class="bi bi-receipt"></i> Historial de comandas
-                    </a>
-                    <a class="nav-item-sx @(controllerActual == "Recetas" ? "activo" : "")"
-                       asp-controller="Recetas" asp-action="Index">
-                        <i class="bi bi-journal-text"></i> Listado de recetas
-                    </a>
-                    <a class="nav-item-sx @(controllerActual == "Menu" ? "activo" : "")"
-                       asp-controller="Menu" asp-action="Index">
-                        <i class="bi bi-calendar-week"></i> Menú semanal
-                    </a>
-                    <a class="nav-item-sx @(controllerActual == "Servicio" ? "activo" : "")"
-                       asp-controller="Servicio" asp-action="Index">
-                        <i class="bi bi-clipboard-check"></i> Lo que sobró
-                    </a>
-                    <a class="nav-item-sx @(controllerActual == "Stock" ? "activo" : "")"
-                       asp-controller="Stock" asp-action="Index">
-                        <i class="bi bi-box-seam"></i> Stock de ingredientes
+                    <a class="barra-item @(seccion.Activo ? "activo" : "")" aria-current="@(seccion.Activo ? "page" : null)"
+                       asp-controller="@seccion.Controlador" asp-action="@seccion.Accion">
+                        <i class="bi bi-@seccion.Icono"></i> @seccion.Texto
                     </a>
                 }
             </nav>
 
-            <div class="sidebar-usuario">
-                <div class="sidebar-usuario-datos">
-                    <span title="@usuario?.Email">@(usuario?.NombreCompleto ?? "—")</span>
-                    <a asp-controller="Acceso" asp-action="CambiarPassword" class="enlace-clave">Cambiar contraseña</a>
-                </div>
-                <form asp-controller="Acceso" asp-action="Logout" method="post" class="d-inline">
-                    <button type="submit" class="btn-salir">Salir</button>
-                </form>
+            <div class="dropdown">
+                <button type="button" class="barra-cuenta @(controllerActual == "Usuarios" ? "activo" : "")"
+                        data-bs-toggle="dropdown" aria-expanded="false" aria-label="Mi cuenta" title="Mi cuenta">
+                    <i class="bi bi-person"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><span class="dropdown-header" title="@usuario?.Email">@(usuario?.NombreCompleto ?? "—")</span></li>
+                    @if (esAdmin)
+                    {
+                        <li><a class="dropdown-item" asp-controller="Usuarios" asp-action="Index"><i class="bi bi-people me-2"></i>Usuarios</a></li>
+                    }
+                    <li><a class="dropdown-item" asp-controller="Acceso" asp-action="CambiarPassword"><i class="bi bi-key me-2"></i>Cambiar contraseña</a></li>
+                    <li><hr class="dropdown-divider" /></li>
+                    <li>
+                        <form asp-controller="Acceso" asp-action="Logout" method="post">
+                            <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right me-2"></i>Salir</button>
+                        </form>
+                    </li>
+                </ul>
             </div>
-        </aside>
+        </header>
 
         <div class="main-area">
             <main role="main" class="contenido">
                 <partial name="_Alertas" />
 
-                @* Ya no hay barra de título: el menú dice dónde estás y cada
+                @* Sin barra de título: la sección marcada dice dónde estás y cada
                    pantalla se presenta sola. Las que todavía necesitan un
                    encabezado lo reciben acá, sobre el fondo, sin barra *@
                 @if (ViewData["SinTitulo"] is null)
@@ -150,6 +112,12 @@
     <script>
         // El aviso se muestra acá, antes de los scripts de cada página: si una
         // dispara una descarga, el toast ya está en pantalla
+        // En el celular la barra se desliza: que la sección actual quede a la vista
+        (function () {
+            var barra = document.querySelector(".barra-nav"), actual = barra.querySelector(".activo");
+            if (actual) barra.scrollLeft = actual.offsetLeft - barra.offsetLeft - (barra.clientWidth - actual.clientWidth) / 2;
+        })();
+
         (function () {
             var aviso = document.getElementById("toastAviso");
             if (aviso) new bootstrap.Toast(aviso).show();
