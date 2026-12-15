@@ -1,104 +1,156 @@
 @model RecetasPaginaViewModel
 @using RecetarioMVC.Data
+@using RecetarioMVC.Helpers
 @{
     ViewData["Title"] = "Recetas";
-    ViewData["SinTitulo"] = true; // la grilla de fichas se lee sola
+    ViewData["SinTitulo"] = true; // el encabezado va dentro de la pantalla
     var esAdmin = User.IsInRole(DbSeeder.RolAdmin);
     var clasificaciones = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Clasificaciones;
+    var elegida = Model.Seleccionada;
+    var buscando = !string.IsNullOrWhiteSpace(Model.Busqueda);
+    var porSector = Model.Recetas.GroupBy(r => r.Clasificacion).ToList();
 }
 
-<div class="filtros-cocina">
-    <form method="get" class="busca-cocina" role="search">
-        <input type="hidden" name="clasificacion" value="@Model.IdClasificacion" />
-        <input type="search" name="busqueda" value="@Model.Busqueda"
-               class="form-control form-control-sm" placeholder="Buscar…" />
-        <button type="submit" class="btn btn-primary btn-sm lupa-cocina" title="Buscar">
-            <i class="bi bi-search"></i>
-        </button>
-    </form>
-
-    <div class="chips-cocina">
-        <a href="@Url.Action("Index", new { busqueda = Model.Busqueda })"
-           class="@(Model.IdClasificacion is null ? "activa" : "")">Todas</a>
-        @foreach (var c in clasificaciones)
+<div class="rcl">
+    <div class="rcl-cabecera">
+        <h1>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM3 10h18" /><path class="rcl-vapor" d="M9 6c0-2 1-2 1-3M14 6c0-2 1-2 1-3" /></svg>
+            Listado de recetas
+        </h1>
+        @if (esAdmin)
         {
-            <a href="@Url.Action("Index", new { busqueda = Model.Busqueda, clasificacion = c.Value })"
-               class="@(c.Selected ? "activa" : "")">@c.Text</a>
+            <button type="button" class="btn btn-primary rounded-pill px-3"
+                    data-bs-toggle="modal" data-bs-target="#modalCrear">
+                <i class="bi bi-plus-lg"></i> Nueva receta
+            </button>
         }
     </div>
 
-    @if (esAdmin)
-    {
-        <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 ms-auto flex-shrink-0"
-                data-bs-toggle="modal" data-bs-target="#modalCrear">
-            <i class="bi bi-plus-lg"></i> Nueva receta
-        </button>
-    }
-</div>
+    <div class="rcl-maestro">
+        <aside class="rcl-lista">
+            <form method="get" class="rcl-busca" role="search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" name="busqueda" value="@Model.Busqueda"
+                       placeholder="Buscar por receta o ingrediente…" aria-label="Buscar receta" />
+            </form>
 
-@if (Model.Lista.Total == 0)
-{
-    <div class="text-center text-muted py-5">
-        <i class="bi bi-journal-text" style="font-size: 28px; color: var(--sx-celeste);"></i>
-        <p class="mb-0 mt-2">
-            @(string.IsNullOrWhiteSpace(Model.Busqueda) && Model.IdClasificacion is null
-                ? "Todavía no hay recetas cargadas."
-                : "No se encontraron recetas con esos filtros.")
-        </p>
-    </div>
-}
-else
-{
-    <div class="fch-grilla">
-        @foreach (var item in Model.Lista.Items)
-        {
-            <div class="fch @(item.Activo ? "" : "inactiva")">
-                @if (!item.Completa)
+            <div class="rcl-items">
+                @if (Model.Recetas.Count == 0)
                 {
-                    <span class="fch-cinta" title="@item.Advertencia">@item.AdvertenciaCorta</span>
+                    <p class="rcl-vacia">
+                        @(buscando ? "No se encontraron recetas con esa búsqueda." : "Todavía no hay recetas cargadas.")
+                    </p>
                 }
 
-                <div class="fch-sector">@item.Clasificacion.ToUpperInvariant()</div>
-                <div class="fch-nombre">@item.Nombre</div>
-                <div class="fch-meta">
-                    @item.CantidadIngredientes @(item.CantidadIngredientes == 1 ? "ingrediente" : "ingredientes")
-                    @if (item.CantidadPasos > 0)
-                    {
-                        <text>· @item.CantidadPasos @(item.CantidadPasos == 1 ? "paso" : "pasos")</text>
-                    }
-                    @if (!item.Activo)
-                    {
-                        <text>· inactiva</text>
-                    }
-                </div>
-
-                @if (item.IngredienteCoincidente is not null)
+                @foreach (var grupo in porSector)
                 {
-                    <span class="fch-lleva">lleva @item.IngredienteCoincidente</span>
+                    // Se abre el sector de la receta que se mira; buscando, todos los que tienen resultados
+                    var abierto = buscando || grupo.Any(r => r.IdReceta == elegida?.IdReceta);
+                    <details class="rcl-sector" open="@abierto">
+                        <summary>
+                            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                            @NombresDeSector.Plural(grupo.Key)
+                            <small>@grupo.Count()</small>
+                        </summary>
+                        @foreach (var item in grupo)
+                        {
+                            <a asp-action="Index" asp-route-id="@item.IdReceta" asp-route-busqueda="@Model.Busqueda"
+                               class="rcl-receta @(item.Activo ? "" : "inactiva")"
+                               aria-current="@(item.IdReceta == elegida?.IdReceta ? "true" : "false")">
+                                <span class="rcl-nombre">@item.Nombre</span>
+                                @if (!item.Completa)
+                                {
+                                    <i class="bi bi-exclamation-triangle rcl-aviso" title="@item.Advertencia"></i>
+                                }
+                                @if (item.IngredienteCoincidente is not null)
+                                {
+                                    <small class="rcl-lleva">lleva @item.IngredienteCoincidente</small>
+                                }
+                            </a>
+                        }
+                    </details>
                 }
-
-                <div class="fch-acciones">
-                    <a asp-action="Detalle" asp-route-id="@item.IdReceta"
-                       class="btn btn-outline-primary btn-sm rounded-pill px-3">Ver receta</a>
-                    @if (esAdmin)
-                    {
-                        <a asp-action="Editar" asp-route-id="@item.IdReceta"
-                           class="btn btn-outline-primary btn-sm" title="Editar">
-                            <i class="bi bi-pencil"></i>
-                        </a>
-                        <button type="button" class="btn btn-sm btn-outline-danger" title="Eliminar"
-                                data-bs-toggle="modal" data-bs-target="#modalEliminar"
-                                data-id="@item.IdReceta" data-nombre="@item.Nombre">
-                            <i class="bi bi-trash"></i>
-                        </button>
-                    }
-                </div>
             </div>
-        }
-    </div>
+        </aside>
 
-    <partial name="_Paginador" model='PaginadorViewModel.De(Model.Lista, "receta", "recetas")' />
-}
+        <section class="rcl-vista" aria-label="Vista previa de la receta">
+            @if (elegida is null)
+            {
+                <div class="rcl-sin-vista">
+                    <i class="bi bi-journal-text"></i>
+                    <p>@(buscando ? "Probá con otra búsqueda." : "Cuando cargues una receta la vas a ver acá.")</p>
+                </div>
+            }
+            else
+            {
+                <header class="rcl-vista-cab">
+                    <div>
+                        <div class="rcl-rotulo">@elegida.Clasificacion · @elegida.Codigo</div>
+                        <h2>
+                            @elegida.Nombre
+                            <span class="rcl-porciones">@elegida.PorcionesBase @(elegida.PorcionesBase == 1 ? "porción" : "porciones")</span>
+                            @if (!elegida.Activo)
+                            {
+                                <span class="rcl-porciones rcl-inactiva">inactiva</span>
+                            }
+                        </h2>
+                    </div>
+                    <div class="rcl-botones">
+                        <a asp-action="Pdf" asp-route-id="@elegida.IdReceta" target="_blank" rel="noopener"
+                           class="rcl-redondo" title="Imprimir" aria-label="Imprimir la receta">
+                            <i class="bi bi-printer"></i>
+                        </a>
+                        @if (esAdmin)
+                        {
+                            <a asp-action="Editar" asp-route-id="@elegida.IdReceta"
+                               class="rcl-redondo" title="Editar" aria-label="Editar la receta">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <button type="button" class="rcl-redondo rcl-peligro" title="Eliminar" aria-label="Eliminar la receta"
+                                    data-bs-toggle="modal" data-bs-target="#modalEliminar"
+                                    data-id="@elegida.IdReceta" data-nombre="@elegida.Nombre">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        }
+                    </div>
+                </header>
+
+                <div class="rcl-cuerpo">
+                    <div class="rcl-ingredientes">
+                        <h3 class="rcl-rotulo">Ingredientes</h3>
+                        @if (elegida.Ingredientes.Count == 0)
+                        {
+                            <p class="rcl-falta">Todavía no tiene ingredientes cargados.</p>
+                        }
+                        @foreach (var ing in elegida.Ingredientes)
+                        {
+                            <div class="rcl-ing">
+                                <span>@ing.Ingrediente</span>
+                                <i></i>
+                                <b>@FormatoCantidad.Formatear(ing.CantBruta, ing.Unidad)</b>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="rcl-pasos">
+                        <h3 class="rcl-rotulo">Procedimiento</h3>
+                        @if (elegida.Pasos.Count == 0)
+                        {
+                            <p class="rcl-falta">Todavía no tiene procedimiento cargado.</p>
+                        }
+                        @foreach (var paso in elegida.Pasos)
+                        {
+                            <div class="rcl-paso">
+                                <i>@paso.NroPaso</i>
+                                <span>@paso.Descripcion</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </section>
+    </div>
+</div>
 
 @if (esAdmin)
 {
@@ -108,7 +160,6 @@ else
             <div class="modal-content">
                 <form asp-action="Crear" method="post">
                     <input type="hidden" name="busqueda" value="@Model.Busqueda" />
-                    <input type="hidden" name="clasificacion" value="@Model.IdClasificacion" />
                     <div class="modal-header">
                         <h5 class="modal-title">Nueva receta</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>

@@ -40,12 +40,17 @@ public class RecetaListaItem : IRecetaBuscada
     };
 }
 
-/// <summary>La pantalla del listado y el formulario de su modal de alta.</summary>
+/// <summary>
+/// La pantalla del listado: todas las recetas que coinciden con la búsqueda,
+/// la que se está mirando y el formulario de su modal de alta.
+/// </summary>
 public class RecetasPaginaViewModel
 {
     public string? Busqueda { get; set; }
-    public int? IdClasificacion { get; set; }
-    public Paginado<RecetaListaItem> Lista { get; set; } = new();
+    public List<RecetaListaItem> Recetas { get; set; } = new();
+
+    /// <summary>La receta de la vista previa; null si no hay ninguna.</summary>
+    public RecetaDetalleViewModel? Seleccionada { get; set; }
 
     /// <summary>Para el modal de alta; trae el código que va a tocar.</summary>
     public RecetaFormViewModel Nueva { get; set; } = new();

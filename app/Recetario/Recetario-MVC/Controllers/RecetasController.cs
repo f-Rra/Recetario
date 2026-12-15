@@ -22,9 +22,9 @@ public class RecetasController : Controller
         _reloj = reloj;
     }
 
-    public async Task<IActionResult> Index(string? busqueda, int? clasificacion, int pagina = 1)
+    public async Task<IActionResult> Index(string? busqueda, int? id)
     {
-        return View(await ArmarPaginaAsync(busqueda, clasificacion, pagina));
+        return View(await ArmarPaginaAsync(busqueda, id));
     }
 
     [HttpGet]
@@ -56,11 +56,11 @@ public class RecetasController : Controller
     [ValidateAntiForgeryToken]
     [Authorize(Roles = DbSeeder.RolAdmin)]
     public async Task<IActionResult> Crear(
-        [Bind(Prefix = "Nueva")] RecetaFormViewModel modelo, string? busqueda, int? clasificacion)
+        [Bind(Prefix = "Nueva")] RecetaFormViewModel modelo, string? busqueda)
     {
         if (!ModelState.IsValid)
         {
-            var pagina = await ArmarPaginaAsync(busqueda, clasificacion);
+            var pagina = await ArmarPaginaAsync(busqueda, null);
             pagina.Nueva = modelo;
             pagina.ModalAbierto = "modalCrear";
             return View(nameof(Index), pagina);
@@ -182,16 +182,28 @@ public class RecetasController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private async Task<RecetasPaginaViewModel> ArmarPaginaAsync(
-        string? busqueda, int? clasificacion, int pagina = 1)
+    private async Task<RecetasPaginaViewModel> ArmarPaginaAsync(string? busqueda, int? idElegida)
     {
-        await CargarClasificacionesAsync(clasificacion);
+        await CargarClasificacionesAsync(null);
+
+        // Se muestran en el orden del listado, así la primera es la que queda arriba
+        var recetas = (await _recetas.ListarAsync(busqueda, null))
+            .OrderBy(r => NombresDeSector.Orden(r.Clasificacion))
+            .ThenBy(r => r.Clasificacion)
+            .ThenBy(r => r.Nombre)
+            .ToList();
+
+        // Si la pedida no está (se eliminó, o la búsqueda la dejó afuera) se abre la primera
+        var id = idElegida ?? recetas.FirstOrDefault()?.IdReceta;
+        var seleccionada = id is null ? null : await _recetas.ObtenerDetalleAsync(id.Value);
+        if (seleccionada is null && recetas.Count > 0)
+            seleccionada = await _recetas.ObtenerDetalleAsync(recetas[0].IdReceta);
 
         return new RecetasPaginaViewModel
         {
             Busqueda = busqueda,
-            IdClasificacion = clasificacion,
-            Lista = await _recetas.ListarPaginadoAsync(busqueda, clasificacion, pagina),
+            Recetas = recetas,
+            Seleccionada = seleccionada,
             // El modal de alta ya trae el código que le va a tocar
             Nueva = new RecetaFormViewModel { Codigo = await _recetas.GenerarCodigoAsync() }
         };
