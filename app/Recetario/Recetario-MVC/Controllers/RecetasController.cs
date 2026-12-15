@@ -9,7 +9,7 @@ using RecetarioMVC.ViewModels;
 
 namespace RecetarioMVC.Controllers;
 
-// Index y Detalle son de consulta (Cocina incluida); el resto exige Admin. El bodeguero no entra
+// Index es de consulta (Cocina incluida); el resto exige Admin. El bodeguero no entra
 [Authorize(Roles = DbSeeder.AdminYCocina)]
 public class RecetasController : Controller
 {
@@ -25,16 +25,6 @@ public class RecetasController : Controller
     public async Task<IActionResult> Index(string? busqueda, int? id)
     {
         return View(await ArmarPaginaAsync(busqueda, id));
-    }
-
-    [HttpGet]
-    public async Task<IActionResult> Detalle(int id)
-    {
-        var modelo = await _recetas.ObtenerDetalleAsync(id);
-        if (modelo is null)
-            return NotFound();
-
-        return View(modelo);
     }
 
     /// <summary>La receta en una hoja, con las cantidades de las porciones base.</summary>

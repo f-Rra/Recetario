@@ -19,7 +19,7 @@ public class RecetaService : IRecetaService
 
     private const int RecetasPorPagina = 12;
 
-    /// <summary>Todas las que coinciden, sin paginar: </summary>
+    /// <summary>Todas las que coinciden con el texto y la clasificación.</summary>
     public async Task<List<RecetaListaItem>> ListarAsync(string? busqueda, int? idClasificacion)
     {
         var texto = Normalizar(busqueda);
@@ -29,20 +29,6 @@ public class RecetaService : IRecetaService
             await CoincidenciaPorIngrediente.ResolverAsync(_context, recetas, texto);
 
         return recetas;
-    }
-
-    public async Task<Paginado<RecetaListaItem>> ListarPaginadoAsync(
-        string? busqueda, int? idClasificacion, int pagina)
-    {
-        var texto = Normalizar(busqueda);
-        var resultado = await Paginacion.AplicarAsync(
-            Consulta(texto, idClasificacion), pagina, RecetasPorPagina);
-
-        // La aclaración se resuelve solo sobre la página que se está mostrando
-        if (texto is not null)
-            await CoincidenciaPorIngrediente.ResolverAsync(_context, resultado.Items, texto);
-
-        return resultado;
     }
 
     private static string? Normalizar(string? busqueda) =>

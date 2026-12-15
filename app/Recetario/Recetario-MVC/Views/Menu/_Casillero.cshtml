@@ -34,7 +34,7 @@ else
             {
                 <li><a class="dropdown-item" asp-action="Reemplazar" asp-route-id="@plato.IdMenuItem"><i class="bi bi-arrow-left-right"></i> Cambiar por otra</a></li>
             }
-            <li><a class="dropdown-item" asp-controller="Recetas" asp-action="Detalle" asp-route-id="@plato.IdReceta"><i class="bi bi-book"></i> Ver la receta</a></li>
+            <li><a class="dropdown-item" asp-controller="Recetas" asp-action="Index" asp-route-id="@plato.IdReceta"><i class="bi bi-book"></i> Ver la receta</a></li>
             <li>
                 <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#sem-agregar"
                         data-fecha="@Model.Fecha.ToString("yyyy-MM-dd")" data-fila="@((int)Model.Fila)"><i class="bi bi-plus-lg"></i> Sumar otra acá</button>

@@ -130,7 +130,7 @@
                                 @foreach (var dia in Model.Dias)
                                 {
                                     <div data-dia="@dia.Fecha.ToString("yyyy-MM-dd")">
-                                        <a class="sem-plato" asp-controller="Recetas" asp-action="Detalle" asp-route-id="@fija.IdReceta" title="@fija.Nombre"><span>@fija.Nombre</span></a>
+                                        <a class="sem-plato" asp-controller="Recetas" asp-action="Index" asp-route-id="@fija.IdReceta" title="@fija.Nombre"><span>@fija.Nombre</span></a>
                                     </div>
                                 }
                             </div>
