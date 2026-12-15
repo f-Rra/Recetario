@@ -120,13 +120,13 @@ erDiagram
     MENU_ITEM {
         int IdMenuItem PK
         date Fecha "de lunes a viernes"
-        int Fila "1 Entrada, 2 Vegetariano, 3 Plato principal, 4 Guarnición, 5 Opción, 6 Salsa"
+        int Fila "1 Entrada, 2 Vegetariano, 3 Plato principal, 4 Guarnición, 5 Opción, 6 Salsa, 7 Parrilla, 8 Ensalada, 9 Postre"
         int IdReceta FK
     }
     MENU_CAMBIO {
         int IdMenuCambio PK
         date Fecha "el día del menú que cambia"
-        int Fila "1 a 6, la misma del plato reemplazado"
+        int Fila "1 a 9, la misma del plato reemplazado"
         int IdRecetaAnterior FK
         int IdRecetaNueva FK
         string Motivo "nulo, hasta 200 caracteres"
@@ -217,7 +217,7 @@ erDiagram
 | `CHECK (Estado IN (2, 3))` e índice `(Estado, Fecha)` | `COMANDA` | Solo los dos estados; el índice sirve a la lista de pendientes de la bodega |
 | `CHECK (PorcionesSobrantes IS NULL OR (PorcionesSobrantes >= 0 AND PorcionesSobrantes <= Porciones))` | `COMANDA` | No puede sobrar más de lo que se cocinó |
 | `CHECK (CantidadEsperada > 0)` y `CHECK (CantidadRecibida >= 0)` | `INGRESO_DETALLE` | Se espera algo; puede no llegar nada |
-| `CHECK (Fila IN (1, 2, 3, 4, 5, 6))` | `MENU_ITEM`, `MENU_CAMBIO` | Solo las seis filas de la planilla |
+| `CHECK (Fila IN (1, 2, 3, 4, 5, 6, 7, 8, 9))` | `MENU_ITEM`, `MENU_CAMBIO` | Las filas de la planilla, más parrilla, ensaladas y postres |
 | `CHECK (Rubro IN (1, 2, 3, 4))` | `INGRESO` | Solo los cuatro rubros |
 | Token de concurrencia en `FechaControl` | `INGRESO` | Un ingreso no se controla dos veces ni se borra mientras se controla |
 | `CHECK (Cantidad > 0)`, `CHECK (Lugar IN (1, 2))` y `CHECK (Cierre IN (1, 2))` | `SOBRANTE` | Solo se anota lo que sobró, en uno de los dos lugares |

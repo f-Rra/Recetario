@@ -13,7 +13,8 @@ Sistema de recetas, stock y comandas para cocina. Nació como trabajo práctico 
 - **Recetas** con sus ingredientes (cantidad neta, rendimiento y bruta) y el procedimiento paso a paso.
 - **Menú del día**: el inicio del administrador muestra lo que se cocina hoy, con las porciones de cada plato y si la bodega ya lo entregó. En ensaladas y pastelería separa las recetas fijas, que salen todos los días, de las elaboradas.
 - **Comandas con su recorrido**: se elige la receta y las porciones, se pueden sustituir, sumar o sacar ingredientes, y la comanda sale en PDF, una hoja por receta. Se arma el día anterior, queda pendiente de entrega (y se puede anular) y pasa a entregada cuando la bodega entrega la mercadería.
-- **Menú semanal**: la planilla de la cocina pasa al sistema, de lunes a viernes y con sus filas. Se copia de una semana a otra, y la comanda de cualquier día se arma desde ahí. Con el stock y lo que se espera recibir, avisa qué se acaba en la semana, desde qué día y cuándo suele llegar el proveedor de ese ingrediente. Si hay que cambiar un plato, el reemplazo queda registrado y se arma la lista de cambios de la semana para avisarle a planificación. Al terminar el servicio, el encargado anota cuántas porciones sobraron de cada plato.
+- **Menú semanal**: la planilla de la cocina pasa al sistema, de lunes a viernes, en tres pestañas (menú, ensaladas y postres) y se imprime en una hoja por cada una. Las recetas que salen todos los días aparecen solas. Se copia de una semana a otra, y la comanda de cualquier día se arma desde ahí.
+- **Faltantes y cambios**: con el stock y lo que se espera recibir, el menú marca en rojo el plato que se queda sin mercadería, desde qué día y cuándo suele llegar el proveedor de ese ingrediente. Si hay que cambiar un plato, el reemplazo queda registrado y se arma la lista de cambios de la semana para avisarle a planificación. Al terminar el servicio, el encargado anota cuántas porciones sobraron de cada plato.
 - **Sectores y responsables**: la cocina se organiza por sectores (entrada, plato principal, guarnición, parrilla…) y una persona puede cubrir varios. Al armar la comanda se puede cambiar quién hace cada receta.
 - **Porciones según la última vez**: la cocina sabe cuánto sale de cada plato según el día, así que la comanda llega con lo que se hizo la última vez en un día parecido (y lo que sobró), y se corrige solo lo que haga falta.
 - **Entrega desde la bodega**: el stock baja recién al entregar, y por lo que se entregó de verdad, que puede diferir de lo pedido. El bodeguero lo registra desde una pantalla pensada para el celular.
@@ -32,10 +33,12 @@ Una copia local con datos de demostración.
 
 | | | |
 |---|---|---|
-| <img src="docs/capturas/01-dashboard.png" width="200"> | <img src="docs/capturas/07-comandera.png" width="200"> | <img src="docs/capturas/03-receta.png" width="200"> |
-| Resumen con métricas y actividad de stock | Comandera: escala a las porciones y arma la comanda | Receta con su procedimiento paso a paso |
-| <img src="docs/capturas/02-ingredientes.png" width="200"> | <img src="docs/capturas/05-stock.png" width="200"> | <img src="docs/capturas/06-historial-comandas.png" width="200"> |
-| Ingredientes con su stock | Movimientos de stock, filtrables y auditados | Historial de comandas |
+| <img src="docs/capturas/00-menu-del-dia.png" width="260"> | <img src="docs/capturas/04-menu-semanal.png" width="260"> | <img src="docs/capturas/07-comandera.png" width="260"> |
+| Menú del día, con lo que ya entregó la bodega | Menú semanal, con lo que no alcanza en rojo | Comandera: llega con las porciones de la última vez |
+| <img src="docs/capturas/03-receta.png" width="260"> | <img src="docs/capturas/02-ingredientes.png" width="260"> | <img src="docs/capturas/05-stock.png" width="260"> |
+| Receta con su procedimiento paso a paso | Ingredientes con su stock | Stock por depósito e inventario |
+| <img src="docs/capturas/01-dashboard.png" width="260"> | <img src="docs/capturas/06-historial-comandas.png" width="260"> |  |
+| Resumen con métricas y actividad de stock | Historial de comandas |  |
 
 ## Stack
 
@@ -107,7 +110,7 @@ erDiagram
     }
     MENU_ITEM {
         date Fecha "lunes a viernes"
-        enum Fila "Entrada, Vegetariano, PlatoPrincipal, Guarnicion, Opcion, Salsa"
+        enum Fila "Entrada, Vegetariano, PlatoPrincipal, Guarnicion, Opcion, Salsa, Parrilla, Ensalada, Postre"
     }
     MENU_CAMBIO {
         date Fecha "el día del menú que cambia"
@@ -153,7 +156,7 @@ El porqué de cada una está en [`docs/decisiones-tecnicas.md`](docs/decisiones-
 
 ## Tests y CI
 
-376 tests de xUnit sobre comandas, menú semanal, menú del día, entregas, sobrantes, ingresos, envases, inventario, stock (incluida la concurrencia), resumen, el manejo de la hora, los permisos de cada pantalla y la generación de los PDF. Corren en cada push con GitHub Actions.
+380 tests de xUnit sobre comandas, menú semanal, menú del día, entregas, sobrantes, ingresos, envases, inventario, stock (incluida la concurrencia), resumen, el manejo de la hora, los permisos de cada pantalla y la generación de los PDF. Corren en cada push con GitHub Actions.
 
 ## Autor
 
