@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using RecetarioMVC.Data;
+using RecetarioMVC.Helpers;
 using RecetarioMVC.Services;
+using RecetarioMVC.Services.Pdf;
 using RecetarioMVC.ViewModels;
 
 namespace RecetarioMVC.Controllers;
@@ -12,10 +14,12 @@ namespace RecetarioMVC.Controllers;
 public class RecetasController : Controller
 {
     private readonly IRecetaService _recetas;
+    private readonly TimeProvider _reloj;
 
-    public RecetasController(IRecetaService recetas)
+    public RecetasController(IRecetaService recetas, TimeProvider reloj)
     {
         _recetas = recetas;
+        _reloj = reloj;
     }
 
     public async Task<IActionResult> Index(string? busqueda, int? clasificacion, int pagina = 1)
@@ -31,6 +35,18 @@ public class RecetasController : Controller
             return NotFound();
 
         return View(modelo);
+    }
+
+    /// <summary>La receta en una hoja, con las cantidades de las porciones base.</summary>
+    [HttpGet]
+    public async Task<IActionResult> Pdf(int id)
+    {
+        var modelo = await _recetas.ObtenerDetalleAsync(id);
+        if (modelo is null)
+            return NotFound();
+
+        var pdf = RecetaPdf.Generar(modelo, _reloj.Ahora());
+        return File(pdf, "application/pdf", $"{modelo.Codigo}.pdf");
     }
 
     // El alta abre en modal desde el listado, pero crear una receta es solo el

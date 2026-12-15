@@ -36,6 +36,29 @@ public class GeneracionDePdfTests
         AssertEsUnPdf(ComandaPdf.Generar(comanda));
     }
 
+    [Fact]
+    public void LaReceta_SeDibujaConTildesYSinPasos()
+    {
+        var receta = new RecetaDetalleViewModel
+        {
+            Codigo = "REC001",
+            Nombre = "Ñoquis de papa",
+            Clasificacion = "Plato Principal",
+            PorcionesBase = 10,
+            Ingredientes = [new() { Ingrediente = "Papa", CantBruta = 2.5m, Unidad = "kg" }]
+        };
+
+        AssertEsUnPdf(RecetaPdf.Generar(receta, new DateTime(2026, 12, 1, 10, 0, 0)));
+    }
+
+    [Fact]
+    public void LaReceta_VaciaTambienSeDibuja()
+    {
+        var receta = new RecetaDetalleViewModel { Codigo = "REC002", Nombre = "Flan", Clasificacion = "Postre", PorcionesBase = 8 };
+
+        AssertEsUnPdf(RecetaPdf.Generar(receta, new DateTime(2026, 12, 1, 10, 0, 0)));
+    }
+
     private static SeccionComandaPdf UnaSeccion(string receta, string responsable) => new()
     {
         Receta = receta,
