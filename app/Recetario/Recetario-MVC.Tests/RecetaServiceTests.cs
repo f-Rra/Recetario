@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using RecetarioMVC.Data;
 using RecetarioMVC.Models;
 using RecetarioMVC.Services;
+using RecetarioMVC.ViewModels;
 
 namespace RecetarioMVC.Tests;
 
@@ -103,6 +104,22 @@ public class RecetaServiceTests
         Assert.True(noquis.Completa);
         Assert.False(ensalada.Completa);
         Assert.Equal("sin procedimiento", ensalada.AdvertenciaCorta);
+    }
+
+    [Fact]
+    public async Task AgregarIngrediente_LaCantidadCargadaEsLaQueSeSacaDeLaBodega()
+    {
+        using var context = CrearContexto();
+        var servicio = new RecetaService(context);
+
+        var error = await servicio.AgregarIngredienteAsync(
+            new IngredienteRecetaFormViewModel { IdReceta = Ensalada, IdIngrediente = 1, Cantidad = 0.588m });
+
+        Assert.Null(error);
+        var cargado = await context.IngredientesReceta.FindAsync(Ensalada, 1);
+        Assert.Equal(0.588m, cargado!.CantBruta);
+        Assert.Equal(0.588m, cargado.CantNeta);
+        Assert.Equal(100m, cargado.Rendimiento);
     }
 
     [Fact]

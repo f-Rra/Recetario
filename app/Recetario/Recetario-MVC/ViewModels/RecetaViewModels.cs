@@ -109,8 +109,6 @@ public class IngredienteRecetaItem
 {
     public int IdIngrediente { get; set; }
     public string Ingrediente { get; set; } = string.Empty;
-    public decimal CantNeta { get; set; }
-    public decimal Rendimiento { get; set; }
     public decimal CantBruta { get; set; }
     public string Unidad { get; set; } = string.Empty;
 }
@@ -130,15 +128,10 @@ public class IngredienteRecetaFormViewModel
     [Display(Name = "Ingrediente")]
     public int? IdIngrediente { get; set; }
 
-    [Required(ErrorMessage = "Ingresá la cantidad neta.")]
+    [Required(ErrorMessage = "Ingresá la cantidad.")]
     [Range(0.0001, 999999, ErrorMessage = "La cantidad debe ser mayor a cero.")]
-    [Display(Name = "Cantidad neta")]
-    public decimal? CantNeta { get; set; }
-
-    [Required(ErrorMessage = "Ingresá el rendimiento.")]
-    [Range(0.01, 100, ErrorMessage = "El rendimiento va de {1} a {2}%.")]
-    [Display(Name = "Rendimiento %")]
-    public decimal? Rendimiento { get; set; } = 100;
+    [Display(Name = "Cantidad")]
+    public decimal? Cantidad { get; set; }
 }
 
 public class PasoFormViewModel

@@ -93,8 +93,6 @@ public class RecetaService : IRecetaService
             {
                 IdIngrediente = ir.IdIngrediente,
                 Ingrediente = ir.Ingrediente.Descripcion,
-                CantNeta = ir.CantNeta,
-                Rendimiento = ir.Rendimiento,
                 CantBruta = ir.CantBruta,
                 Unidad = ir.Unidad.Abreviatura
             })
@@ -217,17 +215,16 @@ public class RecetaService : IRecetaService
         if (duplicado)
             return $"{ingrediente.Descripcion} ya está en la receta. Quitalo primero si querés cambiar la cantidad.";
 
-        var cantNeta = modelo.CantNeta!.Value;
-        var rendimiento = modelo.Rendimiento!.Value;
+        var cantidad = modelo.Cantidad!.Value;
 
+        // Se carga lo que hay que sacar de la bodega: sin merma, la neta es la misma
         _context.IngredientesReceta.Add(new IngredienteReceta
         {
             IdReceta = modelo.IdReceta,
             IdIngrediente = modelo.IdIngrediente!.Value,
-            CantNeta = cantNeta,
-            Rendimiento = rendimiento,
-            // Lo que hay que comprar para obtener la cantidad neta con ese desperdicio
-            CantBruta = Math.Round(cantNeta / (rendimiento / 100m), 4),
+            CantNeta = cantidad,
+            Rendimiento = 100,
+            CantBruta = cantidad,
             IdUnidad = ingrediente.IdUnidad
         });
         await _context.SaveChangesAsync();
