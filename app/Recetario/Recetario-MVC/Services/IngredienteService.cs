@@ -59,7 +59,8 @@ public class IngredienteService : IIngredienteService
                 Deposito = i.Deposito,
                 Unidad = i.Unidad.Abreviatura,
                 StockActual = i.StockActual,
-                StockMinimo = i.StockMinimo
+                StockMinimo = i.StockMinimo,
+                Rubro = i.Rubro
             });
     }
 
@@ -85,7 +86,7 @@ public class IngredienteService : IIngredienteService
                 Deposito = i.Deposito,
                 StockActual = i.StockActual,
                 StockMinimo = i.StockMinimo,
-                TamanoEnvase = i.TamanoEnvase
+                Rubro = i.Rubro
             })
             .FirstOrDefaultAsync();
     }
@@ -104,7 +105,6 @@ public class IngredienteService : IIngredienteService
                 i.Deposito,
                 i.StockActual,
                 i.StockMinimo,
-                i.TamanoEnvase,
                 i.Rubro
             })
             .FirstOrDefaultAsync();
@@ -128,7 +128,6 @@ public class IngredienteService : IIngredienteService
             Deposito = ingrediente.Deposito,
             StockActual = ingrediente.StockActual,
             StockMinimo = ingrediente.StockMinimo,
-            TamanoEnvase = ingrediente.TamanoEnvase,
             Rubro = ingrediente.Rubro,
             Estado = StockEstado.De(ingrediente.StockActual, ingrediente.StockMinimo),
             Recetas = recetas,
@@ -141,7 +140,6 @@ public class IngredienteService : IIngredienteService
                 Deposito = ingrediente.Deposito,
                 StockActual = ingrediente.StockActual,
                 StockMinimo = ingrediente.StockMinimo,
-                TamanoEnvase = ingrediente.TamanoEnvase,
                 Rubro = ingrediente.Rubro
             }
         };
@@ -165,7 +163,7 @@ public class IngredienteService : IIngredienteService
         return $"{PrefijoCodigo}{maximo + 1:000}";
     }
 
-    public async Task CrearAsync(IngredienteFormViewModel modelo, string usuarioId)
+    public async Task<int> CrearAsync(IngredienteFormViewModel modelo, string usuarioId)
     {
         // El código se regenera en el POST: el del form pudo quedar viejo si otro admin creó
         // un ingrediente en el medio. Y si se lo llevan justo entre que se calcula y se
@@ -180,7 +178,6 @@ public class IngredienteService : IIngredienteService
                 Deposito = modelo.Deposito!.Value,
                 StockActual = modelo.StockActual,
                 StockMinimo = modelo.StockMinimo,
-                TamanoEnvase = modelo.TamanoEnvase,
                 Rubro = modelo.Rubro
             },
             nuevo => _context.Ingredientes.AnyAsync(i => i.Codigo == nuevo.Codigo));
@@ -200,6 +197,8 @@ public class IngredienteService : IIngredienteService
             });
             await _context.SaveChangesAsync();
         }
+
+        return ingrediente.IdIngrediente;
     }
 
     public async Task<bool> EditarAsync(IngredienteFormViewModel modelo)
@@ -219,7 +218,6 @@ public class IngredienteService : IIngredienteService
         ingrediente.Deposito = modelo.Deposito!.Value;
         // StockActual no se toca: solo se mueve por movimientos auditados
         ingrediente.StockMinimo = modelo.StockMinimo;
-        ingrediente.TamanoEnvase = modelo.TamanoEnvase;
         ingrediente.Rubro = modelo.Rubro;
         await _context.SaveChangesAsync();
         return true;

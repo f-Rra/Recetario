@@ -16,7 +16,7 @@ public interface IIngredienteService
     Task<IngredienteDetalleViewModel?> ObtenerDetalleAsync(int id);
     Task<List<Unidad>> ListarUnidadesAsync();
     Task<string> GenerarCodigoAsync();
-    Task CrearAsync(IngredienteFormViewModel modelo, string usuarioId);
+    Task<int> CrearAsync(IngredienteFormViewModel modelo, string usuarioId);
 
     /// <summary>Edita datos y stock mínimo. El stock actual solo se mueve por movimientos.</summary>
     Task<bool> EditarAsync(IngredienteFormViewModel modelo);

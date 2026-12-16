@@ -1392,6 +1392,78 @@ td.num + td {
   .red-titulo h1 { font-size: 1.05rem; }
 }
 
+/* ---------- Ingredientes: lista por depósito y ficha editable ---------- */
+
+.contenido:has(.ing) { padding: 0 16px 12px; }
+.igr-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 56px; }
+.igr-cabecera h1 { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 1.3rem; font-weight: 700; color: var(--sx-azul-oscuro); }
+.igr-cabecera svg { width: 38px; height: 38px; flex: none; fill: none; stroke: var(--sx-azul-oscuro); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.igr-cabecera svg .igr-rojo { stroke: var(--sx-rojo); }
+.igr-cabecera .btn { flex: none; white-space: nowrap; }
+
+.igr-maestro { display: grid; grid-template-columns: 410px minmax(0, 1fr); gap: 14px; height: calc(100vh - 142px); min-height: 440px; }
+.igr-lista, .igr-ficha { background: #fff; border: 1px solid #D8E2EA; border-radius: 14px; min-height: 0; }
+.igr-lista { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+.igr-depositos { flex: none; display: flex; gap: 4px; padding: 4px; border-radius: 11px; background: var(--sx-celeste-claro); }
+.igr-depositos button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; height: 32px; border: 0; border-radius: 8px; background: none; color: var(--sx-azul-oscuro); font-weight: 700; font-size: .86rem; }
+.igr-depositos button[aria-selected="true"] { background: var(--sx-azul); color: #fff; }
+.igr-depositos svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.igr-depositos small { font-weight: 600; opacity: .7; }
+.igr-items { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -4px; padding: 0 4px; }
+.igr-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; margin-top: 1px; padding: 0 10px 0 24px; border-radius: 8px; color: var(--sx-azul-oscuro); font-weight: 600; font-size: .9rem; text-decoration: none; }
+.igr-item:hover { background: #F4F9FC; }
+.igr-item small { flex: none; color: var(--sx-gris-suave); font-weight: 500; font-size: .76rem; }
+.igr-item[aria-current="true"] { background: var(--sx-azul); color: #fff; }
+.igr-item[aria-current="true"] small { color: #fff; }
+.igr-falta, .igr-item small.igr-falta { color: var(--sx-rojo); font-weight: 700; }
+
+.igr-ficha { display: flex; flex-direction: column; padding: 16px 22px; overflow-y: auto; }
+.igr-ficha-cab { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.igr-ficha-cab h2 { margin: 2px 0 0; font-size: 1.3rem; font-weight: 700; color: var(--sx-azul-oscuro); }
+.igr-stock { white-space: nowrap; margin-left: auto; display: flex; align-items: baseline; gap: 8px; }
+.igr-stock b { font-size: 1.5rem; color: var(--sx-azul); }
+.igr-stock b.igr-falta { color: var(--sx-rojo); }
+.igr-edicion { flex: 1; display: flex; flex-direction: column; }
+
+.igr-campos { display: flex; flex-direction: column; gap: 10px; }
+.igr-campos fieldset { margin: 0; padding: 0; border: 0; }
+.igr-rotulo { display: block; float: none; width: auto; margin: 0 0 5px; font-size: .7rem; letter-spacing: .09em; text-transform: uppercase; font-weight: 700; color: var(--sx-azul); }
+.igr-nombre { max-width: 420px; }
+.igr-opciones { display: flex; flex-wrap: wrap; gap: 6px; }
+.modal .igr-opciones label { min-width: 0; padding: 6px 12px; }
+.igr-opciones input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.igr-opciones label { display: block; min-width: 92px; padding: 6px 14px; border: 1px solid #C9D9E5; border-radius: 10px; background: #fff; color: var(--sx-azul-oscuro); font-weight: 600; font-size: .88rem; text-align: center; cursor: pointer; }
+.igr-opciones input:checked + label { background: var(--sx-azul); border-color: var(--sx-azul); color: #fff; }
+.igr-opciones input:focus-visible + label { outline: 2px solid var(--sx-azul-oscuro); outline-offset: 2px; }
+.igr-cantidades { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.igr-cantidades > div > input.form-control { width: 130px; height: 36px; }
+.igr-contador { display: inline-flex; align-items: center; height: 36px; border: 1px solid #C9D9E5; border-radius: 10px; overflow: hidden; background: #fff; }
+.igr-contador button { width: 38px; height: 100%; border: 0; background: none; color: var(--sx-azul); font-weight: 700; font-size: 1.2rem; }
+.igr-contador button:hover { background: var(--sx-celeste-claro); }
+.igr-contador input { width: 90px; border: 0; outline: 0; text-align: center; font-weight: 700; color: var(--sx-azul-oscuro); }
+
+.igr-pie { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-top: auto; padding-top: 10px; border-top: 1px solid #EEF3F7; }
+.igr-pie .btn { flex: none; }
+.igr-usos { font-size: .88rem; color: var(--sx-gris-suave); min-width: 0; }
+.igr-usos summary { cursor: pointer; list-style: none; padding: 6px 0; }
+.igr-usos summary::-webkit-details-marker { display: none; }
+.igr-usos b { color: var(--sx-azul); }
+.igr-usos > div { display: flex; flex-wrap: wrap; gap: 6px; max-height: 110px; overflow-y: auto; }
+
+@media (max-width: 991px) {
+  .igr-maestro { grid-template-columns: 1fr; height: auto; }
+  .igr-lista { max-height: 50vh; }
+  .igr-ficha { overflow: visible; padding: 14px; }
+}
+
+@media (max-width: 575px) {
+  .igr-cabecera h1 { font-size: 1.05rem; gap: 8px; }
+  .igr-cabecera svg { width: 30px; height: 30px; }
+  .igr-cabecera .btn { padding: 4px 12px; font-size: .85rem; }
+  .igr-opciones label { min-width: 0; }
+  .igr-pie { flex-direction: column; align-items: stretch; }
+}
+
 /* ---------- Usuarios: un bloque por rol ---------- */
 
 .usr-columnas {

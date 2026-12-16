@@ -1,88 +1,91 @@
 @model IngredienteFormViewModel
+@using RecetarioMVC.Models
 @{
     // El alta pide el stock inicial; la edición no, porque el stock actual
     // solo se mueve por movimientos auditados
     var esAlta = Model.IdIngrediente == 0;
+    var unidades = (List<Unidad>)ViewBag.Unidades;
 }
 
 <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
 
-<div class="row">
-    <div class="col-4 mb-3">
-        <label asp-for="Codigo" class="form-label"></label>
-        <input asp-for="Codigo" class="form-control" readonly />
+<div class="igr-campos">
+    <div class="igr-nombre">
+        <label asp-for="Descripcion" class="igr-rotulo">Nombre</label>
+        <input asp-for="Descripcion" class="form-control form-control-sm" autocomplete="off" />
+        <span asp-validation-for="Descripcion" class="text-danger small"></span>
     </div>
-    <div class="col-8 mb-3">
-        <label asp-for="Descripcion" class="form-label"><span class="req text-danger">*</span> Descripción</label>
-        <input asp-for="Descripcion" class="form-control" />
-        <span asp-validation-for="Descripcion" class="text-danger"></span>
-    </div>
-</div>
 
-<div class="row">
-    <div class="col mb-3">
-        <label asp-for="IdUnidad" class="form-label"><span class="req text-danger">*</span> Unidad</label>
-        <select asp-for="IdUnidad" asp-items="ViewBag.Unidades" class="form-select">
-            <option value="">Elegí una unidad…</option>
-        </select>
-        <span asp-validation-for="IdUnidad" class="text-danger"></span>
-    </div>
-    <div class="col mb-3">
-        <label asp-for="Deposito" class="form-label"><span class="req text-danger">*</span> Depósito</label>
-        <select asp-for="Deposito" class="form-select">
-            <option value="">Elegí dónde se guarda…</option>
-            <option value="@((int)RecetarioMVC.Models.Deposito.Bodega)">Bodega — secos</option>
-            <option value="@((int)RecetarioMVC.Models.Deposito.Camara)">Cámara — refrigerados, frutas y verduras</option>
-        </select>
-        <span asp-validation-for="Deposito" class="text-danger"></span>
-    </div>
-</div>
-
-<div class="mb-3">
-    <label asp-for="Rubro" class="form-label">Rubro</label>
-    <select asp-for="Rubro" class="form-select">
-        <option value="">Sin definir</option>
-        @foreach (var rubro in Enum.GetValues<RecetarioMVC.Models.Rubro>())
-        {
-            <option value="@((int)rubro)">@NombreRubro.De(rubro)</option>
-        }
-    </select>
-    <div class="form-text">De qué proveedor llega. Con eso los faltantes dicen cuándo es el próximo ingreso.</div>
-    <span asp-validation-for="Rubro" class="text-danger"></span>
-</div>
-
-<div class="row">
-    @if (esAlta)
-    {
-        <div class="col mb-1">
-            <label asp-for="StockActual" class="form-label">Stock inicial</label>
-            <input asp-for="StockActual" class="form-control" placeholder="0,00" />
-            <span asp-validation-for="StockActual" class="text-danger"></span>
+    <fieldset>
+        <legend class="igr-rotulo">Se guarda en</legend>
+        <div class="igr-opciones">
+            @foreach (var deposito in Enum.GetValues<Deposito>())
+            {
+                var id = $"{Html.IdFor(m => m.Deposito)}_{(int)deposito}";
+                <input type="radio" id="@id" name="@Html.NameFor(m => m.Deposito)" value="@((int)deposito)"
+                       checked="@(Model.Deposito == deposito)" data-deposito required />
+                <label for="@id">@NombreDeposito.De(deposito)</label>
+            }
         </div>
-    }
-    else
-    {
-        <input type="hidden" asp-for="IdIngrediente" />
-        <input type="hidden" asp-for="StockActual" />
-    }
-    <div class="col mb-1">
-        <label asp-for="StockMinimo" class="form-label">Stock mínimo</label>
-        <input asp-for="StockMinimo" class="form-control" placeholder="0,00" />
-        <span asp-validation-for="StockMinimo" class="text-danger"></span>
-    </div>
-</div>
+        <span asp-validation-for="Deposito" class="text-danger small"></span>
+    </fieldset>
 
-<div class="row mt-2">
-    <div class="col mb-1">
-        <label asp-for="TamanoEnvase" class="form-label"></label>
-        <input asp-for="TamanoEnvase" class="form-control" placeholder="Vacío si se entrega suelto" />
-        <span asp-validation-for="TamanoEnvase" class="text-danger"></span>
-        <div class="form-text">Si se entrega en envases cerrados, cuánto trae cada uno (en la unidad del ingrediente).</div>
-    </div>
-</div>
+    <fieldset>
+        <legend class="igr-rotulo">Rubro</legend>
+        <div class="igr-opciones">
+            @foreach (var rubro in new[] { Rubro.Verduleria, Rubro.Carnes, Rubro.Secos, Rubro.Congelados })
+            {
+                var id = $"{Html.IdFor(m => m.Rubro)}_{(int)rubro}";
+                var otro = Model.Deposito is { } d && NombreRubro.DepositoDe(rubro) != d;
+                <span data-rubro-de="@((int)NombreRubro.DepositoDe(rubro))" hidden="@otro">
+                    <input type="radio" id="@id" name="@Html.NameFor(m => m.Rubro)" value="@((int)rubro)" checked="@(Model.Rubro == rubro)" />
+                    <label for="@id">@NombreRubro.De(rubro)</label>
+                </span>
+            }
+            <span>
+                <input type="radio" id="@Html.IdFor(m => m.Rubro)_0" name="@Html.NameFor(m => m.Rubro)" value="" checked="@(Model.Rubro is null)" data-sin-rubro />
+                <label for="@Html.IdFor(m => m.Rubro)_0">Sin rubro</label>
+            </span>
+        </div>
+        <span asp-validation-for="Rubro" class="text-danger small"></span>
+    </fieldset>
 
-<div class="form-text mt-2">
-    @(esAlta
-        ? "El stock inicial queda registrado como una entrada."
-        : "El stock actual se cambia con un movimiento, no acá.")
+    <fieldset>
+        <legend class="igr-rotulo">Se mide en</legend>
+        <div class="igr-opciones">
+            @foreach (var unidad in unidades)
+            {
+                var id = $"{Html.IdFor(m => m.IdUnidad)}_{unidad.IdUnidad}";
+                <input type="radio" id="@id" name="@Html.NameFor(m => m.IdUnidad)" value="@unidad.IdUnidad"
+                       checked="@(Model.IdUnidad == unidad.IdUnidad)" required />
+                <label for="@id" title="@unidad.Nombre">@unidad.Abreviatura</label>
+            }
+        </div>
+        <span asp-validation-for="IdUnidad" class="text-danger small"></span>
+    </fieldset>
+
+    <div class="igr-cantidades">
+        @if (esAlta)
+        {
+            <div>
+                <label asp-for="StockActual" class="igr-rotulo">Stock inicial</label>
+                <input asp-for="StockActual" value="@Model.StockActual.ToString("0.####")" class="form-control form-control-sm" inputmode="decimal" />
+                <span asp-validation-for="StockActual" class="text-danger small"></span>
+            </div>
+        }
+        else
+        {
+            <input type="hidden" asp-for="IdIngrediente" />
+            <input type="hidden" asp-for="StockActual" />
+        }
+        <div>
+            <label asp-for="StockMinimo" class="igr-rotulo">Stock mínimo</label>
+            <div class="igr-contador">
+                <button type="button" data-paso="-1" aria-label="Restar uno">−</button>
+                <input asp-for="StockMinimo" value="@Model.StockMinimo.ToString("0.####")" inputmode="decimal" autocomplete="off" />
+                <button type="button" data-paso="1" aria-label="Sumar uno">+</button>
+            </div>
+            <span asp-validation-for="StockMinimo" class="text-danger small"></span>
+        </div>
+    </div>
 </div>

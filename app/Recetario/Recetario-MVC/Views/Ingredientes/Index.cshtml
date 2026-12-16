@@ -1,113 +1,162 @@
 @model IngredientesPaginaViewModel
 @using RecetarioMVC.Helpers
+@using RecetarioMVC.Models
 @using Microsoft.AspNetCore.Mvc.ViewFeatures
 @{
     ViewData["Title"] = "Ingredientes";
-    ViewData["SinTitulo"] = true; // la ficha del elegido encabeza la pantalla
+    ViewData["SinTitulo"] = true; // el encabezado va dentro de la pantalla
     var sel = Model.Seleccionado;
+    var buscando = !string.IsNullOrWhiteSpace(Model.Busqueda);
+    var depositos = new[] { Deposito.Bodega, Deposito.Camara };
+    var abierto = sel?.Deposito ?? Deposito.Bodega;
 
-    // El form de edición se renderiza con prefijo para no compartir los
-    // nombres de campo con el de alta, que está en la misma página
+    // La ficha se envía con prefijo para no compartir los nombres de campo
+    // con el alta, que está en la misma página
     var datosEdicion = new ViewDataDictionary(ViewData);
     datosEdicion.TemplateInfo.HtmlFieldPrefix = "Datos";
 }
 
-<div class="filtros-cocina">
-    <form method="get" class="busca-cocina" role="search">
-        <input type="search" name="busqueda" value="@Model.Busqueda"
-               class="form-control form-control-sm" placeholder="Buscar…" />
-        <button type="submit" class="btn btn-primary btn-sm lupa-cocina" title="Buscar">
-            <i class="bi bi-search"></i>
+<div class="ing">
+    <div class="igr-cabecera">
+        <h1>
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+                <g class="igr-rojo">
+                    <circle cx="6" cy="7" r="3" />
+                    <path d="M3.5 19l3-5.5c2-.5 3 .5 2.5 2.5zM6 22.5c-2 2.5-3 4-3 5a3 3 0 0 0 6 0c0-1-1-2.5-3-5z" />
+                </g>
+                <path d="M14 7h15M14 16h15M14 26h15" />
+            </svg>
+            Listado de ingredientes
+        </h1>
+        <button type="button" class="btn btn-primary rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#modalCrear">
+            <i class="bi bi-plus-lg"></i> Nuevo ingrediente
         </button>
-    </form>
-    <span class="mut-cocina">@Model.Lista.Total @(Model.Lista.Total == 1 ? "ingrediente" : "ingredientes")</span>
-    <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 ms-auto flex-shrink-0"
-            data-bs-toggle="modal" data-bs-target="#modalCrear">
-        <i class="bi bi-plus-lg"></i> Nuevo ingrediente
-    </button>
-</div>
-
-@if (Model.Lista.Total == 0)
-{
-    <div class="text-center text-muted py-5">
-        <i class="bi bi-egg-fried" style="font-size: 28px; color: var(--sx-celeste);"></i>
-        <p class="mb-0 mt-2">
-            @(string.IsNullOrWhiteSpace(Model.Busqueda)
-                ? "Todavía no hay ingredientes cargados."
-                : "No se encontraron ingredientes con esa búsqueda.")
-        </p>
     </div>
-}
-else
-{
-    <div class="mdt">
-        @* ---------- La lista ---------- *@
-        <div class="mdt-lista">
-            @foreach (var item in Model.Lista.Items)
-            {
-                <a asp-action="Index" asp-route-busqueda="@Model.Busqueda" asp-route-pagina="@Model.Lista.Pagina" asp-route-id="@item.IdIngrediente"
-                   class="@(item.IdIngrediente == sel?.IdIngrediente ? "elegido" : "")">
-                    <span class="nombre">@item.Descripcion</span>
-                    <span class="dato">@FormatoCantidad.Formatear(item.StockActual, item.Unidad)</span>
-                </a>
-            }
 
-            @* Va dentro de la lista: es lo que pagina, no la ficha *@
-            <partial name="_Paginador" model='PaginadorViewModel.De(Model.Lista, "ingrediente", "ingredientes")' />
-        </div>
+    <div class="igr-maestro">
+        <aside class="igr-lista">
+            <form method="get" class="rcl-busca" role="search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" name="busqueda" value="@Model.Busqueda" placeholder="Buscar ingrediente…" aria-label="Buscar ingrediente" />
+            </form>
 
-        @* ---------- La ficha ---------- *@
-        <div>
-            @if (sel is not null)
-            {
-                <div class="mdt-ficha">
-                    <div class="titulo">
-                        <div class="nombre">@sel.Descripcion</div>
-                        <div class="meta">
-                            @sel.Codigo · se mide en @sel.Unidad · @NombreDeposito.De(sel.Deposito).ToLower()
-                            @if (sel.Rubro is { } rubro) { <text>· @NombreRubro.De(rubro).ToLower()</text> }
-                            · mínimo @FormatoCantidad.Formatear(sel.StockMinimo, sel.Unidad)
-                        </div>
-                    </div>
-                    <div class="numero">
-                        @* Formateado como en la lista: 1256 ml se leen 1,26 L en los dos lados *@
-                        <b>@FormatoCantidad.Formatear(sel.StockActual, sel.Unidad)</b>
-                        <span>EN STOCK</span>
-                    </div>
-                    @if (sel.Estado == StockEstado.Critico)
-                    {
-                        <span class="badge rounded-pill badge-estado-critico">Crítico</span>
-                    }
-                    else if (sel.Estado == StockEstado.Bajo)
-                    {
-                        <span class="badge rounded-pill badge-estado-bajo">Bajo</span>
-                    }
-                    <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3"
-                            data-bs-toggle="modal" data-bs-target="#modalEditar">Editar</button>
-                    <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3"
-                            data-bs-toggle="modal" data-bs-target="#modalEliminar">Eliminar</button>
-                </div>
-
-                <div class="mdt-panel">
-                    <h4>SE USA EN</h4>
-                    @if (sel.Recetas.Count == 0)
-                    {
-                        <p class="text-muted mb-0">Ninguna receta lo lleva todavía.</p>
-                    }
-                    else
-                    {
-                        <div class="d-flex gap-2 flex-wrap">
-                            @foreach (var receta in sel.Recetas)
+            <div class="igr-depositos" role="tablist">
+                @foreach (var deposito in depositos)
+                {
+                    <button type="button" role="tab" data-ver="deposito-@((int)deposito)" aria-selected="@(deposito == abierto ? "true" : "false")">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            @if (deposito == Deposito.Bodega)
                             {
-                                <span class="chip-receta">@receta</span>
+                                <path d="M3 13h8v8H3zM13 13h8v8h-8zM8 4h8v9H8zM11 4v3h2V4" />
                             }
-                        </div>
-                    }
+                            else
+                            {
+                                <path d="M6 3h12v18H6zM6 10h12M9 6v2M9 13v3" />
+                            }
+                        </svg>
+                        @NombreDeposito.De(deposito)
+                        <small>@Model.Lista.Count(i => i.Deposito == deposito)</small>
+                    </button>
+                }
+            </div>
+
+            <div class="igr-items">
+                @foreach (var deposito in depositos)
+                {
+                    var grupos = Model.Lista.Where(i => i.Deposito == deposito)
+                        .GroupBy(i => i.Rubro)
+                        .OrderBy(g => g.Key is null)
+                        .ThenBy(g => g.Key is Rubro.Carnes or Rubro.Congelados)
+                        .ToList();
+
+                    <div id="deposito-@((int)deposito)" role="tabpanel" hidden="@(deposito != abierto)">
+                        @if (grupos.Count == 0)
+                        {
+                            <p class="rcl-vacia">@(buscando ? "Sin resultados en este depósito." : "Todavía no hay ingredientes acá.")</p>
+                        }
+
+                        @foreach (var grupo in grupos)
+                        {
+                            // Se abre el rubro del elegido; en el otro depósito, el primero
+                            var desplegado = buscando || grupo.Any(i => i.IdIngrediente == sel?.IdIngrediente)
+                                || (deposito != abierto && grupo == grupos[0]);
+                            <details class="rcl-sector" open="@desplegado">
+                                <summary>
+                                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                                    @(grupo.Key is { } rubro ? NombreRubro.De(rubro) : "Sin rubro")
+                                    <small>@grupo.Count()</small>
+                                </summary>
+                                @foreach (var item in grupo)
+                                {
+                                    <a asp-action="Index" asp-route-id="@item.IdIngrediente" asp-route-busqueda="@Model.Busqueda"
+                                       class="igr-item" aria-current="@(item.IdIngrediente == sel?.IdIngrediente ? "true" : "false")">
+                                        <span>@item.Descripcion</span>
+                                        <small class="@(item.Estado == StockEstado.Normal ? "" : "igr-falta")">@FormatoCantidad.Formatear(item.StockActual, item.Unidad)</small>
+                                    </a>
+                                }
+                            </details>
+                        }
+                    </div>
+                }
+            </div>
+        </aside>
+
+        <section class="igr-ficha" aria-label="Datos del ingrediente">
+            @if (sel is null)
+            {
+                <div class="rcl-sin-vista">
+                    <i class="bi bi-basket"></i>
+                    <p>@(buscando ? "Probá con otra búsqueda." : "Cuando cargues un ingrediente lo vas a ver acá.")</p>
                 </div>
             }
-        </div>
+            else
+            {
+                <header class="igr-ficha-cab">
+                    <div>
+                        <div class="rcl-rotulo">
+                            @sel.Codigo · @NombreDeposito.De(sel.Deposito)@(sel.Rubro is { } r ? " · " + NombreRubro.De(r) : "")
+                        </div>
+                        <h2>@sel.Descripcion</h2>
+                    </div>
+                    <div class="igr-stock">
+                        <span class="rcl-rotulo">En stock</span>
+                        <b class="@(sel.Estado == StockEstado.Normal ? "" : "igr-falta")">@FormatoCantidad.Formatear(sel.StockActual, sel.Unidad)</b>
+                    </div>
+                    <button type="button" class="rcl-redondo" title="Eliminar" aria-label="Eliminar @sel.Descripcion"
+                            data-bs-toggle="modal" data-bs-target="#modalEliminar">
+                        <i class="bi bi-trash3"></i>
+                    </button>
+                </header>
+
+                <form asp-action="Editar" method="post" class="igr-edicion">
+                    <input type="hidden" name="busqueda" value="@Model.Busqueda" />
+                    <input type="hidden" name="Datos.Codigo" value="@sel.Datos.Codigo" />
+                    <partial name="_Form" model="sel.Datos" view-data="datosEdicion" />
+
+                    <footer class="igr-pie">
+                        @if (sel.Recetas.Count == 0)
+                        {
+                            <span class="igr-usos">Ninguna receta lo lleva todavía.</span>
+                        }
+                        else
+                        {
+                            <details class="igr-usos">
+                                <summary>Se usa en <b>@sel.Recetas.Count @(sel.Recetas.Count == 1 ? "receta" : "recetas") ›</b></summary>
+                                <div>
+                                    @foreach (var receta in sel.Recetas)
+                                    {
+                                        <span class="chip-receta">@receta</span>
+                                    }
+                                </div>
+                            </details>
+                        }
+                        <button type="submit" class="btn btn-primary rounded-pill px-4">Guardar cambios</button>
+                    </footer>
+                </form>
+            }
+        </section>
     </div>
-}
+</div>
 
 @* ============ Alta ============ *@
 <div class="modal fade" id="modalCrear" tabindex="-1" aria-hidden="true">
@@ -115,9 +164,9 @@ else
         <div class="modal-content">
             <form asp-action="Crear" method="post">
                 <input type="hidden" name="busqueda" value="@Model.Busqueda" />
-                <input type="hidden" name="pagina" value="@Model.Lista.Pagina" />
+                <input type="hidden" name="Codigo" value="@Model.Nuevo.Codigo" />
                 <div class="modal-header">
-                    <h5 class="modal-title">Nuevo ingrediente</h5>
+                    <h5 class="modal-title">Nuevo ingrediente · @Model.Nuevo.Codigo</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body">
@@ -134,29 +183,6 @@ else
 
 @if (sel is not null)
 {
-    @* ============ Edición ============ *@
-    <div class="modal fade" id="modalEditar" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <form asp-action="Editar" method="post">
-                    <input type="hidden" name="busqueda" value="@Model.Busqueda" />
-                <input type="hidden" name="pagina" value="@Model.Lista.Pagina" />
-                    <div class="modal-header">
-                        <h5 class="modal-title">Editar · @sel.Descripcion</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                    </div>
-                    <div class="modal-body">
-                        <partial name="_Form" model="sel.Datos" view-data="datosEdicion" />
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-primary">Guardar</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
     @* ============ Eliminar ============ *@
     <div class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
@@ -173,8 +199,7 @@ else
                     <form asp-action="Eliminar" method="post" class="d-inline">
                         <input type="hidden" name="id" value="@sel.IdIngrediente" />
                         <input type="hidden" name="busqueda" value="@Model.Busqueda" />
-                <input type="hidden" name="pagina" value="@Model.Lista.Pagina" />
-                        <button type="submit" class="btn btn-danger">Eliminar</button>
+                        <button type="submit" class="btn btn-primary">Eliminar</button>
                     </form>
                 </div>
             </div>
@@ -184,6 +209,7 @@ else
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/ingredientes.js" asp-append-version="true"></script>
     @if (Model.ModalAbierto is not null)
     {
         @* El formulario volvió con errores: se reabre donde estaba *@

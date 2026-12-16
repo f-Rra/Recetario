@@ -30,10 +30,6 @@ public class IngredienteFormViewModel : IValidatableObject
     [Display(Name = "Stock mínimo")]
     public decimal StockMinimo { get; set; }
 
-    [Range(0.0001, 999999, ErrorMessage = "El envase tiene que ser mayor a cero.")]
-    [Display(Name = "Envase cerrado")]
-    public decimal? TamanoEnvase { get; set; }
-
     [Display(Name = "Rubro")]
     public Models.Rubro? Rubro { get; set; }
 
@@ -55,6 +51,7 @@ public class IngredienteListaItem
     public string Unidad { get; set; } = string.Empty;
     public decimal StockActual { get; set; }
     public decimal StockMinimo { get; set; }
+    public Models.Rubro? Rubro { get; set; }
     public string Estado { get; set; } = string.Empty;
 }
 
@@ -65,13 +62,13 @@ public class IngredienteListaItem
 public class IngredientesPaginaViewModel
 {
     public string? Busqueda { get; set; }
-    public Paginado<IngredienteListaItem> Lista { get; set; } = new();
+    public List<IngredienteListaItem> Lista { get; set; } = new();
     public IngredienteDetalleViewModel? Seleccionado { get; set; }
 
     /// <summary>Para el modal de alta; trae el código que va a tocar.</summary>
     public IngredienteFormViewModel Nuevo { get; set; } = new();
 
-    /// <summary>Se reabre el modal cuando el alta o la edición vuelven con errores.</summary>
+    /// <summary>Se reabre el modal cuando el alta vuelve con errores.</summary>
     public string? ModalAbierto { get; set; }
 }
 
@@ -85,13 +82,12 @@ public class IngredienteDetalleViewModel
     public Models.Deposito Deposito { get; set; }
     public decimal StockActual { get; set; }
     public decimal StockMinimo { get; set; }
-    public decimal? TamanoEnvase { get; set; }
     public Models.Rubro? Rubro { get; set; }
     public string Estado { get; set; } = string.Empty;
 
     /// <summary>Recetas que llevan este ingrediente.</summary>
     public List<string> Recetas { get; set; } = new();
 
-    /// <summary>Los mismos datos en formato de formulario, para el modal de edición.</summary>
+    /// <summary>Los mismos datos en formato de formulario, para editarlos en el lugar.</summary>
     public IngredienteFormViewModel Datos { get; set; } = new();
 }

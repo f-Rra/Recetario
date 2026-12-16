@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using RecetarioMVC.Data;
 using RecetarioMVC.Models;
 using RecetarioMVC.Services;
@@ -9,8 +8,8 @@ using RecetarioMVC.ViewModels;
 
 namespace RecetarioMVC.Controllers;
 
-// Una sola pantalla: la lista y la ficha del elegido. Las altas y
-// ediciones son modales, así que todo vuelve siempre al Index.
+// Una sola pantalla: la lista y la ficha del elegido, que se edita en el lugar.
+// El alta es un modal, así que todo vuelve siempre al Index.
 [Authorize(Roles = DbSeeder.RolAdmin)]
 public class IngredientesController : Controller
 {
@@ -25,27 +24,27 @@ public class IngredientesController : Controller
         _userManager = userManager;
     }
 
-    public async Task<IActionResult> Index(string? busqueda, int? id, int pagina = 1)
+    public async Task<IActionResult> Index(string? busqueda, int? id)
     {
-        return View(await ArmarPaginaAsync(busqueda, id, pagina));
+        return View(await ArmarPaginaAsync(busqueda, id));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Crear(IngredienteFormViewModel modelo, string? busqueda, int pagina = 1)
+    public async Task<IActionResult> Crear(IngredienteFormViewModel modelo, string? busqueda)
     {
         if (!ModelState.IsValid)
         {
             // Vuelve la pantalla completa con el modal abierto y los errores
-            var vista = await ArmarPaginaAsync(busqueda, null, pagina);
+            var vista = await ArmarPaginaAsync(busqueda, null);
             vista.Nuevo = modelo;
             vista.ModalAbierto = "modalCrear";
             return View(nameof(Index), vista);
         }
 
-        await _ingredientes.CrearAsync(modelo, _userManager.GetUserId(User)!);
+        var idNuevo = await _ingredientes.CrearAsync(modelo, _userManager.GetUserId(User)!);
         TempData["Exito"] = $"Ingrediente {modelo.Descripcion.Trim()} creado.";
-        return RedirectToAction(nameof(Index), new { busqueda, pagina });
+        return RedirectToAction(nameof(Index), new { id = idNuevo });
     }
 
     // El prefijo separa este formulario del de alta: los dos modales viven en
@@ -53,7 +52,7 @@ public class IngredientesController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Editar(
-        [Bind(Prefix = "Datos")] IngredienteFormViewModel modelo, string? busqueda, int pagina = 1)
+        [Bind(Prefix = "Datos")] IngredienteFormViewModel modelo, string? busqueda)
     {
         if (ModelState.IsValid)
         {
@@ -64,10 +63,9 @@ public class IngredientesController : Controller
 
         if (!ModelState.IsValid)
         {
-            var vista = await ArmarPaginaAsync(busqueda, modelo.IdIngrediente, pagina);
+            var vista = await ArmarPaginaAsync(busqueda, modelo.IdIngrediente);
             if (vista.Seleccionado is not null)
                 vista.Seleccionado.Datos = modelo;
-            vista.ModalAbierto = "modalEditar";
             return View(nameof(Index), vista);
         }
 
@@ -75,12 +73,12 @@ public class IngredientesController : Controller
             return NotFound();
 
         TempData["Exito"] = $"Ingrediente {modelo.Descripcion.Trim()} actualizado.";
-        return RedirectToAction(nameof(Index), new { busqueda, pagina, id = modelo.IdIngrediente });
+        return RedirectToAction(nameof(Index), new { busqueda, id = modelo.IdIngrediente });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Eliminar(int id, string? busqueda, int pagina = 1)
+    public async Task<IActionResult> Eliminar(int id, string? busqueda)
     {
         var error = await _ingredientes.EliminarAsync(id);
         if (error is null)
@@ -89,7 +87,7 @@ public class IngredientesController : Controller
             TempData["Error"] = error;
 
         // Si se eliminó, la selección deja de existir y cae en el primero
-        return RedirectToAction(nameof(Index), new { busqueda, pagina, id = error is null ? null : (int?)id });
+        return RedirectToAction(nameof(Index), new { busqueda, id = error is null ? null : (int?)id });
     }
 
     // ================= Auxiliares =================
@@ -98,16 +96,15 @@ public class IngredientesController : Controller
     /// La lista filtrada más la ficha del elegido. Si el id no está en la
     /// lista —porque se filtró o se acaba de eliminar— cae en el primero.
     /// </summary>
-    private async Task<IngredientesPaginaViewModel> ArmarPaginaAsync(
-        string? busqueda, int? id, int pagina = 1)
+    private async Task<IngredientesPaginaViewModel> ArmarPaginaAsync(string? busqueda, int? id)
     {
-        var lista = await _ingredientes.ListarPaginadoAsync(busqueda, pagina);
+        var lista = await _ingredientes.ListarAsync(busqueda);
 
-        // Si el id no está en esta página, se abre el primero de la página:
-        // la lista y la ficha tienen que hablar de lo mismo
-        var elegido = id.HasValue && lista.Items.Any(i => i.IdIngrediente == id.Value)
+        // El primero que se ve: bodega antes que cámara, y por rubro como en la lista
+        var elegido = id.HasValue && lista.Any(i => i.IdIngrediente == id.Value)
             ? id.Value
-            : lista.Items.FirstOrDefault()?.IdIngrediente;
+            : lista.OrderBy(i => i.Deposito).ThenBy(i => i.Rubro ?? (Rubro)99)
+                .FirstOrDefault()?.IdIngrediente;
 
         var vista = new IngredientesPaginaViewModel
         {
@@ -117,19 +114,9 @@ public class IngredientesController : Controller
         };
 
         if (elegido.HasValue)
-        {
             vista.Seleccionado = await _ingredientes.ObtenerDetalleAsync(elegido.Value);
-        }
 
-        await CargarCombosAsync();
+        ViewBag.Unidades = await _ingredientes.ListarUnidadesAsync();
         return vista;
-    }
-
-    private async Task CargarCombosAsync()
-    {
-        var unidades = await _ingredientes.ListarUnidadesAsync();
-        ViewBag.Unidades = unidades
-            .Select(u => new SelectListItem($"{u.Nombre} ({u.Abreviatura})", u.IdUnidad.ToString()))
-            .ToList();
     }
 }

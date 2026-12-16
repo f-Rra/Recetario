@@ -1,10 +1,10 @@
 using System.ComponentModel.DataAnnotations;
-using RecetarioMVC.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using RecetarioMVC.Data;
 using RecetarioMVC.Helpers;
 using RecetarioMVC.Models;
 using RecetarioMVC.Services;
+using RecetarioMVC.ViewModels;
 
 namespace RecetarioMVC.Tests;
 
@@ -254,5 +254,20 @@ public class IngredienteServiceTests
         var resultado = Validator.TryValidateObject(modelo, new ValidationContext(modelo), null, true);
 
         Assert.Equal(valido, resultado);
+    }
+
+    [Fact]
+    public async Task Editar_ConservaElEnvaseQueYaTenia()
+    {
+        using var context = CrearContexto();
+        var ingrediente = await context.Ingredientes.FirstAsync();
+        ingrediente.TamanoEnvase = 5m;
+        await context.SaveChangesAsync();
+        var servicio = new IngredienteService(context, TimeProvider.System);
+        var ficha = (await servicio.ObtenerDetalleAsync(ingrediente.IdIngrediente))!;
+
+        await servicio.EditarAsync(ficha.Datos);
+
+        Assert.Equal(5m, ingrediente.TamanoEnvase);
     }
 }
