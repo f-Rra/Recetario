@@ -161,6 +161,27 @@ public class RecetasController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = DbSeeder.RolAdmin)]
+    public async Task<IActionResult> GuardarCambios(CambiosRecetaFormViewModel cambios)
+    {
+        if (!ModelState.IsValid)
+        {
+            TempData["Error"] = "No se guardó nada: " + string.Join(" ",
+                ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).Distinct());
+            return RedirectToAction(nameof(Editar), new { id = cambios.IdReceta });
+        }
+
+        var error = await _recetas.GuardarCambiosAsync(cambios);
+        if (error is null)
+            TempData["Exito"] = "Cambios guardados.";
+        else
+            TempData["Error"] = error;
+
+        return RedirectToAction(nameof(Editar), new { id = cambios.IdReceta });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = DbSeeder.RolAdmin)]
     public async Task<IActionResult> Eliminar(int id)
     {
         var error = await _recetas.EliminarAsync(id);

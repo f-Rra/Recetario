@@ -135,4 +135,63 @@ public class RecetaServiceTests
 
         Assert.True((await servicio.ObtenerFormAsync(Ensalada))!.Fija);
     }
+
+    [Fact]
+    public async Task GuardarCambios_CorrigeLaCantidadYElTextoDelPaso()
+    {
+        using var context = CrearContexto();
+        var servicio = new RecetaService(context);
+
+        var error = await servicio.GuardarCambiosAsync(new CambiosRecetaFormViewModel
+        {
+            IdReceta = Noquis,
+            Ingredientes = { new CantidadIngredienteForm { IdIngrediente = 1, Cantidad = 0.8m } },
+            Pasos = { new TextoPasoForm { IdProcedimiento = 1, Descripcion = "  Hervir dos minutos.  " } }
+        });
+
+        Assert.Null(error);
+        var harina = await context.IngredientesReceta.SingleAsync(ir => ir.IdReceta == Noquis);
+        Assert.Equal(0.8m, harina.CantBruta);
+        Assert.Equal(0.8m, harina.CantNeta);
+        Assert.Equal("Hervir dos minutos.", (await context.Procedimientos.SingleAsync()).Descripcion);
+    }
+
+    [Fact]
+    public async Task GuardarCambios_NoTocaLaMermaDeLasCantidadesSinCambios()
+    {
+        using var context = CrearContexto();
+        var harina = await context.IngredientesReceta.SingleAsync(ir => ir.IdReceta == Noquis);
+        harina.CantNeta = 0.4m;
+        harina.Rendimiento = 80m;
+        await context.SaveChangesAsync();
+        var servicio = new RecetaService(context);
+
+        await servicio.GuardarCambiosAsync(new CambiosRecetaFormViewModel
+        {
+            IdReceta = Noquis,
+            Ingredientes = { new CantidadIngredienteForm { IdIngrediente = 1, Cantidad = 0.5m } }
+        });
+
+        Assert.Equal(0.4m, harina.CantNeta);
+        Assert.Equal(80m, harina.Rendimiento);
+    }
+
+    [Fact]
+    public async Task GuardarCambios_NoGuardaNadaSiUnPasoEsDeOtraReceta()
+    {
+        using var context = CrearContexto();
+        var servicio = new RecetaService(context);
+
+        var error = await servicio.GuardarCambiosAsync(new CambiosRecetaFormViewModel
+        {
+            IdReceta = Ensalada,
+            Ingredientes = { new CantidadIngredienteForm { IdIngrediente = 2, Cantidad = 3m } },
+            Pasos = { new TextoPasoForm { IdProcedimiento = 1, Descripcion = "Otro texto" } }
+        });
+
+        Assert.NotNull(error);
+        var lechuga = await context.IngredientesReceta.SingleAsync(ir => ir.IdReceta == Ensalada);
+        Assert.Equal(1m, lechuga.CantBruta);
+        Assert.Equal("Hervir hasta que floten.", (await context.Procedimientos.SingleAsync()).Descripcion);
+    }
 }

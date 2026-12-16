@@ -242,6 +242,41 @@ public class RecetaService : IRecetaService
         return true;
     }
 
+    public async Task<string?> GuardarCambiosAsync(CambiosRecetaFormViewModel modelo)
+    {
+        var ingredientes = await _context.IngredientesReceta
+            .Where(ir => ir.IdReceta == modelo.IdReceta)
+            .ToDictionaryAsync(ir => ir.IdIngrediente);
+        var pasos = await _context.Procedimientos
+            .Where(p => p.IdReceta == modelo.IdReceta)
+            .ToDictionaryAsync(p => p.IdProcedimiento);
+
+        // Si algo se quitó mientras la pantalla estaba abierta, no se guarda nada a medias
+        if (modelo.Ingredientes.Any(i => !ingredientes.ContainsKey(i.IdIngrediente)) ||
+            modelo.Pasos.Any(p => !pasos.ContainsKey(p.IdProcedimiento)))
+            return "La receta cambió mientras la editabas. Revisala y volvé a guardar.";
+
+        foreach (var fila in modelo.Ingredientes)
+        {
+            var item = ingredientes[fila.IdIngrediente];
+            var cantidad = fila.Cantidad!.Value;
+
+            // Solo se pisa la que cambió: las que tenían merma conservan su neta
+            if (item.CantBruta == cantidad)
+                continue;
+
+            item.CantNeta = cantidad;
+            item.Rendimiento = 100;
+            item.CantBruta = cantidad;
+        }
+
+        foreach (var fila in modelo.Pasos)
+            pasos[fila.IdProcedimiento].Descripcion = fila.Descripcion.Trim();
+
+        await _context.SaveChangesAsync();
+        return null;
+    }
+
     public async Task<bool> AgregarPasoAsync(PasoFormViewModel modelo)
     {
         if (!await _context.Recetas.AnyAsync(r => r.IdReceta == modelo.IdReceta))

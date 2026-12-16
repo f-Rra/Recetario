@@ -27,4 +27,10 @@ public interface IRecetaService
     Task<bool> QuitarIngredienteAsync(int idReceta, int idIngrediente);
     Task<bool> AgregarPasoAsync(PasoFormViewModel modelo);
     Task<bool> QuitarPasoAsync(int idProcedimiento, int idReceta);
+
+    /// <summary>
+    /// Corrige cantidades y textos ya cargados. Se guarda todo o nada.
+    /// </summary>
+    /// <returns>null si se guardó; mensaje de error si algo ya no está en la receta.</returns>
+    Task<string?> GuardarCambiosAsync(CambiosRecetaFormViewModel modelo);
 }

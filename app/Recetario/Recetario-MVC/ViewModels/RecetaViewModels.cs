@@ -134,6 +134,33 @@ public class IngredienteRecetaFormViewModel
     public decimal? Cantidad { get; set; }
 }
 
+/// <summary>Lo que ya estaba cargado, corregido de una vez desde la edición.</summary>
+public class CambiosRecetaFormViewModel
+{
+    public int IdReceta { get; set; }
+    public List<CantidadIngredienteForm> Ingredientes { get; set; } = new();
+    public List<TextoPasoForm> Pasos { get; set; } = new();
+}
+
+public class CantidadIngredienteForm
+{
+    public int IdIngrediente { get; set; }
+
+    [Required(ErrorMessage = "Ingresá la cantidad.")]
+    [Range(0.0001, 999999, ErrorMessage = "La cantidad debe ser mayor a cero.")]
+    [Display(Name = "Cantidad")]
+    public decimal? Cantidad { get; set; }
+}
+
+public class TextoPasoForm
+{
+    public int IdProcedimiento { get; set; }
+
+    [Required(ErrorMessage = "Ingresá la descripción del paso.")]
+    [Display(Name = "Descripción del paso")]
+    public string Descripcion { get; set; } = string.Empty;
+}
+
 public class PasoFormViewModel
 {
     public int IdReceta { get; set; }
