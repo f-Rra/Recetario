@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace RecetarioMVC.ViewModels;
 
-public class IngredienteFormViewModel
+public class IngredienteFormViewModel : IValidatableObject
 {
     public int IdIngrediente { get; set; }
 
@@ -36,6 +36,14 @@ public class IngredienteFormViewModel
 
     [Display(Name = "Rubro")]
     public Models.Rubro? Rubro { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (Rubro is { } rubro && Deposito is { } deposito && Helpers.NombreRubro.DepositoDe(rubro) != deposito)
+            yield return new ValidationResult(
+                $"{Helpers.NombreRubro.De(rubro)} se guarda en {Helpers.NombreDeposito.De(Helpers.NombreRubro.DepositoDe(rubro)).ToLower()}.",
+                [nameof(Rubro)]);
+    }
 }
 
 public class IngredienteListaItem

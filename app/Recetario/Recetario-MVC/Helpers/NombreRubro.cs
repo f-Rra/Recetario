@@ -14,6 +14,13 @@ public static class NombreRubro
     };
 
     /// <summary>
+    /// Dónde se guarda lo de cada rubro: verdulería y carnes en la cámara, secos y
+    /// congelados en la bodega.
+    /// </summary>
+    public static Deposito DepositoDe(Rubro rubro) =>
+        rubro is Rubro.Verduleria or Rubro.Carnes ? Deposito.Camara : Deposito.Bodega;
+
+    /// <summary>
     /// Los días fijos de entrega: verdulería lunes y miércoles, secos martes y jueves. Carnes y
     /// congelados no tienen día fijo.
     /// </summary>

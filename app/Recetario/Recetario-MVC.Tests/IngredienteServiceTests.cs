@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+using RecetarioMVC.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using RecetarioMVC.Data;
 using RecetarioMVC.Helpers;
@@ -235,5 +237,22 @@ public class IngredienteServiceTests
         await servicio.EditarAsync(ficha.Datos);
         Assert.Null((await context.Ingredientes.FindAsync(zapallo.IdIngrediente))!.Rubro);
     }
-}
 
+    [Theory]
+    [InlineData(Rubro.Verduleria, Deposito.Camara, true)]
+    [InlineData(Rubro.Carnes, Deposito.Bodega, false)]
+    [InlineData(Rubro.Secos, Deposito.Camara, false)]
+    [InlineData(Rubro.Congelados, Deposito.Bodega, true)]
+    [InlineData(null, Deposito.Camara, true)]
+    public void ElRubro_TieneQueCoincidirConElDeposito(Rubro? rubro, Deposito deposito, bool valido)
+    {
+        var modelo = new IngredienteFormViewModel
+        {
+            Descripcion = "Zapallo", IdUnidad = 1, Deposito = deposito, Rubro = rubro
+        };
+
+        var resultado = Validator.TryValidateObject(modelo, new ValidationContext(modelo), null, true);
+
+        Assert.Equal(valido, resultado);
+    }
+}
