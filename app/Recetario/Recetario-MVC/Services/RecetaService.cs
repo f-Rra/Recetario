@@ -213,7 +213,7 @@ public class RecetaService : IRecetaService
         var duplicado = await _context.IngredientesReceta
             .AnyAsync(ir => ir.IdReceta == modelo.IdReceta && ir.IdIngrediente == modelo.IdIngrediente);
         if (duplicado)
-            return $"{ingrediente.Descripcion} ya está en la receta. Quitalo primero si querés cambiar la cantidad.";
+            return $"{ingrediente.Descripcion} ya está en la receta. Cambiá la cantidad en la lista.";
 
         var cantidad = modelo.Cantidad!.Value;
 

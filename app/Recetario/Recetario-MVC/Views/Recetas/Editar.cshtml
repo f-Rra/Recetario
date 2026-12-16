@@ -1,150 +1,182 @@
 @model RecetaDetalleViewModel
 @{
     ViewData["Title"] = $"Editar — {Model.Nombre}";
-    ViewData["SinTitulo"] = true; // la barra de datos encabeza la pantalla
+    ViewData["SinTitulo"] = true; // el encabezado va dentro de la pantalla
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <a asp-action="Index" class="dtc-volver mb-0">
-        <i class="bi bi-arrow-left"></i> Volver a recetas
-    </a>
-    <div class="d-flex gap-2">
-        <a asp-action="Index" asp-route-id="@Model.IdReceta"
-           class="btn btn-outline-primary btn-sm rounded-pill px-3">Ver en el listado</a>
-    </div>
-</div>
+<div class="red">
+    <header class="red-cabecera">
+        <a asp-action="Index" asp-route-id="@Model.IdReceta" class="red-redondo" title="Volver a recetas" aria-label="Volver a recetas">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <div class="red-titulo">
+            <div class="red-rotulo">Editar receta · @Model.Codigo</div>
+            <h1>@Model.Nombre</h1>
+        </div>
+        <a asp-action="Pdf" asp-route-id="@Model.IdReceta" class="red-redondo ms-auto" title="Imprimir" aria-label="Imprimir">
+            <i class="bi bi-printer"></i>
+        </a>
+        <a asp-action="Index" asp-route-id="@Model.IdReceta" class="btn btn-outline-primary rounded-pill px-3">
+            Ver en el listado
+        </a>
+    </header>
 
-@* ---------- Los datos, en una barra ---------- *@
-<form asp-action="EditarDatos" method="post" class="rec-datos">
-    <input type="hidden" asp-for="Datos.IdReceta" />
-    <div class="campo codigo">
-        <label asp-for="Datos.Codigo" class="form-label"></label>
-        <input asp-for="Datos.Codigo" class="form-control form-control-sm" readonly />
-    </div>
-    <div class="campo nombre">
-        <label asp-for="Datos.Nombre" class="form-label"><span class="req text-danger">*</span> Nombre</label>
-        <input asp-for="Datos.Nombre" class="form-control form-control-sm" />
-        <span asp-validation-for="Datos.Nombre" class="text-danger"></span>
-    </div>
-    <div class="campo clasificacion">
-        <label asp-for="Datos.IdClasificacion" class="form-label"><span class="req text-danger">*</span> Clasificación</label>
-        <select asp-for="Datos.IdClasificacion" asp-items="ViewBag.Clasificaciones" class="form-select form-select-sm">
-            <option value="">Elegí una…</option>
-        </select>
-    </div>
-    <div class="campo porciones">
-        <label asp-for="Datos.PorcionesBase" class="form-label"><span class="req text-danger">*</span> Porciones base</label>
-        <input asp-for="Datos.PorcionesBase" class="form-control form-control-sm" />
-        <span asp-validation-for="Datos.PorcionesBase" class="text-danger"></span>
-    </div>
-    <div class="form-check activa">
-        <input asp-for="Datos.Activo" class="form-check-input" />
-        <label asp-for="Datos.Activo" class="form-check-label"></label>
-    </div>
-    <div class="form-check activa">
-        <input asp-for="Datos.Fija" class="form-check-input" />
-        <label asp-for="Datos.Fija" class="form-check-label"></label>
-    </div>
-    <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Guardar</button>
-</form>
+    <div class="red-maestro">
+        <aside class="red-datos">
+            <form asp-action="EditarDatos" method="post" class="red-tarjeta red-ficha">
+                <h2 class="red-rotulo">Datos de la receta</h2>
+                <input type="hidden" asp-for="Datos.IdReceta" />
+                <div class="red-par">
+                    <div>
+                        <label asp-for="Datos.Codigo" class="form-label"></label>
+                        <input asp-for="Datos.Codigo" class="form-control form-control-sm" readonly />
+                    </div>
+                    <div>
+                        <label asp-for="Datos.PorcionesBase" class="form-label">Porciones base</label>
+                        <input asp-for="Datos.PorcionesBase" class="form-control form-control-sm" />
+                        <span asp-validation-for="Datos.PorcionesBase" class="text-danger small"></span>
+                    </div>
+                </div>
+                <div>
+                    <label asp-for="Datos.Nombre" class="form-label">Nombre</label>
+                    <input asp-for="Datos.Nombre" class="form-control form-control-sm" />
+                    <span asp-validation-for="Datos.Nombre" class="text-danger small"></span>
+                </div>
+                <div>
+                    <label asp-for="Datos.IdClasificacion" class="form-label">Clasificación</label>
+                    <select asp-for="Datos.IdClasificacion" asp-items="ViewBag.Clasificaciones" class="form-select form-select-sm">
+                        <option value="">Elegí una…</option>
+                    </select>
+                </div>
+                <div class="red-llaves">
+                    <div class="form-check form-switch">
+                        <input asp-for="Datos.Activo" class="form-check-input" />
+                        <label asp-for="Datos.Activo" class="form-check-label"></label>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input asp-for="Datos.Fija" class="form-check-input" />
+                        <label asp-for="Datos.Fija" class="form-check-label"></label>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm rounded-pill">Guardar datos</button>
+            </form>
 
-<div class="rec-columnas">
-    @* ---------- Ingredientes ---------- *@
-    <div class="mdt-panel">
-        <h4>INGREDIENTES · @Model.Ingredientes.Count</h4>
+            <div class="red-tarjeta red-control">
+                <h2 class="red-rotulo">Para usarla en una comanda</h2>
+                <div><i class="bi bi-check-circle"></i> Datos completos</div>
+                <div class="@(Model.Ingredientes.Count == 0 ? "falta" : "")">
+                    <i class="bi @(Model.Ingredientes.Count == 0 ? "bi-exclamation-circle" : "bi-check-circle")"></i>
+                    Ingredientes <small>@Model.Ingredientes.Count</small>
+                </div>
+                <div class="@(Model.Pasos.Count == 0 ? "falta" : "")">
+                    <i class="bi @(Model.Pasos.Count == 0 ? "bi-exclamation-circle" : "bi-check-circle")"></i>
+                    Procedimiento <small>@Model.Pasos.Count @(Model.Pasos.Count == 1 ? "paso" : "pasos")</small>
+                </div>
+            </div>
+        </aside>
 
-        @if (Model.Ingredientes.Count == 0)
-        {
-            <p class="text-muted">Todavía no tiene ingredientes: sin ellos no se puede costear ni armar una comanda.</p>
-        }
-        else
-        {
-            <table class="table table-sm align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th>Ingrediente</th>
-                        <th class="num">Cantidad</th>
-                        <th class="text-end"></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var ing in Model.Ingredientes)
+        @* Los casilleros pertenecen a este formulario por su atributo form: así cada
+           tacho puede tener el suyo sin anidar formularios *@
+        <section class="red-hoja" aria-label="Ingredientes y procedimiento">
+            <form asp-action="GuardarCambios" method="post" id="cambios">
+                <input type="hidden" name="IdReceta" value="@Model.IdReceta" />
+            </form>
+
+            <div class="red-cuerpo">
+                <div class="red-ingredientes">
+                    <h2 class="red-rotulo">Ingredientes</h2>
+
+                    @if (Model.Ingredientes.Count == 0)
                     {
-                        <tr>
-                            <td>@ing.Ingrediente</td>
-                            <td class="num fw-semibold">@FormatoCantidad.Formatear(ing.CantBruta, ing.Unidad)</td>
-                            <td class="text-end">
-                                <form asp-action="QuitarIngrediente" method="post" class="d-inline">
-                                    <input type="hidden" name="idReceta" value="@Model.IdReceta" />
-                                    <input type="hidden" name="idIngrediente" value="@ing.IdIngrediente" />
-                                    <button type="submit" class="rec-quitar" title="Quitar">
-                                        <i class="bi bi-x-lg"></i>
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
+                        <p class="red-falta">Todavía no tiene ingredientes: sin ellos no se puede costear ni armar una comanda.</p>
                     }
-                </tbody>
-            </table>
-        }
 
-        @* La fila de carga vive al pie del panel, donde termina la lista *@
-        <form asp-action="AgregarIngrediente" method="post" class="rec-agregar">
-            <input type="hidden" asp-for="NuevoIngrediente.IdReceta" />
-            <select asp-for="NuevoIngrediente.IdIngrediente" asp-items="ViewBag.Ingredientes"
-                    class="form-select form-select-sm" style="flex: 2;">
-                <option value="">Elegí un ingrediente…</option>
-            </select>
-            <input asp-for="NuevoIngrediente.Cantidad" class="form-control form-control-sm"
-                   placeholder="Cantidad" style="width: 96px;" />
-            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">
-                <i class="bi bi-plus-lg"></i>
-            </button>
-        </form>
-    </div>
+                    @for (var i = 0; i < Model.Ingredientes.Count; i++)
+                    {
+                        var ing = Model.Ingredientes[i];
+                        <div class="red-ing">
+                            <label for="cantidad-@ing.IdIngrediente">@ing.Ingrediente</label>
+                            <input type="hidden" name="Ingredientes[@i].IdIngrediente" value="@ing.IdIngrediente" form="cambios" />
+                            <input id="cantidad-@ing.IdIngrediente" name="Ingredientes[@i].Cantidad" form="cambios"
+                                   value="@ing.CantBruta.ToString("0.####")" class="red-casillero red-cantidad"
+                                   inputmode="decimal" autocomplete="off" required
+                                   pattern="\s*\d+(,\d{1,4})?\s*" title="Un número; los decimales van con coma" />
+                            <span class="red-unidad">@ing.Unidad</span>
+                            <form asp-action="QuitarIngrediente" method="post">
+                                <input type="hidden" name="idReceta" value="@Model.IdReceta" />
+                                <input type="hidden" name="idIngrediente" value="@ing.IdIngrediente" />
+                                <button type="submit" class="red-tacho" title="Quitar" aria-label="Quitar @ing.Ingrediente">
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+                            </form>
+                        </div>
+                    }
 
-    @* ---------- Procedimiento ---------- *@
-    <div class="mdt-panel">
-        <h4>PROCEDIMIENTO · @Model.Pasos.Count @(Model.Pasos.Count == 1 ? "PASO" : "PASOS")</h4>
+                    <details class="red-nuevo">
+                        <summary><i class="bi bi-plus-lg"></i> Agregar ingrediente</summary>
+                        <form asp-action="AgregarIngrediente" method="post">
+                            <input type="hidden" asp-for="NuevoIngrediente.IdReceta" />
+                            <select asp-for="NuevoIngrediente.IdIngrediente" asp-items="ViewBag.Ingredientes"
+                                    class="form-select form-select-sm" aria-label="Ingrediente" required>
+                                <option value="">Elegí un ingrediente…</option>
+                            </select>
+                            <input asp-for="NuevoIngrediente.Cantidad" class="form-control form-control-sm"
+                                   placeholder="Cantidad" aria-label="Cantidad" inputmode="decimal" autocomplete="off" required
+                                   pattern="\s*\d+(,\d{1,4})?\s*" title="Un número; los decimales van con coma" />
+                            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Agregar</button>
+                        </form>
+                    </details>
+                </div>
 
-        @if (Model.Pasos.Count == 0)
-        {
-            <p class="text-muted">
-                Todavía no tiene pasos: la comanda va a salir sin instrucciones.
-            </p>
-        }
-        else
-        {
-            @foreach (var paso in Model.Pasos)
-            {
-                <div class="rec-paso">
-                    <i>@paso.NroPaso</i>
-                    <span>@paso.Descripcion</span>
-                    <form asp-action="QuitarPaso" method="post" class="d-inline">
-                        <input type="hidden" name="idProcedimiento" value="@paso.IdProcedimiento" />
-                        <input type="hidden" name="idReceta" value="@Model.IdReceta" />
-                        <button type="submit" class="rec-quitar" title="Quitar paso">
-                            <i class="bi bi-x-lg"></i>
+                <div class="red-procedimiento">
+                    <h2 class="red-rotulo">Procedimiento</h2>
+
+                    @if (Model.Pasos.Count == 0)
+                    {
+                        <p class="red-falta">Todavía no tiene pasos: la comanda va a salir sin instrucciones.</p>
+                    }
+
+                    @for (var i = 0; i < Model.Pasos.Count; i++)
+                    {
+                        var paso = Model.Pasos[i];
+                        <div class="red-paso">
+                            <i>@paso.NroPaso</i>
+                            <input type="hidden" name="Pasos[@i].IdProcedimiento" value="@paso.IdProcedimiento" form="cambios" />
+                            <textarea name="Pasos[@i].Descripcion" form="cambios" rows="1" required
+                                      class="red-casillero" aria-label="Paso @paso.NroPaso">@paso.Descripcion</textarea>
+                            <form asp-action="QuitarPaso" method="post">
+                                <input type="hidden" name="idProcedimiento" value="@paso.IdProcedimiento" />
+                                <input type="hidden" name="idReceta" value="@Model.IdReceta" />
+                                <button type="submit" class="red-tacho" title="Quitar paso" aria-label="Quitar paso @paso.NroPaso">
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+                            </form>
+                        </div>
+                    }
+
+                    <form asp-action="AgregarPaso" method="post" class="red-agregar-paso">
+                        <input type="hidden" asp-for="NuevoPaso.IdReceta" />
+                        <input asp-for="NuevoPaso.Descripcion" class="form-control form-control-sm"
+                               placeholder="Agregar un paso…" aria-label="Paso nuevo" autocomplete="off" required />
+                        <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3" title="Agregar paso" aria-label="Agregar paso">
+                            <i class="bi bi-plus-lg"></i>
                         </button>
                     </form>
                 </div>
-            }
-        }
+            </div>
 
-        <form asp-action="AgregarPaso" method="post" class="rec-agregar">
-            <input type="hidden" asp-for="NuevoPaso.IdReceta" />
-            <input asp-for="NuevoPaso.Descripcion" class="form-control form-control-sm"
-                   placeholder="Describí el paso siguiente…" style="flex: 1;" />
-            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">
-                <i class="bi bi-plus-lg"></i>
-            </button>
-        </form>
-        <div class="form-text mt-2">
-            Los pasos se numeran solos, en el orden en que se agregan.
-        </div>
+            @if (Model.Ingredientes.Count > 0 || Model.Pasos.Count > 0)
+            {
+                <footer class="red-pie">
+                    <span class="red-pendiente" role="status" hidden>Hay cambios sin guardar</span>
+                    <button type="submit" form="cambios" class="btn btn-primary btn-sm rounded-pill px-4">Guardar cambios</button>
+                </footer>
+            }
+        </section>
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/editar-receta.js" asp-append-version="true"></script>
 }

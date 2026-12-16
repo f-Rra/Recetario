@@ -1317,95 +1317,79 @@ td.num + td {
   }
 }
 
-/* ---------- Editar receta: datos arriba, contenido abajo ---------- */
+/* ---------- Editar receta: datos a la izquierda, la hoja a la derecha ---------- */
 
-.rec-datos {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-  background: #fff;
-  border-radius: 14px;
-  padding: 14px 18px;
-  margin-bottom: 12px;
-  box-shadow: 0 1px 3px rgba(16, 60, 90, 0.06);
-  flex-wrap: wrap;
-}
+.contenido:has(.red) { padding: 0 16px 12px; }
 
-.rec-datos .form-label {
-  font-size: 12px;
-  color: var(--sx-gris-suave);
-  margin-bottom: 4px;
-}
+.red-cabecera { display: flex; align-items: center; gap: 12px; height: 56px; }
+.red-titulo { min-width: 0; }
+.red-titulo h1 { margin: 0; font-size: 1.3rem; font-weight: 700; color: var(--sx-azul-oscuro); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.red-cabecera .btn { flex: none; white-space: nowrap; }
+.red-redondo { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--sx-azul); background: #fff; color: var(--sx-azul); font-size: 1rem; text-decoration: none; }
+.red-redondo:hover { background: var(--sx-azul); color: #fff; }
+.red-rotulo { margin: 0 0 6px; font-size: .7rem; letter-spacing: .09em; text-transform: uppercase; font-weight: 700; color: var(--sx-azul); }
+.red-titulo .red-rotulo { margin: 0; }
 
-.rec-datos .campo.codigo { width: 96px; }
-.rec-datos .campo.nombre { flex: 2; min-width: 180px; }
-.rec-datos .campo.clasificacion { flex: 1; min-width: 150px; }
-.rec-datos .campo.porciones { width: 118px; }
+.red-maestro { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 14px; height: calc(100vh - 142px); min-height: 440px; }
+.red-datos { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; }
+.red-tarjeta, .red-hoja { background: #fff; border: 1px solid #D8E2EA; border-radius: 14px; }
+.red-tarjeta { flex: none; padding: 12px 16px; }
+.red-ficha { display: flex; flex-direction: column; gap: 8px; }
+.red-ficha .red-rotulo { margin: 0; }
+.red-ficha .form-label { margin-bottom: 2px; font-size: .74rem; color: var(--sx-gris-suave); }
+.red-par { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.red-llaves { display: flex; flex-wrap: wrap; column-gap: 16px; font-size: .86rem; }
+.red-control > div { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid #EEF3F7; font-size: .88rem; }
+.red-control > div:last-child { border: 0; }
+.red-control i { color: #1E8A54; }
+.red-control .falta i { color: var(--sx-rojo); }
+.red-control small { margin-left: auto; color: var(--sx-gris-suave); }
 
-.rec-datos .activa {
-  padding-bottom: 6px;
-}
+.red-hoja { display: flex; flex-direction: column; min-height: 0; padding: 14px 18px; }
+.red-cuerpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 18px; align-items: start; }
+.red-ingredientes { background: var(--sx-celeste-claro); border-radius: 12px; padding: 12px 14px; }
+.red-falta { margin: 4px 0; font-size: .9rem; color: var(--sx-gris-suave); }
 
-.rec-columnas {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  align-items: start;
-}
+.red-casillero { border: 1px solid #C9D9E5; border-radius: 8px; background: #fff; color: var(--sx-gris-texto); font-size: .9rem; outline: 0; }
+.red-casillero:focus { border-color: var(--sx-azul); box-shadow: 0 0 0 2px rgba(16, 120, 176, .18); }
+.red-casillero:user-invalid { border-color: var(--sx-rojo); }
 
-/* La fila de carga cierra el panel, donde termina la lista */
-.rec-agregar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid #EDF1F4;
-}
+.red-ing { display: grid; grid-template-columns: minmax(0, 1fr) 80px 26px 30px; gap: 6px; align-items: center; padding: 1px 0; }
+.red-ing label { font-size: .92rem; color: var(--sx-azul-oscuro); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.red-cantidad { width: 100%; height: 30px; padding: 0 8px; text-align: right; }
+.red-unidad { font-size: .76rem; color: var(--sx-gris-suave); }
 
-.rec-paso {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 5px 0;
-  font-size: 13.5px;
-}
+.red-paso { display: flex; align-items: flex-start; gap: 8px; padding: 3px 0; }
+.red-paso > i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin-top: 3px; border-radius: 50%; background: var(--sx-celeste-claro); color: var(--sx-azul-oscuro); font-style: normal; font-weight: 700; font-size: .8rem; }
+.red-paso textarea { flex: 1; min-width: 0; min-height: 30px; padding: 4px 9px; line-height: 1.4; resize: none; overflow: hidden; }
 
-.rec-paso i {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--sx-celeste-claro);
-  color: var(--sx-azul-oscuro);
-  display: grid;
-  place-items: center;
-  font-size: 11.5px;
-  font-weight: 650;
-  font-style: normal;
-  flex-shrink: 0;
-}
+.red-tacho { flex: none; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid #C9D9E5; border-radius: 7px; background: #fff; color: var(--sx-azul); font-size: 17px; line-height: 1; }
+.red-tacho:hover { border-color: var(--sx-azul); background: var(--sx-azul); color: #fff; }
 
-.rec-paso span {
-  flex: 1;
-}
+.red-nuevo { margin-top: 8px; border: 1.5px dashed #9CC3DC; border-radius: 10px; background: #fff; }
+.red-nuevo[open] { border-style: solid; }
+.red-nuevo summary { display: flex; align-items: center; gap: 8px; padding: 7px 12px; list-style: none; cursor: pointer; color: var(--sx-azul); font-weight: 600; font-size: .88rem; }
+.red-nuevo summary::-webkit-details-marker { display: none; }
+.red-nuevo form { display: grid; grid-template-columns: minmax(0, 1fr) 90px auto; gap: 6px; padding: 0 8px 8px; }
 
-.rec-quitar {
-  background: none;
-  border: 0;
-  padding: 0;
-  color: #A9B6BF;
-  font-size: 12px;
-  line-height: 1;
-}
+.red-agregar-paso { display: flex; gap: 8px; margin-top: 8px; padding: 8px; border: 1.5px dashed #9CC3DC; border-radius: 10px; }
 
-.rec-quitar:hover {
-  color: var(--sx-rojo);
-}
+.red-pie { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #EEF3F7; }
+.red-pendiente { font-size: .84rem; font-weight: 600; color: var(--sx-ambar); }
 
 @media (max-width: 1199px) {
-  .rec-columnas {
-    grid-template-columns: 1fr;
-  }
+  .red-cuerpo { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 991px) {
+  .red-maestro { grid-template-columns: 1fr; height: auto; }
+  .red-datos, .red-cuerpo { overflow: visible; }
+  .red-hoja { padding: 12px; }
+}
+
+@media (max-width: 575px) {
+  .red-cabecera .btn { display: none; }
+  .red-titulo h1 { font-size: 1.05rem; }
 }
 
 /* ---------- Usuarios: un bloque por rol ---------- */
