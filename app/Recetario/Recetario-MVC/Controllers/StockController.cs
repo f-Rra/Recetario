@@ -62,7 +62,7 @@ public class StockController : Controller
         {
             TempData["Error"] = string.Join(" ",
                 ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Historial));
         }
 
         var error = await _stock.RegistrarMovimientoAsync(modelo, _userManager.GetUserId(User)!);
@@ -71,7 +71,7 @@ public class StockController : Controller
         else
             TempData["Error"] = error;
 
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Historial));
     }
 
     [HttpGet]
@@ -178,6 +178,7 @@ public class StockController : Controller
         };
 
         var lista = await _ingredientes.ListarAsync(null);
+        ViewBag.Lista = lista;
         ViewBag.Ingredientes = lista
             .Select(i => new SelectListItem(i.Descripcion, i.IdIngrediente.ToString(),
                 i.IdIngrediente == ingrediente))

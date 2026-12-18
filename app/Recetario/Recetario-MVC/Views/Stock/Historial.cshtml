@@ -1,7 +1,12 @@
 @model HistorialFiltrosViewModel
+@using RecetarioMVC.Data
 @using RecetarioMVC.Models
+@using RecetarioMVC.ViewModels
 @{
     ViewData["Title"] = "Historial de movimientos";
+    // Registrar un movimiento es de Admin; Cocina solo consulta
+    var puedeMover = User.IsInRole(DbSeeder.RolAdmin);
+    var lista = (List<IngredienteListaItem>)ViewBag.Lista;
 }
 
 <a asp-action="Index" class="dtc-volver">
@@ -9,6 +14,13 @@
 </a>
 
 <div class="hst-filtros">
+    @if (puedeMover)
+    {
+        <button type="button" class="btn btn-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#modalMovimiento">
+            <i class="bi bi-plus-lg"></i> Registrar movimiento
+        </button>
+    }
+
     <span class="hst-chip">
         <b>@Model.Movimientos.Total</b>
         @(Model.Movimientos.Total == 1 ? "movimiento" : "movimientos")
@@ -97,4 +109,67 @@ else
     </div>
 
     <partial name="_Paginador" model='PaginadorViewModel.De(Model.Movimientos, "movimiento", "movimientos")' />
+}
+
+@if (puedeMover)
+{
+<div class="modal fade" id="modalMovimiento" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form asp-action="RegistrarMovimiento" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">Registrar movimiento</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label" for="movIngrediente"><span class="req text-danger">*</span> Ingrediente</label>
+                        <select name="IdIngrediente" id="movIngrediente" class="form-select" required>
+                            <option value="" data-unidad="">Elegí el ingrediente…</option>
+                            @foreach (var i in lista)
+                            {
+                                <option value="@i.IdIngrediente" data-unidad="@i.Unidad">@i.Descripcion</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="movTipo"><span class="req text-danger">*</span> Tipo</label>
+                        <select name="Tipo" id="movTipo" class="form-select" required>
+                            <option value="">Elegí el tipo…</option>
+                            <option value="@((int)TipoMovimiento.Entrada)">Entrada (compra/reposición: suma)</option>
+                            <option value="@((int)TipoMovimiento.Salida)">Salida (merma/uso fuera de comanda: resta)</option>
+                            <option value="@((int)TipoMovimiento.Ajuste)">Ajuste (inventario: deja el stock en el valor contado)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="movCantidad"><span class="req text-danger">*</span> Cantidad <span id="movUnidad"></span></label>
+                        <input name="Cantidad" id="movCantidad" class="form-control" placeholder="0,00" required />
+                    </div>
+
+                    <div class="mb-1">
+                        <label class="form-label" for="movObs">Observaciones</label>
+                        <input name="Observaciones" id="movObs" class="form-control" maxlength="255" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Registrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+}
+
+@section Scripts {
+    <script>
+        // La unidad del ingrediente elegido, junto a la cantidad
+        const ingrediente = document.getElementById("movIngrediente");
+        if (ingrediente) ingrediente.addEventListener("change", function () {
+            const unidad = ingrediente.selectedOptions[0].dataset.unidad;
+            document.getElementById("movUnidad").textContent = unidad ? "(" + unidad + ")" : "";
+        });
+    </script>
 }

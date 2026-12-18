@@ -102,15 +102,6 @@
                             @FormatoCantidad.Formatear(item.StockActual, item.Unidad)
                         </span>
 
-                        @if (puedeMover)
-                        {
-                            <button type="button" class="stk-mover"
-                                    data-bs-toggle="modal" data-bs-target="#modalMovimiento"
-                                    data-id="@item.IdIngrediente" data-nombre="@item.Descripcion"
-                                    data-unidad="@item.Unidad" title="Registrar movimiento">
-                                <i class="bi bi-arrow-left-right"></i>
-                            </button>
-                        }
                     </div>
                 }
             }
@@ -118,58 +109,3 @@
     }
 </div>
 </div>
-
-@if (puedeMover)
-{
-<div class="modal fade" id="modalMovimiento" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <form asp-action="RegistrarMovimiento" method="post">
-                <div class="modal-header">
-                    <h5 class="modal-title">Movimiento — <span id="modalMovNombre"></span></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                </div>
-                <div class="modal-body">
-                    <input type="hidden" name="IdIngrediente" id="modalMovId" />
-
-                    <div class="mb-3">
-                        <label class="form-label" for="movTipo"><span class="req text-danger">*</span> Tipo</label>
-                        <select name="Tipo" id="movTipo" class="form-select" required>
-                            <option value="">Elegí el tipo…</option>
-                            <option value="@((int)TipoMovimiento.Entrada)">Entrada (compra/reposición: suma)</option>
-                            <option value="@((int)TipoMovimiento.Salida)">Salida (merma/uso fuera de comanda: resta)</option>
-                            <option value="@((int)TipoMovimiento.Ajuste)">Ajuste (inventario: deja el stock en el valor contado)</option>
-                        </select>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label" for="movCantidad"><span class="req text-danger">*</span> Cantidad (<span id="modalMovUnidad"></span>)</label>
-                        <input name="Cantidad" id="movCantidad" class="form-control" placeholder="0,00" required />
-                    </div>
-
-                    <div class="mb-1">
-                        <label class="form-label" for="movObs">Observaciones</label>
-                        <input name="Observaciones" id="movObs" class="form-control" maxlength="255" />
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary">Registrar</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-}
-
-@section Scripts {
-    <script>
-        const modalMov = document.getElementById("modalMovimiento");
-        if (modalMov) modalMov.addEventListener("show.bs.modal", function (evento) {
-            const boton = evento.relatedTarget;
-            document.getElementById("modalMovId").value = boton.dataset.id;
-            document.getElementById("modalMovNombre").textContent = boton.dataset.nombre;
-            document.getElementById("modalMovUnidad").textContent = boton.dataset.unidad;
-        });
-    </script>
-}
