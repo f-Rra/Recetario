@@ -3,6 +3,21 @@ using RecetarioMVC.Models;
 
 namespace RecetarioMVC.ViewModels;
 
+/// <summary>
+/// La pantalla de stock: la lista ya filtrada y cuántos hay de cada estado.
+/// Los números cuentan lo que devuelve la búsqueda, sin el filtro de estado,
+/// para que cada filtro diga cuánto va a mostrar.
+/// </summary>
+public class StockPaginaViewModel
+{
+    public string? Busqueda { get; set; }
+    public string? Estado { get; set; }
+    public List<IngredienteListaItem> Lista { get; set; } = new();
+    public int Total { get; set; }
+    public int Bajos { get; set; }
+    public int Criticos { get; set; }
+}
+
 public class MovimientoFormViewModel
 {
     [Required(ErrorMessage = "Elegí un ingrediente.")]

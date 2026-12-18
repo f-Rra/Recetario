@@ -34,17 +34,23 @@ public class StockController : Controller
 
     public async Task<IActionResult> Index(string? busqueda, string? estado)
     {
-        ViewData["Busqueda"] = busqueda;
-        ViewData["Estado"] = estado;
-
         var ingredientes = await _ingredientes.ListarAsync(busqueda);
 
-        // El filtro por estado aplica a los dos depósitos a la vez: lo que
-        // interesa es qué hay que reponer, no dónde está guardado
-        if (!string.IsNullOrWhiteSpace(estado))
-            ingredientes = ingredientes.Where(i => i.Estado == estado).ToList();
+        var modelo = new StockPaginaViewModel
+        {
+            Busqueda = busqueda,
+            Estado = estado,
+            Total = ingredientes.Count,
+            Bajos = ingredientes.Count(i => i.Estado == StockEstado.Bajo),
+            Criticos = ingredientes.Count(i => i.Estado == StockEstado.Critico),
+            // El filtro por estado aplica a los dos depósitos a la vez: lo que
+            // interesa es qué hay que reponer, no dónde está guardado
+            Lista = string.IsNullOrWhiteSpace(estado)
+                ? ingredientes
+                : ingredientes.Where(i => i.Estado == estado).ToList()
+        };
 
-        return View(ingredientes);
+        return View(modelo);
     }
 
     [HttpPost]

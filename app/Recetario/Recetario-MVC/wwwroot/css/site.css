@@ -1658,6 +1658,48 @@ td.num + td {
   }
 }
 
+/* ---------- Stock: encabezado con las acciones y filtros ---------- */
+
+.contenido:has(.stk) { padding: 0 16px 12px; }
+.stk-cabecera { display: flex; align-items: center; gap: 18px; padding: 6px 0 12px; }
+.stk-cabecera h1 { flex: none; display: flex; align-items: center; gap: 12px; margin: 0; font-size: 1.3rem; font-weight: 700; color: var(--sx-azul-oscuro); }
+.stk-cabecera svg { width: 38px; height: 38px; flex: none; fill: none; stroke: var(--sx-azul-oscuro); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.stk-cabecera svg .stk-rojo { stroke: var(--sx-rojo); }
+
+.stk-acciones { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
+.stk-accion { display: flex; align-items: center; gap: 14px; padding: 9px 16px; border: 1px solid #D8E2EA; border-radius: 14px; background: #fff; color: var(--sx-azul-oscuro); text-decoration: none; }
+.stk-accion:hover { border-color: var(--sx-azul); color: var(--sx-azul-oscuro); }
+.stk-accion b { display: block; font-size: 1.02rem; }
+.stk-accion small { display: block; font-size: .8rem; opacity: .75; }
+.stk-icono { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--sx-celeste-claro); color: var(--sx-azul); font-size: 1.25rem; }
+.stk-ir { margin-left: auto; opacity: .7; }
+.stk-accion-principal { background: var(--sx-azul); border-color: var(--sx-azul); color: #fff; }
+.stk-accion-principal:hover { background: var(--sx-azul-oscuro); border-color: var(--sx-azul-oscuro); color: #fff; }
+.stk-accion-principal .stk-icono { background: rgba(255, 255, 255, .2); color: #fff; }
+
+.stk-filtros { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.stk-filtros .rcl-busca { flex: 1; background: #fff; }
+.stk-chips { flex: none; display: flex; gap: 8px; }
+.stk-chips a { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 14px; border: 1px solid #D8E2EA; border-radius: 99px; background: #fff; color: var(--sx-azul-oscuro); font-weight: 700; font-size: .88rem; text-decoration: none; }
+.stk-chips a b { display: grid; place-items: center; min-width: 24px; height: 22px; padding: 0 6px; border-radius: 99px; background: var(--sx-celeste-claro); font-size: .82rem; }
+.stk-chips a b.stk-alerta { background: #FDECEC; color: var(--sx-rojo); }
+.stk-chips a:hover { border-color: var(--sx-azul); }
+.stk-chips a.activa { background: var(--sx-azul); border-color: var(--sx-azul); color: #fff; }
+.stk-chips a.activa b { background: rgba(255, 255, 255, .22); color: #fff; }
+
+@media (max-width: 991px) {
+  .stk-cabecera { flex-wrap: wrap; }
+  .stk-acciones { flex-basis: 100%; }
+  .stk-filtros { flex-wrap: wrap; }
+  .stk-filtros .rcl-busca { flex-basis: 100%; }
+}
+
+@media (max-width: 575px) {
+  .stk-cabecera h1 { font-size: 1.05rem; gap: 8px; }
+  .stk-cabecera svg { width: 30px; height: 30px; }
+  .stk-acciones { grid-auto-flow: row; }
+}
+
 /* ---------- Stock: los dos depósitos a la vista ---------- */
 
 .stk-depositos {
