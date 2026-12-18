@@ -1702,83 +1702,31 @@ td.num + td {
 
 /* ---------- Stock: los dos depósitos a la vista ---------- */
 
-.stk-depositos {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  align-items: start;
-}
+.stk-depositos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; height: calc(100vh - 222px); min-height: 360px; }
+.stk-columna { display: flex; flex-direction: column; min-height: 0; padding: 12px 16px; background: #fff; border: 1px solid #D8E2EA; border-radius: 14px; }
+.stk-columna h2 { flex: none; display: flex; align-items: center; gap: 8px; margin: 0 0 2px; font-size: 1.05rem; font-weight: 700; color: var(--sx-azul-oscuro); }
+.stk-columna h2 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.stk-columna h2 span { margin-left: auto; font-size: .8rem; font-weight: 600; color: var(--sx-gris-suave); }
+.stk-items { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
 
-.stk-columna h2 {
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  color: var(--sx-azul-oscuro);
-  font-weight: 700;
-  margin: 0 0 10px;
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px;
-}
+.stk-rubro { display: flex; align-items: center; gap: 8px; height: 26px; margin-top: 3px; font-size: .7rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--sx-azul); }
+.stk-rubro::after { content: ""; flex: 1; height: 1px; background: #C4D8E6; }
 
-.stk-columna h2 span {
-  color: var(--sx-gris-suave);
-  font-weight: 400;
-  letter-spacing: 0;
-  font-size: 12px;
-}
+.stk-fila { display: flex; align-items: center; gap: 12px; height: 33px; border-bottom: 1px solid #EEF3F7; font-size: .9rem; }
+.stk-fila .nombre { flex: 0 0 34%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--sx-azul-oscuro); }
+.stk-barra { position: relative; flex: 1; height: 10px; border-radius: 99px; background: #E4EDF3; }
+.stk-barra i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--sx-azul); }
+.stk-barra em { position: absolute; top: -3px; bottom: -3px; left: 33.33%; width: 2px; background: var(--sx-azul-oscuro); }
+/* La cantidad queda alineada a la derecha, tenga o no barra el ingrediente */
+.stk-fila .cantidad { flex: 0 0 82px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--sx-gris-texto); }
+.stk-falta .stk-barra i { background: var(--sx-rojo); }
+.stk-falta .cantidad { color: var(--sx-rojo); }
 
-.stk-fila {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: #fff;
-  border-radius: 10px;
-  padding: 9px 14px;
-  margin-bottom: 7px;
-  font-size: 13px;
-  box-shadow: 0 1px 2px rgba(16, 60, 90, 0.05);
-}
-
-.stk-fila .nombre {
-  font-weight: 600;
-}
-
-/* La cantidad empuja hacia la derecha: quedan todas alineadas entre sí,
-   tenga o no etiqueta el ingrediente */
-.stk-fila .cantidad {
-  margin-left: auto;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}
-
-.stk-mover {
-  background: none;
-  border: 0;
-  padding: 0;
-  color: var(--sx-azul);
-  font-size: 14px;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.stk-mover:hover {
-  color: var(--sx-azul-oscuro);
-}
-
-.stk-vacio {
-  color: var(--sx-gris-suave);
-  font-size: 13px;
-  background: #fff;
-  border-radius: 10px;
-  padding: 18px 14px;
-  text-align: center;
-}
+.stk-vacio { color: var(--sx-gris-suave); font-size: .9rem; padding: 18px 14px; text-align: center; }
 
 @media (max-width: 991px) {
-  .stk-depositos {
-    grid-template-columns: 1fr;
-  }
+  .stk-depositos { grid-template-columns: 1fr; height: auto; }
+  .stk-items { overflow: visible; }
 }
 
 /* La acción que cierra el trabajo: verde para que destaque sobre el azul */
