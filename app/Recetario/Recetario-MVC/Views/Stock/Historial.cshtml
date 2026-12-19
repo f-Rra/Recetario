@@ -31,16 +31,67 @@
             Movimientos
         </h1>
         <span class="flex-grow-1"></span>
-        @if (puedeMover)
-        {
-            <button type="button" class="btn btn-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#modalMovimiento">
-                <i class="bi bi-plus-lg"></i> Registrar movimiento
-            </button>
-        }
         <a asp-action="Index" class="mov-volver"><i class="bi bi-chevron-left"></i> Volver a Stock</a>
     </div>
 
-    <div class="mov-cuerpo mov-sin-panel">
+    <div class="mov-cuerpo @(puedeMover ? "" : "mov-sin-panel")">
+        @if (puedeMover)
+        {
+            <form asp-action="RegistrarMovimiento" method="post" class="mov-panel" id="movForm" autocomplete="off">
+                <input type="hidden" name="IdIngrediente" id="movId" />
+                <input type="hidden" name="Tipo" id="movTipo" value="@((int)TipoMovimiento.Salida)" />
+                <input type="hidden" name="Cantidad" id="movCantidad" />
+
+                <div class="mov-tipos">
+                    <div class="mov-tc mov-entrada" data-tipo="@((int)TipoMovimiento.Entrada)" data-boton="Registrar ingreso">
+                        <div class="mov-tc-cab"><span class="mov-ic"><i class="bi bi-arrow-right"></i></span><b>Ingreso</b></div>
+                    </div>
+                    <div class="mov-tc mov-salida" data-tipo="@((int)TipoMovimiento.Salida)" data-boton="Registrar salida">
+                        <div class="mov-tc-cab"><span class="mov-ic"><i class="bi bi-arrow-left"></i></span><b>Salida</b></div>
+                    </div>
+                    <div class="mov-tc mov-ajuste" data-tipo="@((int)TipoMovimiento.Ajuste)" data-boton="Registrar ajuste">
+                        <div class="mov-tc-cab"><span class="mov-ic"><i class="bi bi-arrow-left-right"></i></span><b>Ajuste</b></div>
+                    </div>
+                </div>
+
+                @* Este bloque se mueve adentro de la tarjeta del tipo elegido *@
+                <div class="mov-form" id="movCuerpo">
+                    <div class="mov-rotulo">Ingrediente</div>
+                    <div class="mov-buscador">
+                        <i class="bi bi-search mov-lupa" id="movLupa"></i>
+                        <input type="text" id="movBuscar" placeholder="Buscar ingrediente…" aria-label="Buscar ingrediente" />
+                        <em id="movStock"></em>
+                    </div>
+                    <div class="mov-depositos" id="movDepositos">
+                        <button type="button" class="on" data-dep="@((int)Deposito.Bodega)">Bodega</button>
+                        <button type="button" data-dep="@((int)Deposito.Camara)">Cámara</button>
+                    </div>
+                    <div class="mov-lista" id="movLista">
+                        @foreach (var i in lista)
+                        {
+                            <div class="mov-item" data-id="@i.IdIngrediente" data-dep="@((int)i.Deposito)"
+                                 data-nombre="@i.Descripcion" data-unidad="@i.Unidad"
+                                 data-stock="@i.StockActual.ToString(CultureInfo.InvariantCulture)"
+                                 data-texto="@FormatoCantidad.Formatear(i.StockActual, i.Unidad)"
+                                 data-deposito="@(i.Deposito == Deposito.Camara ? "Cámara" : "Bodega")">
+                                @i.Descripcion<small>@FormatoCantidad.Formatear(i.StockActual, i.Unidad)</small>
+                            </div>
+                        }
+                        <div class="mov-vacio" id="movVacio">No hay coincidencias</div>
+                    </div>
+
+                    <div class="mov-rotulo">Cantidad</div>
+                    <div class="mov-cantidad">
+                        <div class="mov-barra" id="movBarra"><i></i><b></b></div>
+                        <div class="mov-campo"><input type="text" id="movNumero" inputmode="decimal" value="0" aria-label="Cantidad" /><span id="movUnidad"></span></div>
+                    </div>
+                    <div class="mov-error" id="movError"></div>
+                </div>
+
+                <button type="submit" class="mov-registrar" id="movRegistrar" disabled>Registrar salida</button>
+            </form>
+        }
+
         <div class="mov-lado">
             <form method="get" class="mov-filtros" id="movFiltros">
                 <div class="mov-pastillas">
@@ -123,65 +174,160 @@
     </div>
 </div>
 
-@if (puedeMover)
-{
-<div class="modal fade" id="modalMovimiento" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <form asp-action="RegistrarMovimiento" method="post">
-                <div class="modal-header">
-                    <h5 class="modal-title">Registrar movimiento</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label" for="movIngrediente"><span class="req text-danger">*</span> Ingrediente</label>
-                        <select name="IdIngrediente" id="movIngrediente" class="form-select" required>
-                            <option value="" data-unidad="">Elegí el ingrediente…</option>
-                            @foreach (var i in lista)
-                            {
-                                <option value="@i.IdIngrediente" data-unidad="@i.Unidad">@i.Descripcion</option>
-                            }
-                        </select>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label" for="movTipo"><span class="req text-danger">*</span> Tipo</label>
-                        <select name="Tipo" id="movTipo" class="form-select" required>
-                            <option value="">Elegí el tipo…</option>
-                            <option value="@((int)TipoMovimiento.Entrada)">Entrada (compra/reposición: suma)</option>
-                            <option value="@((int)TipoMovimiento.Salida)">Salida (merma/uso fuera de comanda: resta)</option>
-                            <option value="@((int)TipoMovimiento.Ajuste)">Ajuste (inventario: deja el stock en el valor contado)</option>
-                        </select>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label" for="movCantidad"><span class="req text-danger">*</span> Cantidad <span id="movUnidad"></span></label>
-                        <input name="Cantidad" id="movCantidad" class="form-control" placeholder="0,00" required />
-                    </div>
-
-                    <div class="mb-1">
-                        <label class="form-label" for="movObs">Observaciones</label>
-                        <input name="Observaciones" id="movObs" class="form-control" maxlength="255" />
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary">Registrar</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-}
-
 @section Scripts {
-    <script>
-        // La unidad del ingrediente elegido, junto a la cantidad
-        const ingrediente = document.getElementById("movIngrediente");
-        if (ingrediente) ingrediente.addEventListener("change", function () {
-            const unidad = ingrediente.selectedOptions[0].dataset.unidad;
-            document.getElementById("movUnidad").textContent = unidad ? "(" + unidad + ")" : "";
-        });
-    </script>
+    @if (puedeMover)
+    {
+        <script>
+            (function () {
+                const $ = id => document.getElementById(id);
+                const form = $("movForm");
+                const cuerpo = $("movCuerpo");
+                const items = Array.from(document.querySelectorAll(".mov-item"));
+                const tarjetas = Array.from(document.querySelectorAll(".mov-tc"));
+                const buscar = $("movBuscar");
+                const lista = $("movLista");
+                const depositos = $("movDepositos");
+                const numero = $("movNumero");
+
+                const st = { tipo: 2, dep: 1, sel: null, abierto: true, qty: 0 };
+
+                const sinTildes = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+                const fmt = n => String(Math.round(n * 100) / 100).replace(".", ",");
+                const esUnidad = () => st.sel && st.sel.unidad === "u";
+                const maximo = () => {
+                    if (!st.sel) return 10;
+                    const s = st.sel.stock;
+                    if (st.tipo === 2) return s;
+                    return st.tipo === 1 ? Math.max(50, s * 2) : Math.max(10, s * 2);
+                };
+                const paso = () => (esUnidad() || maximo() >= 200) ? 1 : 0.5;
+                const error = () => (st.tipo === 2 && st.sel && st.qty > st.sel.stock)
+                    ? "Solo hay " + st.sel.texto : "";
+                const valido = () => st.sel && !error() && (st.qty > 0 || st.tipo === 3);
+
+                function datos(el) {
+                    return {
+                        id: el.dataset.id, nombre: el.dataset.nombre, unidad: el.dataset.unidad,
+                        stock: parseFloat(el.dataset.stock), texto: el.dataset.texto,
+                        dep: parseInt(el.dataset.dep, 10), depNombre: el.dataset.deposito
+                    };
+                }
+
+                function pintarTipo() {
+                    tarjetas.forEach(t => {
+                        const on = parseInt(t.dataset.tipo, 10) === st.tipo;
+                        t.classList.toggle("on", on);
+                        if (on) t.appendChild(cuerpo);
+                    });
+                    form.dataset.tipo = st.tipo;
+                    $("movTipo").value = st.tipo;
+                    $("movRegistrar").textContent = tarjetas.find(t => parseInt(t.dataset.tipo, 10) === st.tipo).dataset.boton;
+                }
+
+                function pintarLista() {
+                    const q = sinTildes(buscar.value.trim());
+                    let visibles = 0;
+                    items.forEach(it => {
+                        const d = datos(it);
+                        const coincide = q ? sinTildes(d.nombre).includes(q) : d.dep === st.dep;
+                        it.style.display = st.abierto && coincide ? "" : "none";
+                        it.classList.toggle("on", st.sel && st.sel.id === d.id);
+                        // Al buscar se mira en los dos depósitos: se aclara de cuál es cada uno
+                        let sub = it.querySelector("small");
+                        sub.textContent = (q ? d.depNombre + " · " : "") + d.texto;
+                        if (st.abierto && coincide) visibles++;
+                    });
+                    $("movVacio").style.display = st.abierto && visibles === 0 ? "" : "none";
+                    lista.style.display = st.abierto ? "" : "none";
+                    depositos.style.display = st.abierto && !q ? "" : "none";
+                    Array.from(depositos.children).forEach(b => b.classList.toggle("on", parseInt(b.dataset.dep, 10) === st.dep));
+                }
+
+                function pintarSeleccion() {
+                    buscar.classList.toggle("elegido", !st.abierto && !!st.sel);
+                    $("movLupa") && ($("movLupa").style.display = st.abierto ? "" : "none");
+                    cuerpo.classList.toggle("cerrado", !st.abierto && !!st.sel);
+                    $("movStock").textContent = !st.abierto && st.sel ? st.sel.texto : "";
+                    $("movUnidad").textContent = st.sel ? st.sel.unidad : "";
+                    $("movId").value = st.sel ? st.sel.id : "";
+                }
+
+                function pintarCantidad() {
+                    const max = maximo();
+                    const p = Math.min(100, st.qty / max * 100);
+                    $("movBarra").firstElementChild.style.width = p + "%";
+                    $("movBarra").lastElementChild.style.left = p + "%";
+                    $("movError").textContent = error();
+                    $("movCantidad").value = fmt(st.qty);
+                    $("movRegistrar").disabled = !valido();
+                }
+
+                function todo() { pintarTipo(); pintarLista(); pintarSeleccion(); pintarCantidad(); }
+
+                tarjetas.forEach(t => t.addEventListener("click", e => {
+                    if (cuerpo.contains(e.target)) return;
+                    const tipo = parseInt(t.dataset.tipo, 10);
+                    if (tipo === st.tipo) return;
+                    st.tipo = tipo;
+                    if (st.qty > maximo()) st.qty = maximo();
+                    numero.value = fmt(st.qty);
+                    todo();
+                }));
+
+                items.forEach(it => it.addEventListener("click", () => {
+                    st.sel = datos(it);
+                    st.dep = st.sel.dep;
+                    st.abierto = false;
+                    buscar.value = st.sel.nombre;
+                    if (st.qty > maximo()) st.qty = maximo();
+                    numero.value = fmt(st.qty);
+                    todo();
+                }));
+
+                Array.from(depositos.children).forEach(b => b.addEventListener("click", () => {
+                    st.dep = parseInt(b.dataset.dep, 10);
+                    pintarLista();
+                }));
+
+                buscar.addEventListener("focus", () => {
+                    if (st.abierto) return;
+                    st.abierto = true;
+                    buscar.value = "";
+                    todo();
+                });
+                buscar.addEventListener("input", pintarLista);
+
+                const barra = $("movBarra");
+                const mover = ev => {
+                    const r = barra.getBoundingClientRect();
+                    const f = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+                    const p = paso();
+                    st.qty = Math.round(f * maximo() / p) * p;
+                    numero.value = fmt(st.qty);
+                    pintarCantidad();
+                };
+                barra.addEventListener("pointerdown", ev => {
+                    barra.setPointerCapture(ev.pointerId);
+                    mover(ev);
+                    barra.onpointermove = mover;
+                });
+                barra.addEventListener("pointerup", () => { barra.onpointermove = null; });
+
+                const ajustarAncho = () => { numero.style.width = Math.max(1, numero.value.length) + "ch"; };
+                numero.addEventListener("input", () => {
+                    const v = parseFloat(numero.value.replace(",", "."));
+                    st.qty = isNaN(v) ? 0 : Math.max(0, v);
+                    ajustarAncho();
+                    pintarCantidad();
+                });
+                numero.addEventListener("focus", () => numero.select());
+                numero.addEventListener("input", ajustarAncho);
+
+                form.addEventListener("submit", e => { if (!valido()) e.preventDefault(); });
+
+                ajustarAncho();
+                todo();
+            })();
+        </script>
+    }
 }
