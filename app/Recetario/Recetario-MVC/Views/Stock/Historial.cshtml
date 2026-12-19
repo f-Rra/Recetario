@@ -1,115 +1,127 @@
 @model HistorialFiltrosViewModel
+@using System.Globalization
 @using RecetarioMVC.Data
+@using RecetarioMVC.Helpers
 @using RecetarioMVC.Models
 @using RecetarioMVC.ViewModels
 @{
-    ViewData["Title"] = "Historial de movimientos";
+    ViewData["Title"] = "Movimientos";
+    ViewData["SinTitulo"] = true;
     // Registrar un movimiento es de Admin; Cocina solo consulta
     var puedeMover = User.IsInRole(DbSeeder.RolAdmin);
-    var lista = (List<IngredienteListaItem>)ViewBag.Lista;
+    var lista = ((List<IngredienteListaItem>)ViewBag.Lista).OrderBy(i => i.Descripcion).ToList();
+    var hayFiltros = Model.IdIngrediente.HasValue || Model.Desde.HasValue || Model.Hasta.HasValue;
+
+    var pastillas = new (string Texto, TipoMovimiento? Tipo)[]
+    {
+        ("Todos", null),
+        ("Entradas", TipoMovimiento.Entrada),
+        ("Salidas", TipoMovimiento.Salida),
+        ("Ajustes", TipoMovimiento.Ajuste)
+    };
 }
 
-<a asp-action="Index" class="dtc-volver">
-    <i class="bi bi-arrow-left"></i> Volver a stock
-</a>
+<div class="mov">
+    <div class="mov-cabecera">
+        <h1>
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M4 11h20M18 5l6 6-6 6" />
+                <path class="mov-rojo" d="M28 21H8M14 15l-6 6 6 6" />
+            </svg>
+            Movimientos
+        </h1>
+        <span class="flex-grow-1"></span>
+        @if (puedeMover)
+        {
+            <button type="button" class="btn btn-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#modalMovimiento">
+                <i class="bi bi-plus-lg"></i> Registrar movimiento
+            </button>
+        }
+        <a asp-action="Index" class="mov-volver"><i class="bi bi-chevron-left"></i> Volver a Stock</a>
+    </div>
 
-<div class="hst-filtros">
-    @if (puedeMover)
-    {
-        <button type="button" class="btn btn-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#modalMovimiento">
-            <i class="bi bi-plus-lg"></i> Registrar movimiento
-        </button>
-    }
+    <div class="mov-cuerpo mov-sin-panel">
+        <div class="mov-lado">
+            <form method="get" class="mov-filtros" id="movFiltros">
+                <div class="mov-pastillas">
+                    @foreach (var p in pastillas)
+                    {
+                        var activa = Model.Tipo == p.Tipo;
+                        <a asp-action="Historial"
+                           asp-route-ingrediente="@Model.IdIngrediente"
+                           asp-route-tipo="@p.Tipo"
+                           asp-route-desde="@Model.Desde?.ToString("yyyy-MM-dd")"
+                           asp-route-hasta="@Model.Hasta?.ToString("yyyy-MM-dd")"
+                           class="@(activa ? "activa" : "")">
+                            @p.Texto
+                            @if (activa)
+                            {
+                                <b>@Model.Movimientos.Total</b>
+                            }
+                        </a>
+                    }
+                </div>
 
-    <span class="hst-chip">
-        <b>@Model.Movimientos.Total</b>
-        @(Model.Movimientos.Total == 1 ? "movimiento" : "movimientos")
-    </span>
+                <span class="flex-grow-1"></span>
 
-    <span class="flex-grow-1"></span>
+                @if (Model.Tipo.HasValue)
+                {
+                    <input type="hidden" name="tipo" value="@((int)Model.Tipo.Value)" />
+                }
+                <select name="ingrediente" asp-items="ViewBag.Ingredientes" class="mov-filtro" style="width: 210px;"
+                        aria-label="Ingrediente" onchange="this.form.submit()">
+                    <option value="">Todos los ingredientes</option>
+                </select>
+                <input type="date" name="desde" value="@Model.Desde?.ToString("yyyy-MM-dd")" class="mov-filtro"
+                       aria-label="Desde" onchange="this.form.submit()" />
+                <input type="date" name="hasta" value="@Model.Hasta?.ToString("yyyy-MM-dd")" class="mov-filtro"
+                       aria-label="Hasta" onchange="this.form.submit()" />
+                @if (hayFiltros)
+                {
+                    <a asp-action="Historial" asp-route-tipo="@Model.Tipo" class="mov-limpiar">Limpiar</a>
+                }
+            </form>
 
-    <form method="get" class="d-flex gap-2 align-items-center flex-wrap">
-        <select name="ingrediente" asp-items="ViewBag.Ingredientes"
-                class="form-select form-select-sm hst-filtro" style="width: 210px;" aria-label="Ingrediente">
-            <option value="">Todos los ingredientes</option>
-        </select>
-        <select name="tipo" class="form-select form-select-sm hst-filtro" aria-label="Tipo">
-            <option value="">Todos los tipos</option>
-            <option value="@((int)TipoMovimiento.Entrada)" selected="@(Model.Tipo == TipoMovimiento.Entrada)">Entradas</option>
-            <option value="@((int)TipoMovimiento.Salida)" selected="@(Model.Tipo == TipoMovimiento.Salida)">Salidas</option>
-            <option value="@((int)TipoMovimiento.Ajuste)" selected="@(Model.Tipo == TipoMovimiento.Ajuste)">Ajustes</option>
-        </select>
-        <input type="date" name="desde" value="@Model.Desde?.ToString("yyyy-MM-dd")"
-               class="form-control form-control-sm hst-filtro" aria-label="Desde" />
-        <input type="date" name="hasta" value="@Model.Hasta?.ToString("yyyy-MM-dd")"
-               class="form-control form-control-sm hst-filtro" aria-label="Hasta" />
-        <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Filtrar</button>
-        <a asp-action="Historial" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Limpiar</a>
-    </form>
-</div>
+            @if (Model.Movimientos.Total == 0)
+            {
+                <div class="mov-tabla mov-vacia">
+                    <i class="bi bi-clock-history"></i>
+                    <p class="mb-0 mt-2">Sin movimientos con esos filtros.</p>
+                </div>
+            }
+            else
+            {
+                <div class="mov-tabla">
+                    <table>
+                        <tbody>
+                            @* Agrupado por día, igual que el historial de comandas *@
+                            @foreach (var dia in Model.Movimientos.Items.GroupBy(m => m.Fecha.Date))
+                            {
+                                <tr class="mov-dia">
+                                    <td colspan="5">@dia.Key.ToString("dddd d 'de' MMMM").ToUpperInvariant()</td>
+                                </tr>
+                                @foreach (var m in dia)
+                                {
+                                    var clase = m.Tipo == TipoMovimiento.Entrada ? "e" : m.Tipo == TipoMovimiento.Salida ? "s" : "a";
+                                    var signo = m.Tipo == TipoMovimiento.Entrada ? "+ " : m.Tipo == TipoMovimiento.Salida ? "− " : "= ";
+                                    <tr title="@m.Usuario">
+                                        <td class="mov-hora">@m.Fecha.ToString("HH:mm")</td>
+                                        <td class="mov-tag-celda"><span class="mov-tag @clase">@m.Tipo</span></td>
+                                        <td class="mov-ing">@m.Ingrediente</td>
+                                        <td class="mov-detalle">@(m.Observaciones ?? "—")</td>
+                                        <td class="mov-cant @clase">@signo@FormatoCantidad.Formatear(m.Cantidad, m.Unidad)</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
 
-@if (Model.Movimientos.Total == 0)
-{
-    <div class="hst-card">
-        <div class="text-center text-muted py-5">
-            <i class="bi bi-clock-history" style="font-size: 28px; color: var(--sx-celeste);"></i>
-            <p class="mb-0 mt-2">Sin movimientos con esos filtros.</p>
+                <partial name="_Paginador" model='PaginadorViewModel.De(Model.Movimientos, "movimiento", "movimientos")' />
+            }
         </div>
     </div>
-}
-else
-{
-    <div class="hst-card">
-        <table class="hst-tabla">
-            <thead>
-                <tr>
-                    <th>INGREDIENTE</th>
-                    <th class="text-center">TIPO</th>
-                    <th class="num">CANTIDAD</th>
-                    <th>USUARIO</th>
-                    <th>OBSERVACIONES</th>
-                </tr>
-            </thead>
-            <tbody>
-                @* Agrupado por día, igual que el historial de comandas *@
-                @foreach (var dia in Model.Movimientos.Items.GroupBy(m => m.Fecha.Date))
-                {
-                    <tr class="hst-dia">
-                        <td colspan="5">@dia.Key.ToString("dddd d 'de' MMMM").ToUpperInvariant()</td>
-                    </tr>
-                    @foreach (var m in dia)
-                    {
-                        <tr>
-                            <td>
-                                <span class="hst-ingrediente">@m.Ingrediente</span>
-                                <span class="hst-hora">@m.Fecha.ToString("HH:mm")</span>
-                            </td>
-                            <td class="text-center">
-                                @if (m.Tipo == TipoMovimiento.Entrada)
-                                {
-                                    <span class="badge rounded-pill badge-estado-ok">Entrada</span>
-                                }
-                                else if (m.Tipo == TipoMovimiento.Salida)
-                                {
-                                    <span class="badge rounded-pill badge-estado-critico">Salida</span>
-                                }
-                                else
-                                {
-                                    <span class="badge rounded-pill badge-estado-bajo">Ajuste</span>
-                                }
-                            </td>
-                            <td class="num">@FormatoCantidad.Formatear(m.Cantidad, m.Unidad)</td>
-                            <td>@m.Usuario</td>
-                            <td class="text-muted">@(m.Observaciones ?? "—")</td>
-                        </tr>
-                    }
-                }
-            </tbody>
-        </table>
-    </div>
-
-    <partial name="_Paginador" model='PaginadorViewModel.De(Model.Movimientos, "movimiento", "movimientos")' />
-}
+</div>
 
 @if (puedeMover)
 {
