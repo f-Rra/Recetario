@@ -19,14 +19,10 @@ public class IngresoService : IIngresoService
         _reloj = reloj;
     }
 
-    public Task<List<IngresoItem>> ListarAsync()
-    {
-        var desde = _reloj.Hoy().AddDays(-30);
-
-        return Proyectar(_context.Ingresos
-            .Where(i => i.Fecha >= desde)
-            .OrderByDescending(i => i.Fecha).ThenByDescending(i => i.IdIngreso));
-    }
+    public Task<List<IngresoItem>> ListarAsync(DateOnly desde, DateOnly hasta) =>
+        Proyectar(_context.Ingresos
+            .Where(i => i.Fecha >= desde && i.Fecha <= hasta)
+            .OrderBy(i => i.Fecha).ThenBy(i => i.Rubro).ThenBy(i => i.IdIngreso));
 
     public Task<List<IngresoItem>> ListarPorRecibirAsync()
     {

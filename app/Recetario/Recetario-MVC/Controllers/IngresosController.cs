@@ -27,7 +27,19 @@ public class IngresosController : Controller
         _reloj = reloj;
     }
 
-    public async Task<IActionResult> Index() => View(await _ingresos.ListarAsync());
+    /// <param name="semana">Cualquier fecha de la semana que se quiere ver; sin ella, la de hoy.</param>
+    public async Task<IActionResult> Index(DateOnly? semana)
+    {
+        var hoy = _reloj.Hoy();
+        var lunes = SemanaDeIngresos.LunesDe(semana, hoy);
+
+        return View(new IngresosSemanaViewModel
+        {
+            Lunes = lunes,
+            Hoy = hoy,
+            Ingresos = await _ingresos.ListarAsync(lunes, lunes.AddDays(6))
+        });
+    }
 
     [HttpGet]
     public async Task<IActionResult> Nuevo()
@@ -58,7 +70,7 @@ public class IngresosController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Eliminar(int id)
+    public async Task<IActionResult> Eliminar(int id, DateOnly? semana)
     {
         var error = await _ingresos.EliminarAsync(id);
         if (error is null)
@@ -66,7 +78,8 @@ public class IngresosController : Controller
         else
             TempData["Error"] = error;
 
-        return RedirectToAction(nameof(Index));
+        // Vuelve a la semana donde estaba
+        return RedirectToAction(nameof(Index), new { semana = semana?.ToString("yyyy-MM-dd") });
     }
 
     private async Task<IActionResult> FormularioAsync(IngresoFormViewModel modelo)

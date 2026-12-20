@@ -1837,17 +1837,6 @@ td.num + td {
 
 /* ---------- Ingresos ---------- */
 
-.ing-lista {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 14px;
-  align-items: start;
-}
-
-.ing-rubro {
-  font-weight: 400;
-}
-
 .ing-form {
   max-width: 640px;
 }
@@ -1857,15 +1846,6 @@ td.num + td {
   grid-template-columns: 1fr 7.5em;
   gap: 8px;
   margin-bottom: 8px;
-}
-
-.ing-estado {
-  font-size: .85rem;
-  margin-bottom: 8px;
-}
-
-.ing-difiere {
-  color: var(--bs-danger);
 }
 
 .bdg-solapas {
@@ -2329,4 +2309,92 @@ td.num + td {
   .inv-encabezado > :nth-child(2), .inv-encabezado > :nth-child(3), .inv-encabezado > :nth-child(4),
   .inv-fila > :nth-child(2), .inv-fila > :nth-child(3), .inv-fila > :nth-child(4) { display: none; }
   .inv-progreso { width: auto; flex: 1; }
+}
+
+/* ---------- Ingresos: la semana, con hoy abierto ---------- */
+
+.contenido:has(.ing) { padding: 0 16px 12px; }
+.ing { display: flex; flex-direction: column; height: calc(100vh - 98px); min-height: 480px; gap: 10px; }
+.ing-cabecera { display: flex; align-items: center; justify-content: space-between; padding: 6px 0 2px; flex: none; }
+.ing-cabecera h1 { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 1.3rem; font-weight: 700; color: var(--sx-azul-oscuro); }
+.ing-cabecera svg { width: 38px; height: 38px; flex: none; fill: none; stroke: var(--sx-azul-oscuro); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ing-cabecera svg .ing-rojo { stroke: var(--sx-rojo); }
+.ing-nuevo { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 20px; border-radius: 99px; background: var(--sx-azul); color: #fff; font-weight: 700; font-size: .9rem; text-decoration: none; }
+.ing-nuevo:hover { background: var(--sx-azul-oscuro); color: #fff; }
+
+.ing-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; }
+.ing-nav { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--sx-azul-oscuro); }
+.ing-nav a:not(.ing-hoy) { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 99px; border: 1.5px solid #C9D9E5; background: #fff; color: var(--sx-azul-oscuro); text-decoration: none; font-size: .8rem; }
+.ing-nav a:not(.ing-hoy):hover { background: var(--sx-celeste-claro); }
+.ing-nav span { padding: 0 6px; }
+.ing-hoy { margin-left: 6px; font-size: .84rem; font-weight: 700; color: var(--sx-azul); text-decoration: none; }
+.ing-hoy:hover { text-decoration: underline; }
+.ing-conteo { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.ing-conteo span { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 99px; background: #fff; border: 1px solid #D8E2EA; font-size: .82rem; font-weight: 600; color: var(--sx-azul-oscuro); }
+.ing-conteo b { font-size: .95rem; }
+.ing-conteo b.atr { color: #8A6430; }
+.ing-conteo b.dif { color: var(--sx-rojo); }
+.ing-conteo b.ok { color: #1F7A3A; }
+
+.ing-semana { flex: 1; min-height: 0; display: grid; gap: 10px; }
+.ing-dia { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; }
+.ing-dh { flex: none; display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 12px; background: #fff; border: 1px solid #D8E2EA; color: var(--sx-azul-oscuro); }
+.ing-dh b { font-size: 1.3rem; line-height: 1; }
+.ing-dh span { font-size: .72rem; font-weight: 700; letter-spacing: .09em; color: var(--sx-gris-suave); }
+.ing-dh em { margin-left: auto; font-style: normal; font-size: .72rem; font-weight: 700; color: #CFE5F3; }
+.ing-dia.hoy .ing-dh { background: var(--sx-azul); border-color: var(--sx-azul); color: #fff; }
+.ing-dia.hoy .ing-dh span { color: #CFE5F3; }
+.ing-sin { flex: 1; min-height: 60px; display: grid; place-items: center; border: 1.5px dashed #C9D9E5; border-radius: 12px; color: #9DB0BE; }
+
+.ing-p { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 99px; font-size: .76rem; font-weight: 700; white-space: nowrap; }
+.ing-p i { font-size: .72rem; }
+.ing-p.pend { background: #EEF1F4; color: var(--sx-gris-suave); }
+.ing-p.atr { background: #FFF1DC; color: #8A6430; }
+.ing-p.ok { background: #EAF6EE; color: #1F7A3A; }
+.ing-p.dif { background: #FDECEC; color: var(--sx-rojo); }
+
+/* Los otros días: una tarjeta centrada por ingreso */
+.ing-c { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 12px 10px; text-align: center; background: #fff; border: 1px solid #D8E2EA; border-radius: 12px; cursor: pointer; width: 100%; }
+.ing-c:hover { border-color: var(--sx-azul); }
+.ing-c.atr { border-color: #EBC98E; background: #FFFAF1; }
+.ing-c.dif { border-color: #F2B7BA; }
+.ing-c-rubro { font-size: 1.15rem; font-weight: 800; color: var(--sx-azul-oscuro); line-height: 1.15; }
+.ing-c-cant { font-size: .68rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--sx-azul); }
+
+/* Hoy: todos los productos del día */
+.ing-hoyc { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px; background: #fff; border: 2px solid var(--sx-azul); border-radius: 14px; scrollbar-width: thin; scrollbar-color: #9FBFD3 #E6EEF4; }
+.ing-rub { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding-bottom: 4px; border-bottom: 2px solid var(--sx-celeste-claro); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sx-azul); cursor: pointer; }
+.ing-rub:first-child { margin-top: 0; }
+.ing-rub .ing-p { margin-left: auto; letter-spacing: 0; text-transform: none; }
+.ing-lh { display: flex; justify-content: space-between; gap: 10px; padding: 5px 2px; border-bottom: 1px solid #EEF3F7; font-size: .95rem; color: var(--sx-azul-oscuro); }
+.ing-lh b { white-space: nowrap; }
+.ing-lh small { color: var(--sx-gris-suave); font-weight: 400; margin-right: 4px; }
+.ing-lh.dif b { color: var(--sx-rojo); }
+
+/* La ventana con el papel del ingreso */
+.ing-velo { position: fixed; inset: 0; z-index: 1080; display: flex; align-items: center; justify-content: center; background: rgba(10, 61, 92, .5); }
+.ing-velo[hidden] { display: none; }
+.ing-ventana { width: 600px; max-width: calc(100vw - 32px); max-height: calc(100vh - 48px); overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 24px 26px; background: #fff; border-radius: 18px; box-shadow: 0 20px 60px rgba(10, 61, 92, .35); }
+.ing-vt { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.ing-vtitulo { font-size: 1.4rem; font-weight: 800; color: #0A3D5C; }
+.ing-vsub { margin-top: 2px; font-size: .92rem; color: var(--sx-gris-suave); }
+.ing-fila { display: grid; grid-template-columns: minmax(0, 1fr) 100px 100px 130px; gap: 8px; align-items: center; padding: 8px 4px; border-bottom: 1px solid #EEF3F7; font-size: .95rem; color: var(--sx-azul-oscuro); }
+.ing-fila span:not(:first-child) { text-align: right; }
+.ing-fila.ing-cab { font-size: .68rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--sx-gris-suave); padding-bottom: 4px; }
+.ing-fila .g { color: #B3C2CD; }
+.ing-fila .falta { color: var(--sx-rojo); font-weight: 700; }
+.ing-fila .sobra { color: #1F7A3A; font-weight: 700; }
+.ing-vpie { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: .84rem; color: var(--sx-gris-suave); }
+.ing-eliminar { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border: 1.5px solid #E9A3A6; border-radius: 99px; background: #fff; color: var(--sx-rojo); font-weight: 700; font-size: .82rem; cursor: pointer; }
+.ing-eliminar:hover { background: #FDECEC; }
+.ing-vbotones { display: flex; justify-content: flex-end; }
+.ing-cerrar { height: 40px; padding: 0 22px; border: 1.5px solid #C9D9E5; border-radius: 99px; background: #fff; color: var(--sx-azul-oscuro); font-weight: 700; cursor: pointer; }
+.ing-cerrar:hover { background: var(--sx-celeste-claro); }
+
+@media (max-width: 991px) {
+  .ing { height: auto; }
+  .ing-barra { flex-direction: column; align-items: flex-start; }
+  .ing-conteo { justify-content: flex-start; }
+  .ing-semana { grid-template-columns: minmax(0, 1fr) !important; }
+  .ing-fila { grid-template-columns: minmax(0, 1fr) 80px 80px 100px; font-size: .85rem; }
 }

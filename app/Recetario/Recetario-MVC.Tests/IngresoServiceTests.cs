@@ -98,18 +98,49 @@ public class IngresoServiceTests
     }
 
     [Fact]
-    public async Task Listar_VanDelMasNuevoAlMasViejo_YDejaAfueraLosDeHaceMasDeUnMes()
+    public async Task Listar_DevuelveLasFechasPedidas_PorDiaYDentroDelDiaPorRubro()
     {
         using var context = CrearContexto();
         context.AddRange(
             new Ingreso { Fecha = Hoy.AddDays(-45), Rubro = Rubro.Secos, UsuarioId = "u1" },
+            new Ingreso { Fecha = Hoy, Rubro = Rubro.Congelados, UsuarioId = "u1" },
+            new Ingreso { Fecha = Hoy, Rubro = Rubro.Verduleria, UsuarioId = "u1" },
             new Ingreso { Fecha = Hoy.AddDays(-2), Rubro = Rubro.Carnes, UsuarioId = "u1" },
-            new Ingreso { Fecha = Hoy.AddDays(1), Rubro = Rubro.Congelados, UsuarioId = "u1" });
+            new Ingreso { Fecha = Hoy.AddDays(1), Rubro = Rubro.Secos, UsuarioId = "u1" });
         context.SaveChanges();
 
-        var lista = await Servicio(context).ListarAsync();
+        var lista = await Servicio(context).ListarAsync(Hoy.AddDays(-2), Hoy);
 
-        Assert.Equal([Rubro.Congelados, Rubro.Carnes], lista.Select(i => i.Rubro));
+        Assert.Equal([Rubro.Carnes, Rubro.Verduleria, Rubro.Congelados], lista.Select(i => i.Rubro));
+    }
+
+    [Fact]
+    public void Estado_UnIngresoQueYaPasoYNadieControloEstaAtrasado()
+    {
+        var hoy = Hoy;
+
+        Assert.Equal(EstadoIngreso.PorRecibir, new IngresoItem { Fecha = hoy }.EstadoAl(hoy));
+        Assert.Equal(EstadoIngreso.PorRecibir, new IngresoItem { Fecha = hoy.AddDays(2) }.EstadoAl(hoy));
+        Assert.Equal(EstadoIngreso.Atrasado, new IngresoItem { Fecha = hoy.AddDays(-1) }.EstadoAl(hoy));
+    }
+
+    [Fact]
+    public void Estado_UnoControladoEsCompletoOConDiferencias_SinImportarLaFecha()
+    {
+        var hoy = Hoy;
+        var completo = new IngresoItem
+        {
+            Fecha = hoy.AddDays(-3), FechaControl = DateTime.Now,
+            Detalles = [new IngresoItemDetalle { CantidadEsperada = 5, CantidadRecibida = 5 }]
+        };
+        var faltante = new IngresoItem
+        {
+            Fecha = hoy.AddDays(-3), FechaControl = DateTime.Now,
+            Detalles = [new IngresoItemDetalle { CantidadEsperada = 5, CantidadRecibida = 4 }]
+        };
+
+        Assert.Equal(EstadoIngreso.Completo, completo.EstadoAl(hoy));
+        Assert.Equal(EstadoIngreso.ConDiferencias, faltante.EstadoAl(hoy));
     }
 
     [Fact]
@@ -166,7 +197,7 @@ public class IngresoServiceTests
         Assert.Equal(TipoMovimiento.Entrada, movimiento.Tipo);
         Assert.Equal(8.5m, movimiento.Cantidad);
 
-        var item = (await Servicio(context).ListarAsync()).Single();
+        var item = (await Servicio(context).ListarAsync(Hoy, Hoy)).Single();
         Assert.True(item.Controlado);
         Assert.Equal(2, item.Diferencias);
         Assert.Equal([-1.5m, -50m], item.Detalles.Select(d => d.Diferencia!.Value));
