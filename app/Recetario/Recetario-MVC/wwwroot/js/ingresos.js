@@ -36,6 +36,92 @@
 
     // Cada minuto se vuelve a pedir la semana, salvo que haya una ventana abierta o la pestaña esté oculta
     setInterval(() => {
-        if (velo.hidden && !document.hidden) location.reload();
+        const nuevo = document.getElementById('ingNuevoVelo');
+        if (velo.hidden && (!nuevo || nuevo.hidden) && !document.hidden) location.reload();
     }, 60000);
+})();
+
+// Cargar ingreso: el papel en blanco en una ventana
+(function () {
+    const velo = document.getElementById('ingNuevoVelo');
+    const form = document.getElementById('ingForm');
+    if (!velo || !form) return;
+
+    const rubros = document.getElementById('ingRubros');
+    const renglones = document.getElementById('ingRenglones');
+    const fecha = document.getElementById('Fecha');
+    const ya = new Set((form.dataset.ya || '').split(',').filter(Boolean));
+
+    const abrir = () => { velo.hidden = false; fecha.focus(); };
+    const cerrar = () => { velo.hidden = true; };
+
+    document.getElementById('ingNuevo').addEventListener('click', abrir);
+    form.querySelectorAll('[data-cerrar-nuevo]').forEach(b => b.addEventListener('click', cerrar));
+    velo.addEventListener('mousedown', ev => { if (ev.target === velo) cerrar(); });
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !velo.hidden) cerrar(); });
+
+    // Una vez elegido el rubro, los otros se esconden; "Cambiar rubro" los vuelve a mostrar
+    function marcarRubro() {
+        const elegido = rubros.querySelector('input:checked');
+        rubros.querySelectorAll('.ing-rubro').forEach(l => l.classList.toggle('on', l.contains(elegido)));
+        rubros.classList.toggle('elegido', !!elegido);
+        avisarYa();
+    }
+    rubros.addEventListener('change', marcarRubro);
+    document.getElementById('ingCambiarRubro').addEventListener('click', () => rubros.classList.remove('elegido'));
+
+    // Avisa si ese día ya hay un ingreso del rubro (solo de la semana que se está viendo)
+    function avisarYa() {
+        rubros.querySelectorAll('.ing-rubro').forEach(l => {
+            const detalle = l.querySelector('small');
+            const hay = ya.has(fecha.value + '|' + l.dataset.rubro);
+            detalle.textContent = hay ? 'Ya hay un ingreso ese día' : detalle.dataset.detalle;
+            detalle.classList.toggle('ya', hay);
+        });
+    }
+    fecha.addEventListener('change', avisarYa);
+
+    // Los renglones se numeran sin saltos: el modelo deja de leer en el primer hueco
+    function renumerar() {
+        [...renglones.children].forEach((fila, i) => {
+            fila.querySelectorAll('select, input').forEach(c => { c.name = c.name.replace(/\[\d+\]/, '[' + i + ']'); });
+        });
+        let cargados = 0;
+        renglones.querySelectorAll('select').forEach(s => { if (s.value) cargados++; });
+        document.getElementById('ingTotal').textContent = cargados;
+        document.getElementById('ingTotalTexto').textContent = cargados === 1 ? 'producto' : 'productos';
+    }
+
+    renglones.addEventListener('change', ev => {
+        if (ev.target.tagName === 'SELECT') {
+            const op = ev.target.selectedOptions[0];
+            ev.target.closest('.ing-reng').querySelector('em').textContent = op ? (op.dataset.unidad || '') : '';
+        }
+        renumerar();
+    });
+
+    renglones.addEventListener('click', ev => {
+        const quitar = ev.target.closest('.ing-quitar');
+        if (!quitar) return;
+        const fila = quitar.closest('.ing-reng');
+        if (renglones.children.length > 1) {
+            fila.remove();
+        } else {
+            fila.querySelectorAll('select, input').forEach(c => { c.value = ''; });
+            fila.querySelector('em').textContent = '';
+        }
+        renumerar();
+    });
+
+    document.getElementById('ingAgregar').addEventListener('click', () => {
+        const nuevo = renglones.lastElementChild.cloneNode(true);
+        nuevo.querySelectorAll('select, input').forEach(c => { c.value = ''; });
+        nuevo.querySelector('em').textContent = '';
+        renglones.appendChild(nuevo);
+        renumerar();
+        nuevo.querySelector('select').focus();
+    });
+
+    marcarRubro();
+    renumerar();
 })();

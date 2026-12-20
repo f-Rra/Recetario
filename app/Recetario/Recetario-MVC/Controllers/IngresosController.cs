@@ -14,7 +14,7 @@ namespace RecetarioMVC.Controllers;
 public class IngresosController : Controller
 {
     // Los renglones en blanco con que arranca el formulario
-    private const int RenglonesIniciales = 6;
+    private const int RenglonesIniciales = 3;
 
     private readonly IIngresoService _ingresos;
     private readonly UserManager<ApplicationUser> _userManager;
@@ -31,22 +31,13 @@ public class IngresosController : Controller
     public async Task<IActionResult> Index(DateOnly? semana)
     {
         var hoy = _reloj.Hoy();
-        var lunes = SemanaDeIngresos.LunesDe(semana, hoy);
-
-        return View(new IngresosSemanaViewModel
-        {
-            Lunes = lunes,
-            Hoy = hoy,
-            Ingresos = await _ingresos.ListarAsync(lunes, lunes.AddDays(6))
-        });
+        var formulario = new IngresoFormViewModel { Fecha = hoy, Rubro = NombreRubro.DelDia(hoy) };
+        return View(await SemanaAsync(semana, formulario, abrirFormulario: false));
     }
 
+    /// <summary>El papel en blanco ya es parte de Ingresos (una ventana): acá solo queda el enlace viejo.</summary>
     [HttpGet]
-    public async Task<IActionResult> Nuevo()
-    {
-        var hoy = _reloj.Hoy();
-        return await FormularioAsync(new IngresoFormViewModel { Fecha = hoy, Rubro = NombreRubro.DelDia(hoy) });
-    }
+    public IActionResult Nuevo() => RedirectToAction(nameof(Index));
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -58,14 +49,15 @@ public class IngresosController : Controller
             if (error is null)
             {
                 TempData["Exito"] = "Ingreso cargado.";
-                return RedirectToAction(nameof(Index));
+                // Vuelve a la semana del ingreso recién cargado, para verlo
+                return RedirectToAction(nameof(Index), new { semana = modelo.Fecha?.ToString("yyyy-MM-dd") });
             }
 
             ModelState.AddModelError(string.Empty, error);
         }
 
-        // Vuelve con lo que ya se había escrito
-        return await FormularioAsync(modelo);
+        // Vuelve con la ventana abierta y lo que ya se había escrito
+        return View(nameof(Index), await SemanaAsync(modelo.Fecha, modelo, abrirFormulario: true));
     }
 
     [HttpPost]
@@ -82,13 +74,22 @@ public class IngresosController : Controller
         return RedirectToAction(nameof(Index), new { semana = semana?.ToString("yyyy-MM-dd") });
     }
 
-    private async Task<IActionResult> FormularioAsync(IngresoFormViewModel modelo)
+    private async Task<IngresosSemanaViewModel> SemanaAsync(DateOnly? semana, IngresoFormViewModel formulario, bool abrirFormulario)
     {
-        while (modelo.Renglones.Count < RenglonesIniciales)
-            modelo.Renglones.Add(new IngresoRenglon());
+        var hoy = _reloj.Hoy();
+        var lunes = SemanaDeIngresos.LunesDe(semana, hoy);
 
-        ViewData["Ingredientes"] = await _ingresos.ListarIngredientesAsync();
-        ViewData["Hoy"] = _reloj.Hoy();
-        return View(nameof(Nuevo), modelo);
+        while (formulario.Renglones.Count < RenglonesIniciales)
+            formulario.Renglones.Add(new IngresoRenglon());
+
+        return new IngresosSemanaViewModel
+        {
+            Lunes = lunes,
+            Hoy = hoy,
+            Ingresos = await _ingresos.ListarAsync(lunes, lunes.AddDays(6)),
+            Formulario = formulario,
+            Ingredientes = await _ingresos.ListarIngredientesAsync(),
+            AbrirFormulario = abrirFormulario
+        };
     }
 }

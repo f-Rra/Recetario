@@ -54,6 +54,11 @@ public class IngresosSemanaViewModel
     public DateOnly Hoy { get; set; }
     public List<IngresoItem> Ingresos { get; set; } = new();
 
+    /// <summary>El papel en blanco de la ventana Cargar ingreso, o lo que ya se había escrito si volvió con un error.</summary>
+    public IngresoFormViewModel Formulario { get; set; } = new();
+    public List<IngredienteParaIngreso> Ingredientes { get; set; } = new();
+    public bool AbrirFormulario { get; set; }
+
     public bool ConDomingo => Ingresos.Any(i => i.Fecha == Lunes.AddDays(6));
     public IReadOnlyList<DateOnly> Dias => Enumerable.Range(0, ConDomingo ? 7 : 6).Select(Lunes.AddDays).ToList();
     public bool EsEstaSemana => Hoy >= Lunes && Hoy <= Lunes.AddDays(6);

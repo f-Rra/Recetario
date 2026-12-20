@@ -11,6 +11,10 @@
     var siguiente = Model.Lunes.AddDays(7).ToString("yyyy-MM-dd");
 
     // Hoy se lleva más lugar: es lo que hay que recibir. Si se mira otra semana, todos iguales
+    var form = Model.Formulario;
+    // Para avisar en la ventana que ese rubro ya tiene ingreso ese día (de la semana que se está viendo)
+    var yaCargados = string.Join(',', Model.Ingresos.Select(i => $"{i.Fecha:yyyy-MM-dd}|{(int)i.Rubro}"));
+
     var columnas = string.Join(' ', dias.Select(d => d == Model.Hoy ? "minmax(0, 2.6fr)" : "minmax(0, 1fr)"));
 
     static string Clase(EstadoIngreso estado) => estado switch
@@ -43,7 +47,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7" /><circle class="ing-rojo" cx="7" cy="17" r="2" /><circle class="ing-rojo" cx="17" cy="17" r="2" /></svg>
             Ingresos
         </h1>
-        <a asp-action="Nuevo" class="ing-nuevo"><i class="bi bi-plus-lg"></i> Cargar ingreso</a>
+        <button type="button" class="ing-nuevo" id="ingNuevo"><i class="bi bi-plus-lg"></i> Cargar ingreso</button>
     </div>
 
     <div class="ing-barra">
@@ -181,6 +185,81 @@
                 </div>
             </div>
         }
+    </div>
+
+
+    @* Cargar ingreso: el papel en blanco, en una ventana *@
+    <div class="ing-velo" id="ingNuevoVelo" @(Model.AbrirFormulario ? "" : "hidden")>
+        <form asp-action="Nuevo" method="post" class="ing-ventana ing-nueva" id="ingForm" role="dialog" aria-modal="true" aria-labelledby="ingNuevoTitulo"
+              data-ya="@yaCargados">
+            <div class="ing-vt">
+                <div>
+                    <div class="ing-vtitulo" id="ingNuevoTitulo">Cargar ingreso</div>
+                    <div class="ing-vsub">Lo que se espera que llegue ese día</div>
+                </div>
+                <button type="button" class="ing-x" data-cerrar-nuevo aria-label="Cerrar">&times;</button>
+            </div>
+
+            @if (ViewData.ModelState.ErrorCount > 0)
+            {
+                <div asp-validation-summary="All" class="ing-error"></div>
+            }
+
+            <div class="ing-campo">
+                <label for="Fecha">Fecha</label>
+                <input type="date" id="Fecha" name="Fecha" class="ing-in ing-fecha" required
+                       value="@form.Fecha?.ToString("yyyy-MM-dd")" min="@Model.Hoy.ToString("yyyy-MM-dd")" />
+            </div>
+
+            <div class="ing-campo">
+                <label>Rubro</label>
+                <div class="ing-rubros @(form.Rubro is null ? "" : "elegido")" id="ingRubros">
+                    @foreach (var rubro in Enum.GetValues<Rubro>())
+                    {
+                        <label class="ing-rubro @(form.Rubro == rubro ? "on" : "")" data-rubro="@((int)rubro)">
+                            <input type="radio" name="Rubro" value="@((int)rubro)" checked="@(form.Rubro == rubro)" required />
+                            <u></u>
+                            <b>@NombreRubro.De(rubro)</b>
+                            <small data-detalle="@NombreRubro.Detalle(rubro)">@NombreRubro.Detalle(rubro)</small>
+                        </label>
+                    }
+                    <button type="button" class="ing-cambiar" id="ingCambiarRubro">Cambiar rubro</button>
+                </div>
+            </div>
+
+            <div class="ing-campo">
+                <label>Productos</label>
+                <div id="ingRenglones">
+                    @for (var i = 0; i < form.Renglones.Count; i++)
+                    {
+                        var renglon = form.Renglones[i];
+                        var elegido = Model.Ingredientes.FirstOrDefault(x => x.IdIngrediente == renglon.IdIngrediente);
+                        <div class="ing-reng">
+                            <select class="ing-in" name="Renglones[@i].IdIngrediente" aria-label="Ingrediente">
+                                <option value="">Elegí un ingrediente</option>
+                                @foreach (var ing in Model.Ingredientes)
+                                {
+                                    <option value="@ing.IdIngrediente" data-unidad="@ing.Unidad" selected="@(renglon.IdIngrediente == ing.IdIngrediente)">@ing.Descripcion</option>
+                                }
+                            </select>
+                            <span class="ing-cant">
+                                <input type="text" inputmode="decimal" class="ing-in" aria-label="Cantidad" placeholder="0"
+                                       name="Renglones[@i].Cantidad" value="@renglon.Cantidad?.ToString("0.####")" />
+                                <em>@(elegido?.Unidad ?? "")</em>
+                            </span>
+                            <button type="button" class="ing-quitar" aria-label="Quitar este producto">&times;</button>
+                        </div>
+                    }
+                </div>
+                <button type="button" class="ing-agregar" id="ingAgregar"><i class="bi bi-plus-lg"></i> Agregar producto</button>
+            </div>
+
+            <div class="ing-pie">
+                <span class="ing-total"><b id="ingTotal">0</b> <span id="ingTotalTexto">productos</span></span>
+                <button type="button" class="ing-cerrar" data-cerrar-nuevo>Cancelar</button>
+                <button type="submit" class="ing-guardar">Guardar ingreso</button>
+            </div>
+        </form>
     </div>
 
     <div class="ing-velo" id="ingVelo" hidden>
