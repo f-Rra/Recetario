@@ -1,3 +1,4 @@
+using System.Globalization;
 using RecetarioMVC.Models;
 
 namespace RecetarioMVC.Helpers;
@@ -42,5 +43,13 @@ public static class NombreRubro
             return null;
 
         return Enumerable.Range(0, 7).Select(desde.AddDays).First(d => Dias(rubro).Contains(d.DayOfWeek));
+    }
+
+    /// <summary>Dónde se guarda y cuándo suele llegar: "Cámara · lunes y miércoles".</summary>
+    public static string Detalle(Rubro rubro)
+    {
+        var lugar = DepositoDe(rubro) == Deposito.Camara ? "Cámara" : "Bodega";
+        var dias = Dias(rubro).Select(d => CultureInfo.GetCultureInfo("es-AR").DateTimeFormat.GetDayName(d)).ToList();
+        return dias.Count == 0 ? $"{lugar} · sin día fijo" : $"{lugar} · {string.Join(" y ", dias)}";
     }
 }
