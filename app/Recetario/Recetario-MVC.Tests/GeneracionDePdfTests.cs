@@ -37,6 +37,22 @@ public class GeneracionDePdfTests
     }
 
     [Fact]
+    public void LaPlanillaDeInventario_SeDibujaPorRubroConTildes()
+    {
+        var inventario = new InventarioViewModel
+        {
+            Deposito = RecetarioMVC.Models.Deposito.Camara,
+            Ingredientes =
+            [
+                new() { Ingrediente = "Ají molido", Unidad = "kg", Rubro = RecetarioMVC.Models.Rubro.Verduleria },
+                new() { Ingrediente = "Leche entera", Unidad = "L" }
+            ]
+        };
+
+        AssertEsUnPdf(InventarioPdf.Generar(inventario, new DateTime(2026, 12, 20, 9, 0, 0)));
+    }
+
+    [Fact]
     public void LaReceta_SeDibujaConTildesYSinPasos()
     {
         var receta = new RecetaDetalleViewModel

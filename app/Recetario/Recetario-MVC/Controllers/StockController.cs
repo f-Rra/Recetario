@@ -7,6 +7,7 @@ using RecetarioMVC.Helpers;
 using RecetarioMVC.Models;
 using RecetarioMVC.Services;
 using RecetarioMVC.Services.Excel;
+using RecetarioMVC.Services.Pdf;
 using RecetarioMVC.ViewModels;
 
 namespace RecetarioMVC.Controllers;
@@ -105,18 +106,38 @@ public class StockController : Controller
         return View(revision);
     }
 
-    /// <summary>Las diferencias del conteo en una planilla. No guarda ni ajusta nada.</summary>
+    /// <summary>
+    /// Lo que se ve en pantalla en una planilla: todo el depósito, con lo contado hasta ahora.
+    /// No guarda ni ajusta nada.
+    /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = DbSeeder.RolAdmin)]
     public async Task<IActionResult> ExportarInventario(InventarioViewModel modelo)
     {
-        var revision = await _stock.RevisarInventarioAsync(modelo.Deposito, modelo.Ingredientes);
+        var inventario = await _stock.ObtenerInventarioAsync(modelo.Deposito);
+        var cargados = modelo.Ingredientes.Where(i => i.Contado is >= 0)
+            .ToDictionary(i => i.IdIngrediente, i => i.Contado);
+        foreach (var item in inventario.Ingredientes)
+            item.Contado = cargados.GetValueOrDefault(item.IdIngrediente);
+
         var fecha = _reloj.Hoy();
         var deposito = modelo.Deposito == Deposito.Camara ? "camara" : "bodega";
 
-        return File(InventarioExcel.Generar(revision, fecha), InventarioExcel.TipoDeContenido,
+        return File(InventarioExcel.Generar(inventario, fecha), InventarioExcel.TipoDeContenido,
             $"inventario-{deposito}-{fecha:yyyy-MM-dd}.xlsx");
+    }
+
+    /// <summary>La hoja para contar a mano: a ciegas, sin lo que dice el sistema.</summary>
+    [HttpGet]
+    [Authorize(Roles = DbSeeder.RolAdmin)]
+    public async Task<IActionResult> PlanillaInventario(Deposito deposito = Deposito.Bodega)
+    {
+        var inventario = await _stock.ObtenerInventarioAsync(deposito);
+        var pdf = InventarioPdf.Generar(inventario, _reloj.Ahora());
+        var nombre = deposito == Deposito.Camara ? "camara" : "bodega";
+
+        return File(pdf, "application/pdf", $"planilla-inventario-{nombre}-{_reloj.Hoy():yyyy-MM-dd}.pdf");
     }
 
     /// <summary>Vuelve al conteo con lo que ya se había cargado.</summary>

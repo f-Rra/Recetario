@@ -10,17 +10,22 @@ public class InventarioExcelTests
 {
     private static IXLWorksheet Abrir()
     {
-        var revision = new InventarioViewModel
+        var inventario = new InventarioViewModel
         {
             Deposito = Deposito.Camara,
+            UltimoInventario = new DateOnly(2026, 11, 30),
             Ingredientes =
             [
-                new() { IdIngrediente = 1, Codigo = "ING001", Ingrediente = "Apio", Unidad = "kg", StockActual = 15m, Contado = 0.5m },
-                new() { IdIngrediente = 2, Codigo = "ING002", Ingrediente = "Huevos", Unidad = "u", StockActual = 120m, Contado = 120m }
+                new() { IdIngrediente = 1, Ingrediente = "Apio", Unidad = "kg", Rubro = Rubro.Verduleria,
+                        StockActual = 15m, Entro = 5m, Salio = 2m, Contado = 0.5m },
+                new() { IdIngrediente = 2, Ingrediente = "Papas", Unidad = "kg", Rubro = Rubro.Verduleria,
+                        StockActual = 120m, Entro = 30m, Salio = 10m, Contado = 120m },
+                new() { IdIngrediente = 3, Ingrediente = "Bondiola", Unidad = "kg", Rubro = Rubro.Carnes,
+                        StockActual = 4m, Entro = 8m, Salio = 12m }
             ]
         };
-        var archivo = InventarioExcel.Generar(revision, new DateOnly(2026, 12, 9));
-        return new XLWorkbook(new MemoryStream(archivo)).Worksheet("Inventario");
+        var archivo = InventarioExcel.Generar(inventario, new DateOnly(2026, 12, 9));
+        return new XLWorkbook(new MemoryStream(archivo)).Worksheet("Cámara");
     }
 
     [Fact]
@@ -33,25 +38,40 @@ public class InventarioExcelTests
     }
 
     [Fact]
-    public void CadaIngredienteContado_VaConSusCantidadesComoNumeros()
+    public void LasColumnas_SonLasDeLaPantallaYElInicialLlevaLaFechaDelUltimoInventario()
     {
         var hoja = Abrir();
 
-        Assert.Equal("Código", hoja.Cell("A4").GetString());
-        Assert.Equal("Apio", hoja.Cell("B5").GetString());
-        Assert.Equal(XLDataType.Number, hoja.Cell("D5").DataType);
-        Assert.Equal(15, hoja.Cell("D5").GetDouble());
-        Assert.Equal(0.5, hoja.Cell("E5").GetDouble());
-        Assert.Equal(-14.5, hoja.Cell("F5").GetDouble());
+        string[] esperadas = ["Ingrediente", "Unidad", "Inicial 30/11", "+ Entró", "− Salió", "= Stock", "Contado", "Diferencia"];
+        for (var i = 0; i < esperadas.Length; i++)
+            Assert.Equal(esperadas[i], hoja.Cell(4, i + 1).GetString());
     }
 
     [Fact]
-    public void LoQueCoincide_TambienVa_ConDiferenciaCero()
+    public void LosIngredientes_VanAgrupadosPorRubroConSusCantidadesComoNumeros()
     {
         var hoja = Abrir();
 
-        Assert.Equal("Huevos", hoja.Cell("B6").GetString());
-        Assert.Equal(0, hoja.Cell("F6").GetDouble());
-        Assert.True(hoja.Cell("B7").IsEmpty());
+        Assert.Equal("Verdulería", hoja.Cell("A5").GetString());
+        Assert.Equal("Apio", hoja.Cell("A6").GetString());
+        Assert.Equal(XLDataType.Number, hoja.Cell("F6").DataType);
+        Assert.Equal(12, hoja.Cell("C6").GetDouble());   // 15 − 5 + 2
+        Assert.Equal(5, hoja.Cell("D6").GetDouble());
+        Assert.Equal(2, hoja.Cell("E6").GetDouble());
+        Assert.Equal(15, hoja.Cell("F6").GetDouble());
+        Assert.Equal(0.5, hoja.Cell("G6").GetDouble());
+        Assert.Equal(-14.5, hoja.Cell("H6").GetDouble());
+        Assert.Equal("Carnes", hoja.Cell("A8").GetString());
+    }
+
+    [Fact]
+    public void LoQueNoSeContó_QuedaVacioYNoEnCero()
+    {
+        var hoja = Abrir();
+
+        Assert.Equal("Bondiola", hoja.Cell("A9").GetString());
+        Assert.True(hoja.Cell("G9").IsEmpty());
+        Assert.True(hoja.Cell("H9").IsEmpty());
+        Assert.Equal(4, hoja.Cell("F9").GetDouble());
     }
 }
