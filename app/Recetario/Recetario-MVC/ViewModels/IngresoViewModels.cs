@@ -34,6 +34,32 @@ public class IngresoItem
 
     public bool Controlado => FechaControl.HasValue;
     public int Diferencias => Detalles.Count(d => d.Diferencia is not (null or 0));
+
+    /// <summary>
+    /// Atrasado es el que ya pasó su día y nadie controló lo que llegó: sale de la fecha,
+    /// no se guarda.
+    /// </summary>
+    public EstadoIngreso EstadoAl(DateOnly hoy) =>
+        Controlado ? (Diferencias == 0 ? EstadoIngreso.Completo : EstadoIngreso.ConDiferencias)
+        : Fecha < hoy ? EstadoIngreso.Atrasado
+        : EstadoIngreso.PorRecibir;
+}
+
+public enum EstadoIngreso { PorRecibir, Atrasado, ConDiferencias, Completo }
+
+/// <summary>Una semana de ingresos, de lunes a sábado (con domingo solo si ese día hay uno).</summary>
+public class IngresosSemanaViewModel
+{
+    public DateOnly Lunes { get; set; }
+    public DateOnly Hoy { get; set; }
+    public List<IngresoItem> Ingresos { get; set; } = new();
+
+    public bool ConDomingo => Ingresos.Any(i => i.Fecha == Lunes.AddDays(6));
+    public IReadOnlyList<DateOnly> Dias => Enumerable.Range(0, ConDomingo ? 7 : 6).Select(Lunes.AddDays).ToList();
+    public bool EsEstaSemana => Hoy >= Lunes && Hoy <= Lunes.AddDays(6);
+
+    public IEnumerable<IngresoItem> De(DateOnly fecha) => Ingresos.Where(i => i.Fecha == fecha);
+    public int Contar(EstadoIngreso estado) => Ingresos.Count(i => i.EstadoAl(Hoy) == estado);
 }
 
 public class IngresoItemDetalle
