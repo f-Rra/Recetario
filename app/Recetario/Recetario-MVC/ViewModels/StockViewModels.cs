@@ -65,6 +65,15 @@ public class InventarioViewModel
     public Deposito Deposito { get; set; }
     public List<InventarioItem> Ingredientes { get; set; } = new();
 
+    /// <summary>Cuándo se hizo el último inventario de este depósito. Null si nunca se hizo.</summary>
+    public DateOnly? UltimoInventario { get; set; }
+
+    /// <summary>
+    /// Desde cuándo se cuenta lo que entró y salió: el último inventario o, si todavía no hubo
+    /// ninguno, los últimos 30 días.
+    /// </summary>
+    public DateOnly Desde { get; set; }
+
     /// <summary>
     /// Si el stock de algún ingrediente contado ya no es el que se mostró al revisar (hubo una
     /// entrega o un movimiento en el medio): las diferencias que se aprobaron ya no son esas.
@@ -83,12 +92,36 @@ public class InventarioItem
     public string Ingrediente { get; set; } = string.Empty;
     public string Unidad { get; set; } = string.Empty;
 
+    public Rubro? Rubro { get; set; }
+
     /// <summary>Lo que dice el sistema.</summary>
     public decimal StockActual { get; set; }
+
+    /// <summary>Lo que había al empezar el período: el stock de hoy sin lo que entró y con lo que salió.</summary>
+    public decimal Inicial => StockActual - Entro + Salio;
+
+    /// <summary>Lo que entró desde el último inventario.</summary>
+    public decimal Entro { get; set; }
+
+    /// <summary>Lo que salió desde el último inventario.</summary>
+    public decimal Salio { get; set; }
+
+    /// <summary>Los movimientos del período, del más viejo al más nuevo, para explicar una diferencia.</summary>
+    public List<MovimientoDelPeriodo> Movimientos { get; set; } = new();
 
     /// <summary>Lo que se contó. En blanco significa "no lo conté": no se toca.</summary>
     public decimal? Contado { get; set; }
 
     /// <summary>Contado menos lo del sistema: negativo es que falta, positivo que sobra.</summary>
     public decimal? Diferencia => Contado is null ? null : Math.Round(Contado.Value, 4) - StockActual;
+}
+
+/// <summary>Un movimiento que ocurrió desde el último inventario.</summary>
+public class MovimientoDelPeriodo
+{
+    public DateTime Fecha { get; set; }
+    public TipoMovimiento Tipo { get; set; }
+
+    /// <summary>La cantidad movida; en un ajuste, el valor que quedó.</summary>
+    public decimal Cantidad { get; set; }
 }

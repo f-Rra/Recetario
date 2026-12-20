@@ -101,23 +101,57 @@ public class StockService : IStockService
         return error;
     }
 
+    // Si todavía no se hizo ningún inventario, se mira lo que se movió en este tiempo
+    private const int DiasSinInventarioPrevio = 30;
+
     public async Task<InventarioViewModel> ObtenerInventarioAsync(Deposito deposito)
     {
+        var ultimo = await _context.Inventarios
+            .Where(i => i.Deposito == deposito)
+            .OrderByDescending(i => i.Fecha)
+            .Select(i => (DateTime?)i.Fecha)
+            .FirstOrDefaultAsync();
+
+        var desde = ultimo ?? _reloj.Ahora().AddDays(-DiasSinInventarioPrevio);
+
+        var ingredientes = await _context.Ingredientes
+            .Where(i => i.Deposito == deposito)
+            .OrderBy(i => i.Descripcion)
+            .Select(i => new InventarioItem
+            {
+                IdIngrediente = i.IdIngrediente,
+                Codigo = i.Codigo,
+                Ingrediente = i.Descripcion,
+                Unidad = i.Unidad.Abreviatura,
+                Rubro = i.Rubro,
+                StockActual = i.StockActual
+            })
+            .ToListAsync();
+
+        var ids = ingredientes.Select(i => i.IdIngrediente).ToList();
+        var movimientos = await _context.MovimientosStock
+            .Where(m => ids.Contains(m.IdIngrediente) && m.Fecha > desde)
+            .OrderBy(m => m.Fecha).ThenBy(m => m.IdMovimiento)
+            .Select(m => new { m.IdIngrediente, m.Fecha, m.Tipo, m.Cantidad })
+            .ToListAsync();
+
+        var porIngrediente = movimientos.ToLookup(m => m.IdIngrediente);
+        foreach (var item in ingredientes)
+        {
+            var suyos = porIngrediente[item.IdIngrediente].ToList();
+            item.Entro = suyos.Where(m => m.Tipo == TipoMovimiento.Entrada).Sum(m => m.Cantidad);
+            item.Salio = suyos.Where(m => m.Tipo == TipoMovimiento.Salida).Sum(m => m.Cantidad);
+            item.Movimientos = suyos
+                .Select(m => new MovimientoDelPeriodo { Fecha = m.Fecha, Tipo = m.Tipo, Cantidad = m.Cantidad })
+                .ToList();
+        }
+
         return new InventarioViewModel
         {
             Deposito = deposito,
-            Ingredientes = await _context.Ingredientes
-                .Where(i => i.Deposito == deposito)
-                .OrderBy(i => i.Descripcion)
-                .Select(i => new InventarioItem
-                {
-                    IdIngrediente = i.IdIngrediente,
-                    Codigo = i.Codigo,
-                    Ingrediente = i.Descripcion,
-                    Unidad = i.Unidad.Abreviatura,
-                    StockActual = i.StockActual
-                })
-                .ToListAsync()
+            UltimoInventario = ultimo is null ? null : DateOnly.FromDateTime(ultimo.Value),
+            Desde = DateOnly.FromDateTime(desde),
+            Ingredientes = ingredientes
         };
     }
 
@@ -150,6 +184,7 @@ public class StockService : IStockService
             return 0;
 
         var ids = contados.Keys.ToList();
+        var momento = _reloj.Ahora();
         var ajustados = 0;
 
         try
@@ -194,7 +229,7 @@ public class StockService : IStockService
                         Tipo = TipoMovimiento.Ajuste,
                         Cantidad = contado,
                         IdUnidad = ingrediente.IdUnidad,
-                        Fecha = _reloj.Ahora(),
+                        Fecha = momento,
                         UsuarioId = usuarioId,
                         Observaciones = $"Inventario de {NombreDeposito.De(deposito).ToLowerInvariant()}"
                     });
@@ -202,6 +237,16 @@ public class StockService : IStockService
                     ingrediente.StockActual = contado;
                     ajustados++;
                 }
+
+                // Queda constancia aunque todo haya coincidido: desde acá se cuenta lo próximo
+                _context.Inventarios.Add(new InventarioRealizado
+                {
+                    Deposito = deposito,
+                    Fecha = momento,
+                    UsuarioId = usuarioId,
+                    Contados = contados.Count,
+                    Ajustados = ajustados
+                });
 
                 await _context.SaveChangesAsync();
                 await transaccion.CommitAsync();

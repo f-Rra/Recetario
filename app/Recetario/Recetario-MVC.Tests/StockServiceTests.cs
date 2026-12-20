@@ -229,6 +229,114 @@ public class StockServiceTests
         context.SaveChanges();
     }
 
+    private static void AgregarMovimiento(ApplicationDbContext context, TipoMovimiento tipo, decimal cantidad, DateTime fecha)
+    {
+        context.MovimientosStock.Add(new MovimientoStock
+        {
+            IdIngrediente = 1, Tipo = tipo, Cantidad = cantidad, IdUnidad = 1, Fecha = fecha, UsuarioId = "u1"
+        });
+        context.SaveChanges();
+    }
+
+    [Fact]
+    public async Task Inventario_SinInventarioPrevio_CuentaLoMovidoEnLosUltimos30Dias()
+    {
+        using var context = CrearContexto();
+        var reloj = RelojDePrueba.EnArgentina(2026, 12, 20, 9, 0);
+        var hoy = reloj.GetLocalNow().DateTime;
+        AgregarMovimiento(context, TipoMovimiento.Entrada, 40m, hoy.AddDays(-45)); // muy viejo: no entra
+        AgregarMovimiento(context, TipoMovimiento.Entrada, 8m, hoy.AddDays(-10));
+        AgregarMovimiento(context, TipoMovimiento.Salida, 3m, hoy.AddDays(-2));
+        var servicio = new StockService(context, reloj);
+
+        var inventario = await servicio.ObtenerInventarioAsync(Deposito.Bodega);
+
+        var harina = Assert.Single(inventario.Ingredientes);
+        Assert.Null(inventario.UltimoInventario);
+        Assert.Equal(8m, harina.Entro);
+        Assert.Equal(3m, harina.Salio);
+        // El stock de hoy es 10: antes de esos dos movimientos había 5
+        Assert.Equal(5m, harina.Inicial);
+        Assert.Equal(2, harina.Movimientos.Count);
+    }
+
+    [Fact]
+    public async Task Inventario_ConUnoPrevio_CuentaSoloLoMovidoDespues()
+    {
+        using var context = CrearContexto();
+        var reloj = RelojDePrueba.EnArgentina(2026, 12, 20, 9, 0);
+        var hoy = reloj.GetLocalNow().DateTime;
+        context.Inventarios.Add(new InventarioRealizado
+        {
+            Deposito = Deposito.Bodega, Fecha = hoy.AddDays(-20), UsuarioId = "u1", Contados = 1
+        });
+        context.SaveChanges();
+        AgregarMovimiento(context, TipoMovimiento.Salida, 6m, hoy.AddDays(-25)); // antes del inventario
+        AgregarMovimiento(context, TipoMovimiento.Entrada, 4m, hoy.AddDays(-5));
+        var servicio = new StockService(context, reloj);
+
+        var inventario = await servicio.ObtenerInventarioAsync(Deposito.Bodega);
+
+        var harina = Assert.Single(inventario.Ingredientes);
+        Assert.Equal(DateOnly.FromDateTime(hoy.AddDays(-20)), inventario.UltimoInventario);
+        Assert.Equal(4m, harina.Entro);
+        Assert.Equal(0m, harina.Salio);
+        Assert.Equal(6m, harina.Inicial);
+    }
+
+    [Fact]
+    public async Task Inventario_ElDeUnDeposito_NoCambiaLaVentanaDelOtro()
+    {
+        using var context = CrearContexto();
+        AgregarIngredienteDeCamara(context);
+        var reloj = RelojDePrueba.EnArgentina(2026, 12, 20, 9, 0);
+        context.Inventarios.Add(new InventarioRealizado
+        {
+            Deposito = Deposito.Camara, Fecha = reloj.GetLocalNow().DateTime.AddDays(-1), UsuarioId = "u1"
+        });
+        context.SaveChanges();
+        var servicio = new StockService(context, reloj);
+
+        var bodega = await servicio.ObtenerInventarioAsync(Deposito.Bodega);
+
+        Assert.Null(bodega.UltimoInventario);
+    }
+
+    [Fact]
+    public async Task Inventario_AlGuardar_QuedaRegistradoAunqueTodoCoincida()
+    {
+        using var context = CrearContexto();
+        var reloj = RelojDePrueba.EnArgentina(2026, 12, 20, 9, 0);
+        var servicio = new StockService(context, reloj);
+
+        await servicio.GuardarInventarioAsync(Deposito.Bodega, [new() { IdIngrediente = 1, Contado = 10m }], "u1");
+
+        var inventario = await context.Inventarios.SingleAsync();
+        Assert.Equal(Deposito.Bodega, inventario.Deposito);
+        Assert.Equal(1, inventario.Contados);
+        Assert.Equal(0, inventario.Ajustados);
+        Assert.Equal("u1", inventario.UsuarioId);
+        Assert.Empty(context.MovimientosStock);
+    }
+
+    [Fact]
+    public async Task Inventario_AlGuardar_ContarLoQueSeHizoEmpiezaDeCeroElPeriodo()
+    {
+        using var context = CrearContexto();
+        var reloj = RelojDePrueba.EnArgentina(2026, 12, 20, 9, 0);
+        var servicio = new StockService(context, reloj);
+        await servicio.GuardarInventarioAsync(Deposito.Bodega, [new() { IdIngrediente = 1, Contado = 7m }], "u1");
+
+        var inventario = await servicio.ObtenerInventarioAsync(Deposito.Bodega);
+
+        var harina = Assert.Single(inventario.Ingredientes);
+        Assert.Equal(1, (await context.Inventarios.SingleAsync()).Ajustados);
+        // El ajuste del propio inventario no cuenta como lo que entró o salió
+        Assert.Equal(0m, harina.Entro);
+        Assert.Equal(0m, harina.Salio);
+        Assert.Equal(7m, harina.Inicial);
+    }
+
     [Fact]
     public async Task Inventario_TraeSoloLosIngredientesDelDeposito()
     {

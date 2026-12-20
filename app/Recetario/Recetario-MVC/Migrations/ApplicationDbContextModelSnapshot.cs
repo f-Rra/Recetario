@@ -536,6 +536,39 @@ namespace RecetarioMVC.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RecetarioMVC.Models.InventarioRealizado", b =>
+                {
+                    b.Property<int>("IdInventario")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdInventario"));
+
+                    b.Property<int>("Ajustados")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Contados")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Deposito")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("IdInventario");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.HasIndex("Deposito", "Fecha");
+
+                    b.ToTable("Inventarios", (string)null);
+                });
+
             modelBuilder.Entity("RecetarioMVC.Models.MenuCambio", b =>
                 {
                     b.Property<int>("IdMenuCambio")
@@ -1130,6 +1163,17 @@ namespace RecetarioMVC.Migrations
                     b.Navigation("Ingreso");
 
                     b.Navigation("Unidad");
+                });
+
+            modelBuilder.Entity("RecetarioMVC.Models.InventarioRealizado", b =>
+                {
+                    b.HasOne("RecetarioMVC.Models.ApplicationUser", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("RecetarioMVC.Models.MenuCambio", b =>
