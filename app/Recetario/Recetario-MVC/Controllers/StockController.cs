@@ -82,30 +82,6 @@ public class StockController : Controller
         return View(await _stock.ObtenerInventarioAsync(deposito));
     }
 
-    /// <summary>Muestra las diferencias del conteo antes de tocar el stock.</summary>
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    [Authorize(Roles = DbSeeder.RolAdmin)]
-    public async Task<IActionResult> RevisarInventario(InventarioViewModel modelo)
-    {
-        // Un número mal escrito o negativo se corrige: ignorarlo dejaría el ingrediente sin contar
-        if (!ModelState.IsValid || modelo.Ingredientes.Any(i => i.Contado < 0))
-        {
-            ViewData["Aviso"] = "Revisá las cantidades: alguna no es un número válido.";
-            return await VolverAContar(modelo);
-        }
-
-        var revision = await _stock.RevisarInventarioAsync(modelo.Deposito, modelo.Ingredientes);
-
-        if (revision.Ingredientes.Count == 0)
-        {
-            ViewData["Aviso"] = "No cargaste ninguna cantidad.";
-            return await VolverAContar(modelo);
-        }
-
-        return View(revision);
-    }
-
     /// <summary>
     /// Lo que se ve en pantalla en una planilla: todo el depósito, con lo contado hasta ahora.
     /// No guarda ni ajusta nada.
@@ -140,45 +116,53 @@ public class StockController : Controller
         return File(pdf, "application/pdf", $"planilla-inventario-{nombre}-{_reloj.Hoy():yyyy-MM-dd}.pdf");
     }
 
-    /// <summary>Vuelve al conteo con lo que ya se había cargado.</summary>
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    [Authorize(Roles = DbSeeder.RolAdmin)]
-    public Task<IActionResult> CorregirInventario(InventarioViewModel modelo) => VolverAContar(modelo);
-
-    private async Task<IActionResult> VolverAContar(InventarioViewModel modelo)
+    /// <summary>Vuelve al conteo con lo que ya se había cargado y un aviso de qué pasó.</summary>
+    private async Task<IActionResult> VolverAContar(InventarioViewModel modelo, string aviso)
     {
         var inventario = await _stock.ObtenerInventarioAsync(modelo.Deposito);
-        var cargados = modelo.Ingredientes.ToDictionary(i => i.IdIngrediente, i => i.Contado);
+        var cargados = modelo.Ingredientes
+            .GroupBy(i => i.IdIngrediente)
+            .ToDictionary(g => g.Key, g => g.First().Contado);
 
         foreach (var item in inventario.Ingredientes)
             item.Contado = cargados.GetValueOrDefault(item.IdIngrediente);
 
+        ViewData["Aviso"] = aviso;
+        ModelState.Clear();
         return View(nameof(Inventario), inventario);
     }
 
+    /// <summary>Confirma el inventario: cada cantidad distinta a la del sistema genera un ajuste.</summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = DbSeeder.RolAdmin)]
     public async Task<IActionResult> Inventario(InventarioViewModel modelo)
     {
-        // Si hubo una entrega entre la revisión y la confirmación, se muestran las diferencias nuevas
+        // Un número mal escrito o negativo se corrige: ignorarlo dejaría el ingrediente sin contar
+        if (!ModelState.IsValid || modelo.Ingredientes.Any(i => i.Contado < 0))
+            return await VolverAContar(modelo, "Revisá las cantidades: alguna no es un número válido.");
+
         var revision = await _stock.RevisarInventarioAsync(modelo.Deposito, modelo.Ingredientes);
+
+        if (revision.Ingredientes.Count == 0)
+            return await VolverAContar(modelo, "No cargaste ninguna cantidad.");
+
+        // Si hubo una entrega o un movimiento mientras se contaba, las diferencias que se vieron ya no son esas
         if (revision.ElStockCambio(modelo.Ingredientes))
-        {
-            ViewData["Aviso"] = "El stock cambió mientras revisabas. Estas son las diferencias actualizadas.";
-            ModelState.Clear();
-            return View(nameof(RevisarInventario), revision);
-        }
+            return await VolverAContar(modelo,
+                "El stock cambió mientras contabas. Revisá las diferencias de nuevo antes de finalizar.");
 
         var ajustados = await _stock.GuardarInventarioAsync(
             modelo.Deposito, modelo.Ingredientes, _userManager.GetUserId(User)!);
 
-        TempData[ajustados > 0 ? "Exito" : "Error"] = ajustados switch
+        if (ajustados is null)
+            return await VolverAContar(modelo,
+                "El stock cambió mientras se guardaba el inventario y no se guardó ningún ajuste. " +
+                "Revisá las cantidades y finalizá de nuevo.");
+
+        TempData["Exito"] = ajustados switch
         {
-            null => "El stock cambió mientras se guardaba el inventario y no se guardó ningún ajuste. " +
-                    "Revisá las cantidades y guardá de nuevo.",
-            0 => "No se ajustó nada: las cantidades cargadas coinciden con el sistema.",
+            0 => "Inventario guardado: todo coincide con el sistema.",
             1 => "Inventario guardado: se ajustó 1 ingrediente.",
             _ => $"Inventario guardado: se ajustaron {ajustados} ingredientes."
         };
