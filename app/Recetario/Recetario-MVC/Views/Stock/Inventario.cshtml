@@ -1,93 +1,147 @@
 @model InventarioViewModel
+@using System.Text.Json
+@using RecetarioMVC.Helpers
 @using RecetarioMVC.Models
 @{
     ViewData["Title"] = $"Inventario de {NombreDeposito.De(Model.Deposito).ToLower()}";
+    ViewData["SinTitulo"] = true;
     var otro = Model.Deposito == Deposito.Bodega ? Deposito.Camara : Deposito.Bodega;
+    var nombreDeposito = NombreDeposito.De(Model.Deposito);
+
+    // Primero los rubros con nombre; lo que no tiene rubro, al final
+    var grupos = Model.Ingredientes
+        .Select((item, indice) => (item, indice))
+        .GroupBy(x => x.item.Rubro)
+        .OrderBy(g => g.Key is null)
+        .ThenBy(g => g.Key is Rubro.Carnes or Rubro.Congelados)
+        .ToList();
+
+    var desde = Model.UltimoInventario is { } ultimo
+        ? $"desde el {ultimo:dd/MM}"
+        : "de los últimos 30 días";
 }
 
-<div class="mb-3 d-flex justify-content-between align-items-center">
-    <a asp-action="Index" class="text-decoration-none">
-        <i class="bi bi-arrow-left"></i> Volver a stock
-    </a>
-    <a asp-action="Inventario" asp-route-deposito="@otro" class="btn btn-outline-primary btn-sm">
-        Contar @NombreDeposito.De(otro).ToLower()
-    </a>
-</div>
+<div class="inv" id="inv" data-deposito="@nombreDeposito" data-desde="@desde">
+    <div class="inv-cabecera">
+        <h1>
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M11 5h10v4H11zM9 7H6v21h20V7h-3" />
+                <path class="inv-rojo" d="M10 18l4 4 8-8" />
+            </svg>
+            Inventario
+        </h1>
+        <span class="flex-grow-1"></span>
+        <a asp-action="Index" class="inv-volver"><i class="bi bi-chevron-left"></i> Volver a Stock</a>
+    </div>
 
-@if (ViewData["Aviso"] is string aviso)
-{
-    <div class="alert alert-warning py-2">@aviso</div>
-}
+    @if (ViewData["Aviso"] is string aviso)
+    {
+        <div class="alert alert-warning py-2 mb-2">@aviso</div>
+    }
 
-<form asp-action="RevisarInventario" method="post">
-    <input type="hidden" asp-for="Deposito" />
+    <form asp-action="Inventario" method="post" id="invForm" autocomplete="off" class="inv-form">
+        <input type="hidden" asp-for="Deposito" />
 
-    <div class="card">
-        <div class="card-body">
-            @if (Model.Ingredientes.Count == 0)
-            {
-                <div class="text-center text-muted py-4">
-                    <i class="bi bi-box-seam" style="font-size: 26px; color: var(--sx-celeste);"></i>
-                    <p class="mb-0 mt-2">No hay ingredientes en @NombreDeposito.De(Model.Deposito).ToLower().</p>
-                </div>
-            }
-            else
-            {
-                <p class="text-muted small mb-3">
-                    Cargá lo que contaste. Lo que dejes en blanco queda como está,
-                    así podés contar de a partes.
-                </p>
-
-                <table class="table table-hover align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th>Ingrediente</th>
-                            <th class="num">Según el sistema</th>
-                            <th style="width: 190px;">Contado</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @for (var i = 0; i < Model.Ingredientes.Count; i++)
-                        {
-                            <tr>
-                                <td>
-                                    @Model.Ingredientes[i].Ingrediente
-                                    <span class="text-muted small">· @Model.Ingredientes[i].Codigo</span>
-                                    <input type="hidden" asp-for="Ingredientes[i].IdIngrediente" />
-                                </td>
-                                <td class="num text-muted">
-                                    @FormatoCantidad.Formatear(Model.Ingredientes[i].StockActual,
-                                                               Model.Ingredientes[i].Unidad)
-                                </td>
-                                <td>
-                                    <div class="input-group input-group-sm">
-                                        <input asp-for="Ingredientes[i].Contado" class="form-control"
-                                               placeholder="sin contar" />
-                                        <span class="input-group-text">@Model.Ingredientes[i].Unidad</span>
-                                    </div>
-                                    <span asp-validation-for="Ingredientes[i].Contado" class="text-danger small"></span>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            }
+        <div class="inv-barra">
+            <div class="inv-depositos">
+                <a asp-action="Inventario" asp-route-deposito="@Deposito.Bodega"
+                   class="@(Model.Deposito == Deposito.Bodega ? "on" : "")" data-cambiar>Bodega</a>
+                <a asp-action="Inventario" asp-route-deposito="@Deposito.Camara"
+                   class="@(Model.Deposito == Deposito.Camara ? "on" : "")" data-cambiar>Cámara</a>
+            </div>
+            <span class="flex-grow-1"></span>
+            <a asp-action="PlanillaInventario" asp-route-deposito="@Model.Deposito" target="_blank" class="inv-boton">
+                <i class="bi bi-file-earmark-text"></i> Imprimir planilla
+            </a>
+            <button type="submit" class="inv-boton" formaction="@Url.Action("ExportarInventario")" formnovalidate>
+                <i class="bi bi-list-ul"></i> Excel
+            </button>
         </div>
 
-        @if (Model.Ingredientes.Count > 0)
+        @if (Model.Ingredientes.Count == 0)
         {
-            <div class="card-body border-top d-flex justify-content-between align-items-center">
-                <span class="text-muted small">
-                    Primero vas a ver las diferencias. El stock no cambia hasta que las confirmes.
-                </span>
-                <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-clipboard-check"></i> Ver diferencias
-                </button>
+            <div class="inv-vacio">
+                <i class="bi bi-box-seam"></i>
+                <p>No hay ingredientes en @nombreDeposito.ToLower().</p>
             </div>
         }
+        else
+        {
+            <div class="inv-cuerpo">
+                <div class="inv-grid" id="invGrid">
+                    @foreach (var grupo in grupos)
+                    {
+                        <div class="inv-encabezado inv-cols">
+                            <span class="inv-rubro">@(grupo.Key is { } rubro ? NombreRubro.De(rubro) : "Sin rubro")</span>
+                            <span>Inicial</span><span>+ Entró</span><span>− Salió</span><span>= Stock</span>
+                            <span>Contado</span><span class="izq">Diferencia</span>
+                        </div>
+
+                        @foreach (var (item, i) in grupo)
+                        {
+                            var movimientos = JsonSerializer.Serialize(item.Movimientos.Select(m => new
+                            {
+                                f = m.Fecha.ToString("dd/MM"),
+                                t = (int)m.Tipo,
+                                c = m.Cantidad
+                            }));
+
+                            <div class="inv-fila inv-cols" data-nombre="@item.Ingrediente" data-unidad="@item.Unidad"
+                                 data-stock="@item.StockActual.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                 data-inicial="@item.Inicial.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                 data-entro="@item.Entro.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                 data-salio="@item.Salio.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                 data-mov="@movimientos">
+                                <b>@item.Ingrediente</b>
+                                <span class="inv-cap g">@FormatoCantidad.Numero(item.Inicial)</span>
+                                <span class="inv-cap e">@(item.Entro > 0 ? "+" + FormatoCantidad.Numero(item.Entro) : "0")</span>
+                                <span class="inv-cap s">@(item.Salio > 0 ? "−" + FormatoCantidad.Numero(item.Salio) : "0")</span>
+                                <span class="inv-cap k">@FormatoCantidad.Numero(item.StockActual)</span>
+                                <div class="inv-campo">
+                                    <input type="hidden" asp-for="Ingredientes[i].IdIngrediente" />
+                                    <input type="hidden" name="Ingredientes[@i].StockActual"
+                                           value="@item.StockActual.ToString("0.####")" />
+                                    <input type="text" name="Ingredientes[@i].Contado" inputmode="decimal"
+                                           value="@item.Contado?.ToString("0.####")"
+                                           aria-label="Contado de @item.Ingrediente" />
+                                    <em>@item.Unidad</em>
+                                </div>
+                                <span class="inv-dif"></span>
+                            </div>
+                        }
+                    }
+                </div>
+
+                <aside class="inv-card" id="invCard" aria-live="polite"></aside>
+            </div>
+
+            <div class="inv-pie">
+                <div class="inv-progreso">
+                    <span id="invContados">0 de @Model.Ingredientes.Count contados</span>
+                    <div class="inv-pb"><i id="invPb"></i></div>
+                </div>
+                <span class="flex-grow-1"></span>
+                <button type="button" class="inv-final" id="invFinalizar" disabled>Finalizar inventario</button>
+            </div>
+        }
+    </form>
+
+    <div class="inv-velo" id="invVelo" hidden>
+        <div class="inv-ventana" role="dialog" aria-modal="true" aria-labelledby="invVentanaTitulo">
+            <div>
+                <div class="inv-vt" id="invVentanaTitulo">Finalizar inventario de @nombreDeposito</div>
+                <div class="inv-vs" id="invVentanaSub"></div>
+            </div>
+            <div class="inv-vlista" id="invVentanaLista"></div>
+            <div class="inv-vnota" id="invVentanaNota"></div>
+            <div class="inv-vbotones">
+                <button type="button" class="inv-boton" id="invSeguir">Seguir contando</button>
+                <button type="button" class="inv-final" id="invConfirmar">Confirmar inventario</button>
+            </div>
+        </div>
     </div>
-</form>
+</div>
 
 @section Scripts {
-    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/inventario.js" asp-append-version="true"></script>
 }
