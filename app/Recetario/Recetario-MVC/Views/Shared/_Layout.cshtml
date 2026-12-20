@@ -18,7 +18,7 @@
     (string Texto, string Icono, string Controlador, string Accion, bool Activo)[] secciones = esAdmin
         ?
         [
-            ("Inicio", "grid-1x2", "Home", "Index", controllerActual == "Home" && accionActual != "Resumen"),
+            ("Inicio", "grid-1x2", "Home", "Index", controllerActual == "Home"),
             ("Menú semanal", "calendar-week", "Menu", "Index", controllerActual == "Menu"),
             ("Comandas", "receipt", "Comandas", "Index", esHistorialComandas),
             ("Sobrantes", "clock", "Servicio", "Index", controllerActual == "Servicio"),
@@ -27,7 +27,6 @@
             ("Stock", "box-seam", "Stock", "Index", controllerActual == "Stock"),
             ("Ingresos", "truck", "Ingresos", "Index", controllerActual == "Ingresos"),
             ("Equipo", "person-badge", "Responsables", "Index", controllerActual == "Responsables"),
-            ("Resumen", "bar-chart", "Home", "Resumen", accionActual == "Resumen"),
         ]
         :
         [

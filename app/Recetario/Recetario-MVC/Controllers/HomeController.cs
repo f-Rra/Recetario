@@ -10,13 +10,10 @@ namespace RecetarioMVC.Controllers;
 [Authorize]
 public class HomeController : Controller
 {
-    private readonly IDashboardService _dashboardService;
-
     private readonly IMenuDelDiaService _menuDelDia;
 
-    public HomeController(IDashboardService dashboardService, IMenuDelDiaService menuDelDia)
+    public HomeController(IMenuDelDiaService menuDelDia)
     {
-        _dashboardService = dashboardService;
         _menuDelDia = menuDelDia;
     }
 
@@ -32,10 +29,6 @@ public class HomeController : Controller
 
         return View(await _menuDelDia.ObtenerHoyAsync());
     }
-
-    /// <summary>Las tarjetas de stock, comandas y actividad, que antes eran el inicio.</summary>
-    [Authorize(Roles = DbSeeder.RolAdmin)]
-    public async Task<IActionResult> Resumen() => View(await _dashboardService.ObtenerResumenAsync());
 
     [AllowAnonymous]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

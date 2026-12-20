@@ -9,7 +9,7 @@ namespace RecetarioMVC.Tests;
 // del proyecto nuevo. Ahora los dos usan la misma página, con un texto para cada caso.
 public class PaginasDeErrorTests
 {
-    private static HomeController CrearControlador() => new(null!, null!)
+    private static HomeController CrearControlador() => new(null!)
     {
         ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }
     };

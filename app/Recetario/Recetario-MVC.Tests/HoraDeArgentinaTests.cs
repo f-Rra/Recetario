@@ -120,22 +120,4 @@ public class HoraDeArgentinaTests
         var movimiento = await context.MovimientosStock.SingleAsync(m => m.Observaciones == "Stock inicial");
         Assert.Equal(new DateTime(2026, 3, 10, 23, 30, 0), movimiento.Fecha);
     }
-
-    [Fact]
-    public async Task Resumen_CuentaLasPorcionesDelMesDeArgentinaAunqueEnUtcYaSeaElSiguiente()
-    {
-        // Es el último día de julio a las 23:30 en Argentina, pero en UTC ya son las 02:30 del
-        // 1 de agosto: una comanda del 31 de julio tiene que seguir contando en el mes
-        using var context = CrearContexto();
-        context.Comandas.Add(new Comanda
-        {
-            IdReceta = Noquis, Fecha = new DateOnly(2026, 7, 31), Porciones = 4, UsuarioId = "u1", IdPersona = 1
-        });
-        await context.SaveChangesAsync();
-        var servicio = new DashboardService(context, RelojDePrueba.EnArgentina(2026, 7, 31, 23, 30));
-
-        var resumen = await servicio.ObtenerResumenAsync();
-
-        Assert.Equal(4, resumen.PorcionesDelMes);
-    }
 }
