@@ -33,6 +33,15 @@ public class IngresoService : IIngresoService
             .OrderBy(i => i.Fecha).ThenBy(i => i.IdIngreso));
     }
 
+    public Task<List<IngresoItem>> ListarRecibidosHoyAsync()
+    {
+        var desde = _reloj.Hoy().ToDateTime(TimeOnly.MinValue);
+
+        return Proyectar(_context.Ingresos
+            .Where(i => i.FechaControl >= desde)
+            .OrderBy(i => i.FechaControl).ThenBy(i => i.IdIngreso));
+    }
+
     private static Task<List<IngresoItem>> Proyectar(IQueryable<Ingreso> ingresos) =>
         ingresos
             .Select(i => new IngresoItem
@@ -47,6 +56,7 @@ public class IngresoService : IIngresoService
                     .Select(d => new IngresoItemDetalle
                     {
                         IdIngresoDetalle = d.IdIngresoDetalle,
+                        IdIngrediente = d.IdIngrediente,
                         Ingrediente = d.Ingrediente.Descripcion,
                         CantidadEsperada = d.CantidadEsperada,
                         CantidadRecibida = d.CantidadRecibida,

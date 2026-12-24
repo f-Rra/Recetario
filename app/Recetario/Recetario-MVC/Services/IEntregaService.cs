@@ -9,7 +9,7 @@ namespace RecetarioMVC.Services;
 public interface IEntregaService
 {
 
-    /// <summary>Lo que la bodega tiene que entregar: las comandas pendientes y cuántas de hoy en adelante ya se entregaron.</summary>
+    /// <summary>Lo que la bodega tiene que entregar: las comandas pendientes y las ya entregadas de hoy en adelante.</summary>
     Task<BodegaViewModel> ObtenerPendientesAsync();
 
     /// <summary>

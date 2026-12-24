@@ -240,6 +240,8 @@ public class EntregaServiceTests
 
         Assert.Empty(bodega.Pendientes);
         Assert.Equal(1, bodega.YaEntregadas);
+        // Queda a la vista con lo que salió de cada ingrediente
+        Assert.Equal(1.5m, Assert.Single(bodega.Entregadas.Single().Ingredientes).Entregado);
     }
 
     [Fact]

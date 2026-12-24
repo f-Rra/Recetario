@@ -250,6 +250,20 @@ public class IngresoServiceTests
     }
 
     [Fact]
+    public async Task RecibidosHoy_MuestraLoControladoEnElDia()
+    {
+        using var context = CrearContexto();
+        var (id, lechuga, papas) = await CargarAsync(context);
+        Assert.Empty(await Servicio(context).ListarRecibidosHoyAsync());
+
+        await Servicio(context).RecibirAsync(id, "u1",
+            new Dictionary<int, decimal> { [lechuga] = 8m, [papas] = 0m });
+
+        var recibido = Assert.Single(await Servicio(context).ListarRecibidosHoyAsync());
+        Assert.Equal(new decimal?[] { 0m, 8m }, recibido.Detalles.Select(d => d.CantidadRecibida).Order());
+    }
+
+    [Fact]
     public async Task ParaRecibir_EstanLosDeHoyYLosAtrasados_NoLosQueVienen()
     {
         using var context = CrearContexto();

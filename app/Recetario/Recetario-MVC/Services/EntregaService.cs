@@ -21,8 +21,17 @@ public class EntregaService : IEntregaService
     {
         var hoy = _reloj.Hoy();
 
-        var pendientes = await _context.Comandas
-            .Where(c => c.Estado == EstadoComanda.Pendiente && !c.Borrador)
+        var pendientes = await Proyectar(_context.Comandas
+            .Where(c => c.Estado == EstadoComanda.Pendiente && !c.Borrador));
+
+        var entregadas = await Proyectar(_context.Comandas
+            .Where(c => c.Estado == EstadoComanda.Entregada && c.Fecha >= hoy));
+
+        return new BodegaViewModel { Pendientes = pendientes, Entregadas = entregadas };
+    }
+
+    private static Task<List<ComandaPorEntregar>> Proyectar(IQueryable<Comanda> comandas) =>
+        comandas
             .OrderBy(c => c.Fecha).ThenBy(c => c.IdComanda)
             .Select(c => new ComandaPorEntregar
             {
@@ -42,16 +51,11 @@ public class EntregaService : IEntregaService
                         Unidad = i.Unidad.Abreviatura,
                         Deposito = i.Ingrediente.Deposito,
                         Stock = i.Ingrediente.StockActual,
-                        TamanoEnvase = i.Ingrediente.TamanoEnvase
+                        TamanoEnvase = i.Ingrediente.TamanoEnvase,
+                        Entregado = i.CantidadEntregada
                     }).ToList()
             })
             .ToListAsync();
-
-        var yaEntregadas = await _context.Comandas
-            .CountAsync(c => c.Estado == EstadoComanda.Entregada && c.Fecha >= hoy);
-
-        return new BodegaViewModel { Pendientes = pendientes, YaEntregadas = yaEntregadas };
-    }
 
     public async Task<ResultadoEntrega> EntregarAsync(
         int idComanda, string usuarioId, IReadOnlyDictionary<int, decimal>? entregado = null)

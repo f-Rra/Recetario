@@ -11,6 +11,9 @@ public interface IIngresoService
     /// <summary>Los que falta controlar, de hoy y de antes: lo que la bodega tiene que recibir.</summary>
     Task<List<IngresoItem>> ListarPorRecibirAsync();
 
+    /// <summary>Los que se controlaron hoy, para que la bodega vea lo que ya recibió.</summary>
+    Task<List<IngresoItem>> ListarRecibidosHoyAsync();
+
     /// <summary>
     /// Registra lo que llegó de cada renglón (por IdIngresoDetalle) y lo suma al stock.
     /// Hay que informar todos; cero es que no vino.

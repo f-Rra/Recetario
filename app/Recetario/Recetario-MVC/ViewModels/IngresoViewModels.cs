@@ -71,6 +71,7 @@ public class IngresoItemDetalle
 {
     public string Ingrediente { get; set; } = string.Empty;
     public int IdIngresoDetalle { get; set; }
+    public int IdIngrediente { get; set; }
     public decimal CantidadEsperada { get; set; }
     public decimal? CantidadRecibida { get; set; }
     public string Unidad { get; set; } = string.Empty;
