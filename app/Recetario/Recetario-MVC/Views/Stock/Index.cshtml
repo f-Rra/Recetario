@@ -24,6 +24,14 @@
         </h1>
 
         <div class="stk-acciones">
+            @if (User.IsInRole(RecetarioMVC.Data.DbSeeder.RolAdmin))
+            {
+                <a asp-controller="Ingresos" asp-action="Index" class="stk-accion">
+                    <span class="stk-icono"><i class="bi bi-truck"></i></span>
+                    <span><b>Ingresos</b><small>La mercadería que llega</small></span>
+                    <i class="bi bi-chevron-right stk-ir"></i>
+                </a>
+            }
             <a asp-action="Historial" class="stk-accion">
                 <span class="stk-icono"><i class="bi bi-arrow-left-right"></i></span>
                 <span><b>Movimientos</b><small>Entradas, salidas y ajustes</small></span>
