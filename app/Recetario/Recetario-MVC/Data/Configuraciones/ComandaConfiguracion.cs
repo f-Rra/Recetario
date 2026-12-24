@@ -17,6 +17,9 @@ public class ComandaConfiguracion : IEntityTypeConfiguration<Comanda>
         });
         builder.HasKey(c => c.IdComanda);
 
+        // Las que se sacaron del día no existen para el resto del sistema
+        builder.HasQueryFilter(c => !c.Quitada);
+
         // El listado de comandas y el tablero filtran por rango de fechas y ordenan de la
         // más nueva a la más vieja: sin este índice, cada consulta recorre la tabla entera
         builder.HasIndex(c => c.Fecha);

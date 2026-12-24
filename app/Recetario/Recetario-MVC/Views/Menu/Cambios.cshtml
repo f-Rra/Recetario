@@ -1,4 +1,4 @@
-﻿@model MenuCambiosViewModel
+@model MenuCambiosViewModel
 @{
     ViewData["Title"] = "Cambios de la semana";
     ViewData["SinTitulo"] = true;
@@ -35,7 +35,7 @@ else
             {
                 <li class="mb-1">
                     <span class="text-muted">@NombreFila.De(cambio.Fila):</span>
-                    @cambio.Anterior <i class="bi bi-arrow-right mx-1"></i> <strong>@cambio.Nueva</strong>
+                    @cambio.Anterior <i class="bi bi-arrow-right mx-1"></i> <strong>@(cambio.Nueva ?? "se sacó del menú")</strong>
                     @if (cambio.Motivo is not null)
                     {
                         <span class="text-muted">· @cambio.Motivo</span>

@@ -204,7 +204,7 @@ public class MenuService : IMenuService
             .OrderBy(c => c.Fecha).ThenBy(c => c.Fila).ThenBy(c => c.Registrado)
             .Select(c => new MenuCambioItem
             {
-                Fecha = c.Fecha, Fila = c.Fila, Anterior = c.RecetaAnterior.Nombre, Nueva = c.RecetaNueva.Nombre,
+                Fecha = c.Fecha, Fila = c.Fila, Anterior = c.RecetaAnterior.Nombre, Nueva = c.RecetaNueva == null ? null : c.RecetaNueva.Nombre,
                 Motivo = c.Motivo, Registrado = c.Registrado, Usuario = c.Usuario.UserName!
             })
             .ToListAsync();

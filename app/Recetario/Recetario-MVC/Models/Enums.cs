@@ -18,7 +18,8 @@ public enum TipoModificacion
 {
     Sustitucion = 1,
     Adicion = 2,
-    Eliminacion = 3
+    Eliminacion = 3,
+    CambioDeCantidad = 4
 }
 
 /// <summary>

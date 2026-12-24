@@ -118,7 +118,7 @@ public class PersonaService : IPersonaService
         if (persona is null)
             return "El responsable no existe.";
 
-        var comandas = await _context.Comandas.CountAsync(c => c.IdPersona == id);
+        var comandas = await _context.Comandas.IgnoreQueryFilters().CountAsync(c => c.IdPersona == id);
         if (comandas > 0)
             return $"No se puede eliminar: figura como responsable en {comandas} comanda(s).";
 

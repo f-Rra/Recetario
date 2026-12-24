@@ -76,6 +76,8 @@ public class ModificacionItem
             $"Sustituir {IngredienteOriginal} por {IngredienteReemplazo} ({Medida})",
         TipoModificacion.Adicion =>
             $"Agregar {IngredienteReemplazo} ({Medida})",
+        TipoModificacion.CambioDeCantidad =>
+            $"Cambiar la cantidad de {IngredienteOriginal} a {Medida}",
         _ =>
             $"Quitar {IngredienteOriginal} ({Medida})"
     };
@@ -85,6 +87,7 @@ public class ModificacionItem
     {
         TipoModificacion.Sustitucion => $"{IngredienteOriginal} → {IngredienteReemplazo}",
         TipoModificacion.Adicion => $"Agregar {IngredienteReemplazo}",
+        TipoModificacion.CambioDeCantidad => $"{IngredienteOriginal}: {Medida}",
         _ => $"Quitar {IngredienteOriginal}"
     };
 

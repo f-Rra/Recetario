@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using RecetarioMVC.Helpers;
 using RecetarioMVC.Models;
 
@@ -79,7 +79,7 @@ public class MenuCambioItem
     public DateOnly Fecha { get; set; }
     public FilaMenu Fila { get; set; }
     public string Anterior { get; set; } = string.Empty;
-    public string Nueva { get; set; } = string.Empty;
+    public string? Nueva { get; set; }
     public string? Motivo { get; set; }
     public DateTime Registrado { get; set; }
     public string Usuario { get; set; } = string.Empty;

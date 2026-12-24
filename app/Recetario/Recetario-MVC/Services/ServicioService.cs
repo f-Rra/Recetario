@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RecetarioMVC.Data;
 using RecetarioMVC.Helpers;
 using RecetarioMVC.ViewModels;
@@ -19,7 +19,7 @@ public class ServicioService : IServicioService
     public async Task<ServicioDiaViewModel> ObtenerDiaAsync(DateOnly fecha)
     {
         var comandas = await _context.Comandas
-            .Where(c => c.Fecha == fecha)
+            .Where(c => c.Fecha == fecha && !c.Borrador)
             .OrderBy(c => c.Receta.Clasificacion.Nombre).ThenBy(c => c.Receta.Nombre).ThenBy(c => c.IdComanda)
             .Select(c => new ServicioComandaItem
             {

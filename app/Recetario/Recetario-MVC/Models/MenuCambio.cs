@@ -1,4 +1,4 @@
-﻿namespace RecetarioMVC.Models;
+namespace RecetarioMVC.Models;
 
 /// <summary>
 /// Un plato del menú que se sustituyó por otro (porque no llegó la mercadería, por ejemplo). Queda
@@ -12,12 +12,13 @@ public class MenuCambio
     public DateOnly Fecha { get; set; }
     public FilaMenu Fila { get; set; }
     public int IdRecetaAnterior { get; set; }
-    public int IdRecetaNueva { get; set; }
+    public int? IdRecetaNueva { get; set; }
     public string? Motivo { get; set; }
     public DateTime Registrado { get; set; }
     public string UsuarioId { get; set; } = string.Empty;
 
     public Receta RecetaAnterior { get; set; } = null!;
-    public Receta RecetaNueva { get; set; } = null!;
+    /// <summary>Null si el plato se sacó sin poner otro.</summary>
+    public Receta? RecetaNueva { get; set; }
     public ApplicationUser Usuario { get; set; } = null!;
 }

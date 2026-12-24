@@ -194,7 +194,7 @@ public class RecetaService : IRecetaService
         if (receta is null)
             return "La receta no existe.";
 
-        if (await _context.Comandas.AnyAsync(c => c.IdReceta == id))
+        if (await _context.Comandas.IgnoreQueryFilters().AnyAsync(c => c.IdReceta == id))
             return "No se puede eliminar: tiene comandas históricas. Podés desactivarla para sacarla de circulación.";
 
         // Ingredientes y procedimientos se borran en cascada

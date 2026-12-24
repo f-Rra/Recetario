@@ -83,7 +83,7 @@ public class EntregaService : IEntregaService
         var hoy = _reloj.Hoy();
 
         var pendientes = await _context.Comandas
-            .Where(c => c.Estado == EstadoComanda.Pendiente)
+            .Where(c => c.Estado == EstadoComanda.Pendiente && !c.Borrador)
             .OrderBy(c => c.Fecha).ThenBy(c => c.IdComanda)
             .Select(c => new ComandaPorEntregar
             {

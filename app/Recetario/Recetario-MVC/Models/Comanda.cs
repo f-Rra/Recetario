@@ -19,6 +19,20 @@ public class Comanda
     /// </summary>
     public int? PorcionesSobrantes { get; set; }
 
+    /// <summary>
+    /// Armada desde el menú pero todavía sin imprimir: la bodega no la ve ni cuenta en el historial.
+    /// </summary>
+    public bool Borrador { get; set; }
+
+    /// <summary>Se modificó después de imprimirse: hay que volver a entregar la hoja de su sector.</summary>
+    public bool Cambiada { get; set; }
+
+    /// <summary>Se sacó del día. La fila se conserva para que no vuelva a armarse sola desde el menú.</summary>
+    public bool Quitada { get; set; }
+
+    /// <summary>La sumó la cocina a mano: no depende de que la receta esté en el menú.</summary>
+    public bool Agregada { get; set; }
+
     public Receta Receta { get; set; } = null!;
     public ApplicationUser Usuario { get; set; } = null!;
     public Persona Persona { get; set; } = null!;

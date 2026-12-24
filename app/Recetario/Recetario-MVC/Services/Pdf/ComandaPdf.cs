@@ -13,7 +13,9 @@ namespace RecetarioMVC.Services.Pdf;
 /// </summary>
 public static class ComandaPdf
 {
-    public static byte[] Generar(ComandaPdfViewModel comanda)
+    public static byte[] Generar(ComandaPdfViewModel comanda) => Documento(comanda).GeneratePdf();
+
+    public static IDocument Documento(ComandaPdfViewModel comanda)
     {
         return Document.Create(doc =>
         {
@@ -32,7 +34,7 @@ public static class ComandaPdf
                     pagina.Content().PaddingVertical(16).Element(e => Contenido(e, seccion));
                 });
             }
-        }).GeneratePdf();
+        });
     }
 
     private static void Contenido(IContainer contenedor, SeccionComandaPdf seccion)

@@ -38,7 +38,12 @@ public interface IComandaService
     /// Registra el pedido completo, pendiente de entrega: una comanda por receta con sus
     /// ingredientes y modificaciones, y devuelve el PDF. No toca el stock: baja al entregar.
     /// </summary>
-    Task<ResultadoGeneracion> GenerarAsync(CarritoComanda carrito, string usuarioId);
+    Task<ResultadoGeneracion> GenerarAsync(CarritoComanda carrito, string usuarioId, bool borrador = false);
+
+    /// <summary>
+    /// Vuelve a calcular ingredientes, modificaciones y pasos de una comanda para esas porciones.
+    /// </summary>
+    Task RehacerAsync(Comanda comanda, int porciones, List<ModificacionCarrito> modificaciones);
 
     Task<List<Clasificacion>> ListarClasificacionesAsync();
     Task<List<Ingrediente>> ListarIngredientesAsync();

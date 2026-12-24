@@ -240,7 +240,7 @@ public class ComandaService : IComandaService
 
     // ================= Generación =================
 
-    public async Task<ResultadoGeneracion> GenerarAsync(CarritoComanda carrito, string usuarioId)
+    public async Task<ResultadoGeneracion> GenerarAsync(CarritoComanda carrito, string usuarioId, bool borrador = false)
     {
         var resultado = new ResultadoGeneracion();
 
@@ -278,7 +278,7 @@ public class ComandaService : IComandaService
 
         // No se mira el stock: la comanda queda pendiente y el stock se controla y se
         // descuenta cuando se entrega la mercadería (ver EntregaService)
-        await GenerarEnTransaccionAsync(carrito, fecha, usuarioId, responsables, ingredientesPorReceta, resultado);
+        await GenerarEnTransaccionAsync(carrito, fecha, usuarioId, borrador, responsables, ingredientesPorReceta, resultado);
 
         if (resultado.Ok)
             await CompletarSeccionesAsync(resultado.Secciones, carrito);
@@ -293,6 +293,7 @@ public class ComandaService : IComandaService
         CarritoComanda carrito,
         DateOnly fecha,
         string usuarioId,
+        bool borrador,
         Dictionary<int, Persona> responsables,
         Dictionary<int, List<IngredienteEfectivo>> ingredientesPorReceta,
         ResultadoGeneracion resultado)
@@ -325,6 +326,7 @@ public class ComandaService : IComandaService
                     Fecha = fecha,
                     Porciones = item.PorcionesDe!.Value,
                     UsuarioId = usuarioId,
+                    Borrador = borrador,
                     IdPersona = responsables[item.IdReceta].IdPersona
                 };
                 _context.Comandas.Add(comanda);
@@ -539,6 +541,14 @@ public class ComandaService : IComandaService
                     continue;
                 }
 
+                if (mod.Tipo == TipoModificacion.CambioDeCantidad)
+                {
+                    efectivos.Add(new IngredienteEfectivo(
+                        ing.IdIngrediente, ing.Nombre,
+                        RedondeoCocina.Redondear(mod.Cantidad ?? cantidad, ing.Unidad), ing.IdUnidad, ing.Unidad));
+                    continue;
+                }
+
                 // Eliminación: el ingrediente no se usa ni se descuenta.
                 // Sustitución: en su lugar entra el reemplazo con la misma cantidad,
                 // convertida si se mide en otra unidad de la misma familia.
@@ -578,6 +588,51 @@ public class ComandaService : IComandaService
         }
 
         return resultado;
+    }
+
+    public async Task RehacerAsync(Comanda comanda, int porciones, List<ModificacionCarrito> modificaciones)
+    {
+        // La receta puede estar dada de baja: la comanda ya la tiene y se sigue cocinando
+        var receta = await _context.Recetas
+            .Where(r => r.IdReceta == comanda.IdReceta)
+            .Select(r => new { r.PorcionesBase })
+            .FirstAsync();
+
+        var item = new CarritoItem
+        {
+            IdReceta = comanda.IdReceta,
+            PorcionesBase = receta.PorcionesBase,
+            Porciones = porciones,
+            Modificaciones = modificaciones
+        };
+        var efectivos = (await CalcularEfectivosPorRecetaAsync(new CarritoComanda { Items = [item] }))[comanda.IdReceta];
+
+        var id = comanda.IdComanda;
+        _context.IngredientesComanda.RemoveRange(
+            await _context.IngredientesComanda.Where(i => i.IdComanda == id).ToListAsync());
+        _context.Modificaciones.RemoveRange(
+            await _context.Modificaciones.Where(m => m.IdComanda == id).ToListAsync());
+        _context.PasosComanda.RemoveRange(
+            await _context.PasosComanda.Where(p => p.IdComanda == id).ToListAsync());
+
+        comanda.Porciones = porciones;
+
+        foreach (var ing in efectivos)
+            _context.IngredientesComanda.Add(new IngredienteComanda
+            {
+                IdComanda = id, IdIngrediente = ing.IdIngrediente, Cantidad = ing.Cantidad, IdUnidad = ing.IdUnidad
+            });
+
+        await PersistirModificacionesAsync(id, item, porciones);
+
+        var pasos = await _context.Procedimientos
+            .Where(p => p.IdReceta == comanda.IdReceta)
+            .OrderBy(p => p.NroPaso)
+            .ToListAsync();
+        foreach (var paso in pasos)
+            _context.PasosComanda.Add(new PasoComanda { IdComanda = id, NroPaso = paso.NroPaso, Descripcion = paso.Descripcion });
+
+        await _context.SaveChangesAsync();
     }
 
     public async Task CompletarPorcionesAsync(CarritoComanda carrito, DateOnly fecha)

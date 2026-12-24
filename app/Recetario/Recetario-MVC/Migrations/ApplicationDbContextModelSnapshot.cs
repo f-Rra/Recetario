@@ -275,6 +275,15 @@ namespace RecetarioMVC.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdComanda"));
 
+                    b.Property<bool>("Agregada")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Borrador")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Cambiada")
+                        .HasColumnType("bit");
+
                     b.Property<int>("Estado")
                         .IsConcurrencyToken()
                         .HasColumnType("int");
@@ -293,6 +302,9 @@ namespace RecetarioMVC.Migrations
 
                     b.Property<int?>("PorcionesSobrantes")
                         .HasColumnType("int");
+
+                    b.Property<bool>("Quitada")
+                        .HasColumnType("bit");
 
                     b.Property<string>("UsuarioId")
                         .IsRequired()
@@ -586,7 +598,7 @@ namespace RecetarioMVC.Migrations
                     b.Property<int>("IdRecetaAnterior")
                         .HasColumnType("int");
 
-                    b.Property<int>("IdRecetaNueva")
+                    b.Property<int?>("IdRecetaNueva")
                         .HasColumnType("int");
 
                     b.Property<string>("Motivo")
@@ -1187,8 +1199,7 @@ namespace RecetarioMVC.Migrations
                     b.HasOne("RecetarioMVC.Models.Receta", "RecetaNueva")
                         .WithMany()
                         .HasForeignKey("IdRecetaNueva")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("RecetarioMVC.Models.ApplicationUser", "Usuario")
                         .WithMany()

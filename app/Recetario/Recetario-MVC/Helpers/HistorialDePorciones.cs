@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RecetarioMVC.Data;
 using RecetarioMVC.ViewModels;
 
@@ -35,7 +35,7 @@ public static class HistorialDePorciones
     {
         var desde = fecha.AddDays(-DiasQueSeMiran);
         var comandas = await context.Comandas
-            .Where(c => recetas.Contains(c.IdReceta) && c.Fecha < fecha && c.Fecha >= desde)
+            .Where(c => recetas.Contains(c.IdReceta) && c.Fecha < fecha && c.Fecha >= desde && !c.Borrador)
             .Select(c => new { c.IdReceta, c.Fecha, c.Porciones, c.PorcionesSobrantes })
             .ToListAsync();
 
