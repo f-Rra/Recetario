@@ -1,0 +1,12 @@
+@model (string Titulo, string Resumen, bool Hoja)
+
+<div class="bdg-titulo">
+    <div>
+        <h1 id="bdgTitulo">@Model.Titulo</h1>
+        <span>@Model.Resumen</span>
+    </div>
+    @if (Model.Hoja)
+    {
+        <a class="bdg-hoja" asp-controller="Bodega" asp-action="Hoja"><i class="bi bi-printer"></i> Hoja</a>
+    }
+</div>

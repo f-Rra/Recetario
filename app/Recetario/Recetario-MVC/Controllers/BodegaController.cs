@@ -30,7 +30,11 @@ public class BodegaController : Controller
         _userManager = userManager;
     }
 
-    public async Task<IActionResult> Index() => View(await _entregas.ObtenerPendientesAsync());
+    public async Task<IActionResult> Index(int? id)
+    {
+        ViewData["Abierto"] = id;
+        return View(await _entregas.ObtenerPendientesAsync());
+    }
 
     /// <summary>Lo pendiente en una hoja para imprimir, por si el celular no está a mano.</summary>
     public async Task<IActionResult> Hoja()
@@ -48,7 +52,14 @@ public class BodegaController : Controller
         return File(pdf, "application/pdf", $"bodega-{ahora:yyyyMMdd-HHmm}.pdf");
     }
 
-    public async Task<IActionResult> Recepcion() => View(await _ingresos.ListarPorRecibirAsync());
+    public async Task<IActionResult> Recepcion(int? id)
+    {
+        ViewData["Abierto"] = id;
+        ViewData["Hoy"] = _reloj.Hoy();
+
+        var pendientes = await _ingresos.ListarPorRecibirAsync();
+        return View(pendientes.Concat(await _ingresos.ListarRecibidosHoyAsync()).ToList());
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -57,17 +68,19 @@ public class BodegaController : Controller
         if (!ModelState.IsValid)
         {
             TempData["Error"] = "Revisá las cantidades: usá coma para los decimales (1,5).";
-            return RedirectToAction(nameof(Recepcion));
+            return RedirectToAction(nameof(Recepcion), new { id });
         }
 
         var error = await _ingresos.RecibirAsync(id, _userManager.GetUserId(User)!, recibido);
 
         if (error is null)
+        {
             TempData["Exito"] = "Mercadería ingresada al stock.";
-        else
-            TempData["Error"] = error;
+            return RedirectToAction(nameof(Recepcion));
+        }
 
-        return RedirectToAction(nameof(Recepcion));
+        TempData["Error"] = error;
+        return RedirectToAction(nameof(Recepcion), new { id });
     }
 
     [HttpPost]
@@ -77,7 +90,7 @@ public class BodegaController : Controller
         if (!ModelState.IsValid)
         {
             TempData["Error"] = "Revisá las cantidades: usá coma para los decimales (1,5).";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index), new { id });
         }
 
         var resultado = await _entregas.EntregarAsync(id, _userManager.GetUserId(User)!, entregado);
@@ -90,6 +103,7 @@ public class BodegaController : Controller
         else
             TempData["Exito"] = "Entrega registrada.";
 
-        return RedirectToAction(nameof(Index));
+        // Si no se pudo, vuelve a la misma receta; si salió bien, abre la que sigue
+        return RedirectToAction(nameof(Index), new { id = TempData.Peek("Error") is null ? (int?)null : id });
     }
 }

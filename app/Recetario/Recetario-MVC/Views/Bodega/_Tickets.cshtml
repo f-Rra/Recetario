@@ -1,0 +1,92 @@
+@using RecetarioMVC.Helpers
+@model List<TicketBodega>
+@{
+    // Entregar y Recibir son la misma pantalla: un ticket abierto y los demás como renglones
+    var recibe = ViewContext.RouteData.Values["action"]?.ToString() == "Recepcion";
+    var accion = recibe ? "Recibir" : "Entregar";
+    var campo = recibe ? "recibido" : "entregado";
+    var cerrada = recibe ? "Recibido" : "Entregada";
+    var abierto = Model.FirstOrDefault(t => t.Id == ViewData["Abierto"] as int?)
+        ?? Model.FirstOrDefault(t => !t.Cerrado);
+}
+
+@foreach (var t in Model)
+{
+    <form asp-controller="Bodega" asp-action="@accion" asp-route-id="@t.Id" method="post" class="bdg-ticket"
+          data-ticket="@t.Id" data-tipo="@accion" data-fecha="@t.Fecha.ToString("dddd d")" hidden="@(t != abierto)">
+        <header>
+            <h2>@t.Titulo</h2>
+            <small>@t.Sector@(t.Atrasado ? " · atrasado" : "")</small>
+        </header>
+        <ul>
+            @foreach (var l in t.Lineas)
+            {
+                var cantidad = l.Cantidad.ToString("0.####");
+                <li data-pedido="@cantidad" data-ingrediente="@l.IdIngrediente" data-unidad="@l.Unidad"
+                    data-stock="@l.Stock?.ToString("0.####")" data-nota="@l.Nota">
+                    <input type="checkbox" class="bdg-tk" aria-label="@l.Nombre" checked="@(t.Cerrado && l.Cantidad > 0)" disabled="@t.Cerrado" />
+                    <span class="bdg-nombre">@l.Nombre<small></small></span>
+                    <span class="bdg-q">
+                        @if (t.Cerrado)
+                        {
+                            <b>@cantidad</b>
+                        }
+                        else
+                        {
+                            <input type="text" inputmode="decimal" name="@(campo)[@l.Id]" value="@cantidad" aria-label="Cantidad de @l.Nombre" />
+                        }
+                        <em>@l.Unidad</em>
+                    </span>
+                </li>
+            }
+        </ul>
+        <footer>
+            @if (t.Cerrado)
+            {
+                <strong>@cerrada · @t.Lineas.Count(l => l.Cantidad > 0) de @t.Lineas.Count</strong>
+            }
+            else
+            {
+                <p hidden>No alcanza el stock: bajá la cantidad o destildá.</p>
+                <button type="button" class="bdg-boton" disabled data-texto="@(recibe ? "Confirmar lo recibido" : "Entregar")">
+                    @(recibe ? "Confirmar lo recibido" : "Entregar")
+                </button>
+            }
+        </footer>
+    </form>
+}
+
+<div class="bdg-otras">
+    @foreach (var t in Model)
+    {
+        <button type="button" class="bdg-otra @(t.Cerrado ? "cerrada" : "") @(t.Atrasado ? "atrasada" : "")"
+                data-abrir="@t.Id" hidden="@(t == abierto)">
+            <b>@t.Titulo</b>
+            <span>
+                @if (t.Cerrado)
+                {
+                    @cerrada
+                }
+                else if (t.Atrasado)
+                {
+                    @($"{t.Fecha:dddd d} · atrasado")
+                }
+                else
+                {
+                    <i>0 de @t.Lineas.Count</i>
+                }
+            </span>
+        </button>
+    }
+</div>
+
+<div class="bdg-velo" id="bdgVelo" hidden>
+    <div class="bdg-hojita" role="dialog" aria-modal="true" aria-labelledby="bdgConfirmaTitulo">
+        <h3 id="bdgConfirmaTitulo" data-verbo="@(recibe ? "Confirmar" : "Entregar")"></h3>
+        <p data-texto="@(recibe ? "Lo marcado entra al stock." : "Lo marcado se descuenta del stock.")"
+           data-faltan="@(recibe ? "Esto queda como que no llegó:" : "Esto queda sin entregar:")"></p>
+        <ul></ul>
+        <button type="button" class="bdg-boton" data-si>Confirmar</button>
+        <button type="button" class="bdg-volver" data-no>Volver</button>
+    </div>
+</div>

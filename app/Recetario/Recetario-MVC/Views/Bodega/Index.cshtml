@@ -1,76 +1,38 @@
 @using RecetarioMVC.Helpers
-@using RecetarioMVC.Models
 @model RecetarioMVC.ViewModels.BodegaViewModel
 @{
     Layout = "_LayoutBodega";
     ViewData["Title"] = "Entregas";
+
+    TicketBodega Ticket(ComandaPorEntregar c, bool cerrada) => new(
+        c.IdComanda, c.Receta, $"{c.Sector} · {c.Porciones} porciones", c.Fecha, cerrada, false,
+        c.Ingredientes.Select(i => new LineaBodega(
+            i.IdIngredienteComanda, i.IdIngrediente, i.Ingrediente, i.Unidad,
+            cerrada ? i.Entregado ?? i.Cantidad : i.Sugerida,
+            cerrada ? null : i.Stock,
+            i.Sugerida == i.Cantidad ? null
+                : $"Pide {FormatoCantidad.Formatear(i.Cantidad, i.Unidad)} · envase de {FormatoCantidad.Formatear(i.TamanoEnvase!.Value, i.Unidad)}")).ToList());
+
+    var tickets = Model.Pendientes.Select(c => Ticket(c, false))
+        .Concat(Model.Entregadas.Select(c => Ticket(c, true))).ToList();
+    var faltan = Model.Pendientes.Count;
+    var primera = tickets.FirstOrDefault(t => t.Id == ViewData["Abierto"] as int?) ?? tickets.FirstOrDefault(t => !t.Cerrado);
+    var titulo = primera is null ? "Para entregar" : primera.Fecha.ToString("dddd d");
 }
 
-<div class="bdg-resumen">
-    <h1>Para entregar</h1>
-    <span>@Model.Pendientes.Count pendientes · @Model.YaEntregadas ya entregadas</span>
-    @if (Model.Pendientes.Count > 0)
-    {
-        <a asp-action="Hoja" class="btn btn-outline-primary btn-sm rounded-pill px-3 mt-2">
-            <i class="bi bi-printer"></i> Hoja para imprimir
-        </a>
-    }
-</div>
+<partial name="_Titulo" model='(titulo, faltan == 0 ? (tickets.Count == 0 ? "Nada por entregar" : "Todo entregado") : faltan == 1 ? "1 receta por entregar" : $"{faltan} recetas por entregar", faltan > 0)' />
 
-@if (Model.Pendientes.Count == 0)
+@if (tickets.Count == 0)
 {
     <div class="bdg-vacio">
         <i class="bi bi-check2-circle"></i>
         <p>No hay comandas esperando mercadería.</p>
-        <a asp-action="Index" class="btn btn-outline-primary rounded-pill px-4">Actualizar</a>
+        <a asp-action="Index" class="bdg-hoja">Actualizar</a>
     </div>
 }
 
-@foreach (var comanda in Model.Pendientes)
-{
-    @* Cada ingrediente trae lo pedido; destildarlo es "no se entregó" y deja la cantidad en cero.
-       Se puede corregir la cantidad si la bodega entregó otra (un envase de más) *@
-    <form asp-action="Entregar" asp-route-id="@comanda.IdComanda" method="post" class="bdg-comanda">
-        <div class="bdg-comanda-cab">
-            <strong>@comanda.Receta</strong>
-            <span>@comanda.Fecha.ToString("dddd d/M") · @comanda.Sector · @comanda.Porciones porciones · #@comanda.IdComanda</span>
-        </div>
-
-        @foreach (var ing in comanda.Ingredientes)
-        {
-            <div class="bdg-ing @(ing.Alcanza ? "" : "sin-stock")">
-                <label class="bdg-tilde">
-                    <input type="checkbox" checked data-pedido="@ing.Sugerida.ToString("0.####")" />
-                    <span>
-                        @ing.Ingrediente
-                        <small>
-                            @(ing.Deposito == Deposito.Camara ? "Cámara" : "Bodega")
-                            @if (ing.Sugerida != ing.Cantidad)
-                            {
-                                <span> · pide @FormatoCantidad.Formatear(ing.Cantidad, ing.Unidad), envase cerrado</span>
-                            }
-                            @if (!ing.Alcanza)
-                            {
-                                <b> · stock @FormatoCantidad.Formatear(ing.Stock, ing.Unidad)</b>
-                            }
-                        </small>
-                    </span>
-                </label>
-                <span class="bdg-cant">
-                    <input type="text" inputmode="decimal" name="entregado[@ing.IdIngredienteComanda]"
-                           value="@ing.Sugerida.ToString("0.####")"
-                           aria-label="Entregado de @ing.Ingrediente" />
-                    <small>@ing.Unidad</small>
-                </span>
-            </div>
-        }
-
-        <button type="submit" class="btn btn-primary bdg-boton">
-            <i class="bi bi-check2-all"></i> Entregada
-        </button>
-    </form>
-}
+<partial name="_Tickets" model="tickets" />
 
 @section Scripts {
-    <partial name="_Tildes" />
+    <script src="~/js/bodega.js" asp-append-version="true"></script>
 }
