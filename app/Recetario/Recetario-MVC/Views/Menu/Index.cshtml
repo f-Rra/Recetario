@@ -84,13 +84,11 @@
                     {
                         <div class="@(dia.Fecha == elegido ? "elegido" : "")" data-dia="@dia.Fecha.ToString("yyyy-MM-dd")">
                             <button type="button" class="sem-dia">@Dia(dia.Fecha)</button>
-                            @* Del día de hoy en adelante, con lo que haya cargado: pasa a la comandera *@
+                            @* Del día de hoy en adelante, con lo que haya cargado: abre sus comandas *@
                             @if (dia.Fecha >= hoy && dia.Platos.Count > 0)
                             {
-                                <form asp-action="ArmarComanda" method="post">
-                                    <input type="hidden" name="fecha" value="@dia.Fecha.ToString("yyyy-MM-dd")" />
-                                    <button type="submit" class="sem-armar" title="Armar la comanda del @Dia(dia.Fecha)" aria-label="Armar la comanda del @Dia(dia.Fecha)"><i class="bi bi-clipboard-plus"></i></button>
-                                </form>
+                                <a class="sem-armar" asp-controller="Comandas" asp-action="Index" asp-route-fecha="@dia.Fecha.ToString("yyyy-MM-dd")"
+                                   title="Comandas del @Dia(dia.Fecha)" aria-label="Comandas del @Dia(dia.Fecha)"><i class="bi bi-clipboard-plus"></i></a>
                             }
                         </div>
                     }

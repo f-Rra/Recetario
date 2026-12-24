@@ -8,11 +8,6 @@ namespace RecetarioMVC.Services;
 /// </summary>
 public interface IEntregaService
 {
-    /// <summary>
-    /// Anula una comanda que todavía no se entregó (se armó mal y se vuelve a hacer). No toca el
-    /// stock, porque nunca bajó.
-    /// </summary>
-    Task<ResultadoEntrega> AnularAsync(int idComanda);
 
     /// <summary>Lo que la bodega tiene que entregar: las comandas pendientes y cuántas de hoy en adelante ya se entregaron.</summary>
     Task<BodegaViewModel> ObtenerPendientesAsync();

@@ -200,4 +200,35 @@ public class ComandaDiaServiceTests
         Assert.NotNull(await servicio.AgregarAsync(Ayer, Pollo, "u1"));
         Assert.NotNull((await servicio.ImprimirAsync(Ayer, false, "x")).Error);
     }
+
+    [Fact]
+    public async Task ElDiaArrancaConLasPorcionesDeLaUltimaVezYSinLasRecetasDadasDeBaja()
+    {
+        var (context, servicio, _) = Crear();
+        context.Comandas.Add(new Comanda { IdReceta = Carne, Fecha = Manana.AddDays(-7), Porciones = 250, UsuarioId = "u1", IdPersona = 1 });
+        context.Recetas.Find(Flan)!.Activo = false;
+        context.SaveChanges();
+
+        var dia = await servicio.ObtenerAsync(Manana, "u1");
+
+        Assert.Equal(250, Unica(dia, Carne).Porciones);
+        Assert.Single(dia.Sectores.SelectMany(s => s.Recetas));
+    }
+
+    [Fact]
+    public async Task AgregarYCambiarElResponsable()
+    {
+        var (context, servicio, _) = Crear();
+        context.Personas.Add(new Persona { IdPersona = 2, Nombre = "Marcos", Apellido = "Díaz" });
+        context.SaveChanges();
+        await servicio.ObtenerAsync(Manana, "u1");
+
+        Assert.Null(await servicio.AgregarAsync(Manana, Pollo, "u1"));
+        Assert.NotNull(await servicio.AgregarAsync(Manana, Pollo, "u1"));
+        var pollo = Unica(await servicio.ObtenerAsync(Manana, "u1"), Pollo);
+        Assert.Null(await servicio.CambiarResponsableAsync(pollo.IdComanda, 2));
+        Assert.NotNull(await servicio.CambiarResponsableAsync(pollo.IdComanda, 99));
+
+        Assert.Equal("Marcos Díaz", Unica(await servicio.ObtenerAsync(Manana, "u1"), Pollo).Responsable);
+    }
 }

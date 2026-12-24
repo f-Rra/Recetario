@@ -272,43 +272,6 @@ public class EntregaServiceTests
     }
 
     [Fact]
-    public async Task Anular_UnaPendiente_LaBorraConSusIngredientesSinTocarElStock()
-    {
-        using var context = CrearContexto();
-        var id = await ComandaAsync(context);
-
-        var resultado = await Servicio(context).AnularAsync(id);
-
-        Assert.True(resultado.Ok);
-        Assert.Empty(context.Comandas);
-        Assert.Empty(context.IngredientesComanda);
-        Assert.Empty(context.MovimientosStock);
-        Assert.Equal(10m, (await context.Ingredientes.FindAsync(Harina))!.StockActual);
-    }
-
-    [Fact]
-    public async Task Anular_UnaEntregada_Falla()
-    {
-        using var context = CrearContexto();
-        var id = await ComandaAsync(context);
-        var servicio = Servicio(context);
-        await servicio.EntregarAsync(id, "u1");
-
-        var resultado = await servicio.AnularAsync(id);
-
-        Assert.False(resultado.Ok);
-        Assert.Single(context.Comandas);
-    }
-
-    [Fact]
-    public async Task Anular_UnaQueNoExiste_Falla()
-    {
-        using var context = CrearContexto();
-
-        Assert.False((await Servicio(context).AnularAsync(999)).Ok);
-    }
-
-    [Fact]
     public async Task Entregar_UnaQueNoExiste_Falla()
     {
         using var context = CrearContexto();

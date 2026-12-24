@@ -1,13 +1,9 @@
-﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Identity
 @using RecetarioMVC.Data
 @inject UserManager<ApplicationUser> UserManager
 @{
     var controllerActual = (string?)ViewContext.RouteData.Values["controller"] ?? "";
-    var accionActual = (string?)ViewContext.RouteData.Values["action"] ?? "";
 
-    // Comandas tiene dos pantallas distintas: armar una nueva y ver las hechas
-    var esComandera = controllerActual == "Comandas" && accionActual == "Comandera";
-    var esHistorialComandas = controllerActual == "Comandas" && !esComandera;
     var usuario = User.Identity?.IsAuthenticated == true
         ? await UserManager.GetUserAsync(User)
         : null;
@@ -20,7 +16,7 @@
         [
             ("Inicio", "grid-1x2", "Home", "Index", controllerActual == "Home"),
             ("Menú semanal", "calendar-week", "Menu", "Index", controllerActual == "Menu"),
-            ("Comandas", "receipt", "Comandas", "Index", esHistorialComandas),
+            ("Comandas", "receipt", "Comandas", "Index", controllerActual == "Comandas"),
             ("Sobrantes", "clock", "Servicio", "Index", controllerActual == "Servicio"),
             ("Recetas", "book", "Recetas", "Index", controllerActual == "Recetas"),
             ("Ingredientes", "basket", "Ingredientes", "Index", controllerActual == "Ingredientes"),
@@ -30,9 +26,8 @@
         ]
         :
         [
-            ("Nueva comanda", "plus-lg", "Comandas", "Comandera", esComandera),
+            ("Comandas", "receipt", "Comandas", "Index", controllerActual == "Comandas"),
             ("Menú semanal", "calendar-week", "Menu", "Index", controllerActual == "Menu"),
-            ("Comandas", "receipt", "Comandas", "Index", esHistorialComandas),
             ("Sobrantes", "clock", "Servicio", "Index", controllerActual == "Servicio"),
             ("Recetas", "book", "Recetas", "Index", controllerActual == "Recetas"),
             ("Stock", "box-seam", "Stock", "Index", controllerActual == "Stock"),

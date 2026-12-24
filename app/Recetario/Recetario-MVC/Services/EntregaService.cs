@@ -19,35 +19,6 @@ public class EntregaService : IEntregaService
         _reloj = reloj;
     }
 
-    public async Task<ResultadoEntrega> AnularAsync(int idComanda)
-    {
-        // Se traen las filas que cuelgan de la comanda para que se borren con ella
-        var comanda = await _context.Comandas
-            .Include(c => c.Ingredientes)
-            .Include(c => c.Modificaciones)
-            .Include(c => c.Pasos)
-            .FirstOrDefaultAsync(c => c.IdComanda == idComanda);
-
-        if (comanda is null)
-            return ResultadoEntrega.Fallo("La comanda no existe.");
-
-        if (comanda.Estado == EstadoComanda.Entregada)
-            return ResultadoEntrega.Fallo("Una comanda entregada no se puede anular.");
-
-        _context.Comandas.Remove(comanda);
-
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            return ResultadoEntrega.Fallo("La comanda cambió mientras se anulaba. Revisala de nuevo.");
-        }
-
-        return new ResultadoEntrega();
-    }
-
     /// <summary>
     /// Lo entregado de más queda anotado como sobrante en la cocina. No vuelve al stock: ya salió de
     /// la bodega y el envase está abierto.

@@ -39,7 +39,7 @@ public class MenuServiceTests
     };
 
     private static MenuService Servicio(ApplicationDbContext context) =>
-        new(context, new ComandaService(context, RelojDePrueba.Cualquiera()), RelojDePrueba.Cualquiera());
+        new(context, RelojDePrueba.Cualquiera());
 
     [Theory]
     [InlineData("2026-12-07", "2026-12-07")]   // lunes
@@ -168,68 +168,6 @@ public class MenuServiceTests
     // ---------- Armar la comanda desde el menú ----------
 
     private static DateOnly Hoy => RelojDePrueba.Cualquiera().Hoy();
-
-    [Fact]
-    public async Task ArmarComanda_LlevaLasRecetasDelDiaALaComandera_EnElOrdenDeLaPlanilla()
-    {
-        using var context = CrearContexto();
-        var servicio = Servicio(context);
-        var dia = Hoy.ProximoDiaHabil();
-        await servicio.AgregarAsync(dia, FilaMenu.PlatoPrincipal, Noquis);
-        await servicio.AgregarAsync(dia, FilaMenu.Entrada, Ensalada);
-        await servicio.AgregarAsync(dia.ProximoDiaHabil(), FilaMenu.Entrada, Ensalada);   // otro día: no va
-
-        var armado = await servicio.ArmarComandaAsync(dia);
-
-        Assert.Null(armado.Error);
-        var carrito = armado.Carrito!;
-        Assert.Equal(dia, carrito.Fecha);
-        Assert.Equal(["Ensalada César", "Ñoquis"], carrito.Items.Select(i => i.Nombre));
-    }
-
-    [Fact]
-    public async Task ArmarComanda_TraeLasPorcionesDeLaUltimaVezEnUnDiaParecido()
-    {
-        using var context = CrearContexto();
-        var servicio = Servicio(context);
-        var dia = Hoy.ProximoDiaHabil();   // miércoles 11/3
-        await servicio.AgregarAsync(dia, FilaMenu.Entrada, Ensalada);
-        await servicio.AgregarAsync(dia, FilaMenu.PlatoPrincipal, Noquis);
-        context.Comandas.Add(new Comanda { IdReceta = Ensalada, Fecha = dia.AddDays(-7), Porciones = 250, PorcionesSobrantes = 12, UsuarioId = "u1", IdPersona = 1 });
-        context.SaveChanges();
-
-        var items = (await servicio.ArmarComandaAsync(dia)).Carrito!.Items;
-
-        Assert.Equal((250, 12), (items[0].PorcionesDe, items[0].UltimaVez!.Sobraron));
-        Assert.Null(items[1].PorcionesDe);   // los ñoquis nunca se hicieron
-    }
-
-    [Fact]
-    public async Task ArmarComanda_DeUnDiaSinMenuODeUnDiaQueYaPaso_Falla()
-    {
-        using var context = CrearContexto();
-        var servicio = Servicio(context);
-        await servicio.AgregarAsync(Hoy.AddDays(-7).Lunes(), FilaMenu.Entrada, Ensalada);
-
-        Assert.NotNull((await servicio.ArmarComandaAsync(Hoy.ProximoDiaHabil())).Error);   // sin menú
-        Assert.NotNull((await servicio.ArmarComandaAsync(Hoy.AddDays(-7).Lunes())).Error);   // ya pasó
-    }
-
-    [Fact]
-    public async Task ArmarComanda_DejaAfueraLasRecetasDadasDeBaja()
-    {
-        using var context = CrearContexto();
-        var servicio = Servicio(context);
-        var dia = Hoy.ProximoDiaHabil();
-        await servicio.AgregarAsync(dia, FilaMenu.Entrada, Ensalada);
-        await servicio.AgregarAsync(dia, FilaMenu.PlatoPrincipal, Noquis);
-        (await context.Recetas.FindAsync(Noquis))!.Activo = false;
-        await context.SaveChangesAsync();
-
-        var armado = await servicio.ArmarComandaAsync(dia);
-
-        Assert.Equal("Ensalada César", Assert.Single(armado.Carrito!.Items).Nombre);
-    }
 
     // ---------- Reemplazar un plato ----------
 
@@ -429,19 +367,5 @@ public class MenuServiceTests
         var semana = await servicio.ObtenerSemanaAsync(fecha);
 
         Assert.Equal("Ensalada César", Assert.Single(semana.Dias[0].Platos).Anterior);
-    }
-
-    [Fact]
-    public async Task ArmarComanda_SumaLasEnsaladasFijasAlMenuDelDia()
-    {
-        using var context = CrearContexto();
-        ConEnsaladas(context);
-        var servicio = Servicio(context);
-        var fecha = RelojDePrueba.Cualquiera().Hoy().AddDays(7).Lunes();
-        await servicio.AgregarAsync(fecha, FilaMenu.Ensalada, Waldorf);
-
-        var armado = await servicio.ArmarComandaAsync(fecha);
-
-        Assert.Equal([Waldorf, Lechuga], armado.Carrito!.Items.Select(i => i.IdReceta));
     }
 }

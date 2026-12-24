@@ -1,129 +1,355 @@
-@model Paginado<ComandaListaItem>
-@inject TimeProvider Reloj
+@model ComandaDiaViewModel
+@using RecetarioMVC.Helpers
+@using System.Text.Json
 @{
     ViewData["Title"] = "Comandas";
-    ViewData["SinTitulo"] = true; // el chip con el total y los días alcanzan
-    var desde = (DateOnly?)ViewData["Desde"];
-    var hasta = (DateOnly?)ViewData["Hasta"];
-    var hoy = Reloj.Hoy();
-    var esHoy = desde == hoy && hasta == hoy;
+    ViewData["SinTitulo"] = true;
+
+    var fecha = Model.Fecha.ToString("yyyy-MM-dd");
+    var lunes = Model.Fecha.Lunes();
+    var dia = Model.Fecha.ToString("dddd d");
+
+    // La receta elegida; si no vino ninguna, la primera del plato principal
+    var todas = Model.Sectores.SelectMany(s => s.Recetas.Select(r => (Sector: s, Receta: r))).ToList();
+    var pedida = ViewData["Receta"] as int?;
+    var elegida = todas.FirstOrDefault(x => x.Receta.IdReceta == pedida);
+    if (elegida.Receta is null)
+    {
+        elegida = todas.FirstOrDefault(x => x.Sector.Titulo == "Plato principal");
+    }
+    if (elegida.Receta is null)
+    {
+        elegida = todas.FirstOrDefault();
+    }
+
+    var porImprimir = Model.Sectores.Where(s => s.Estado != EstadoImpresion.SinNada).Select(s => s.Titulo).ToList();
+
+    static string Icono(EstadoImpresion estado) => estado switch
+    {
+        EstadoImpresion.Entregada => "bi-check-circle",
+        EstadoImpresion.Cambio => "bi-exclamation-triangle",
+        EstadoImpresion.Impresa => "bi-printer",
+        _ => "bi-clock"
+    };
+
+    static string Clase(EstadoImpresion estado) => estado switch
+    {
+        EstadoImpresion.Entregada => "en",
+        EstadoImpresion.Cambio => "ca",
+        EstadoImpresion.Impresa => "im",
+        _ => "no"
+    };
+
+    static string Ayuda(EstadoImpresion estado) => estado switch
+    {
+        EstadoImpresion.Entregada => "Entregada por la bodega",
+        EstadoImpresion.Cambio => "Cambió después de imprimir",
+        EstadoImpresion.Impresa => "Impresa",
+        _ => "Sin imprimir"
+    };
 }
 
-<div class="hst-filtros">
-    <span class="hst-chip">
-        <b>@Model.Total</b> @(Model.Total == 1 ? "comanda" : "comandas")
-    </span>
-
-    <span class="flex-grow-1"></span>
-
-    <form method="get" class="d-flex gap-2 align-items-center flex-wrap">
-        <input type="date" name="desde" value="@desde?.ToString("yyyy-MM-dd")"
-               class="form-control form-control-sm hst-filtro" aria-label="Desde" />
-        <input type="date" name="hasta" value="@hasta?.ToString("yyyy-MM-dd")"
-               class="form-control form-control-sm hst-filtro" aria-label="Hasta" />
-        <select name="receta" asp-items="ViewBag.Recetas"
-                class="form-select form-select-sm hst-filtro" style="width: 210px;" aria-label="Receta">
-            <option value="">Todas las recetas</option>
-        </select>
-        <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Filtrar</button>
-        @if (!esHoy)
-        {
-            <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Hoy</a>
-        }
-    </form>
-
-    @if (User.IsInRole(RecetarioMVC.Data.DbSeeder.RolAdmin))
-    {
-        <a asp-controller="Bodega" asp-action="Hoja" class="btn btn-outline-primary btn-sm rounded-pill px-3">
-            <i class="bi bi-printer"></i> Hoja de bodega
-        </a>
-    }
-    <a asp-action="Comandera" class="btn btn-primary btn-sm rounded-pill px-3">
-        <i class="bi bi-plus-lg"></i> Nueva comanda
-    </a>
-</div>
-
-@if (Model.Total == 0)
-{
-    <div class="hst-card">
-        <div class="text-center text-muted py-5">
-            <i class="bi bi-receipt" style="font-size: 28px; color: var(--sx-celeste);"></i>
-            <p class="mb-0 mt-2">
-                @(esHoy ? "Todavía no hay comandas hoy." : "No hay comandas con esos filtros.")
-            </p>
+<div class="cmd" id="cmd" data-fecha="@fecha">
+    <div class="cmd-cabecera">
+        <h1>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-2.3-1.5L14.3 21 12 19.5 9.7 21l-2.4-1.5L5 21z" /><path class="cmd-rojo" d="M9 8h6M9 12h6M9 16h4" /></svg>
+            Comandas
+        </h1>
+        <div class="cmd-acciones">
+            @if (Model.Faltantes.Count > 0)
+            {
+                <button type="button" class="cmd-falta" id="cmdFalta" title="Falta stock de @string.Join(", ", Model.Faltantes)">
+                    <i class="bi bi-exclamation-triangle"></i> @Model.Faltantes.Count @(Model.Faltantes.Count == 1 ? "faltante" : "faltantes")
+                </button>
+            }
+            @if (Model.Editable && Model.TieneRecetas && Model.SectoresCambiados.Count == 0)
+            {
+                <button type="button" class="cmd-btn @(Model.Impresa ? "claro" : "")" data-abrir="imprimir">
+                    <i class="bi bi-printer"></i> @(Model.Impresa ? "Imprimir de nuevo" : "Imprimir comandas")
+                </button>
+            }
+            else if (Model.Editable && Model.SectoresCambiados.Count > 0)
+            {
+                <button type="button" class="cmd-btn claro" data-abrir="imprimir"><i class="bi bi-printer"></i> Imprimir todo de nuevo</button>
+            }
         </div>
     </div>
-}
-else
-{
-    <div class="hst-card">
-        <table class="hst-tabla">
-            <thead>
-                <tr>
-                    <th>RECETA</th>
-                    <th>SECTOR</th>
-                    <th class="num">PORCIONES</th>
-                    <th>ESTADO</th>
-                    <th>RESPONSABLE</th>
-                    <th class="text-center">MODIFICACIONES</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var grupo in Model.Items.GroupBy(c => c.Fecha))
+
+    @if (Model.Editable && Model.SectoresCambiados.Count > 0)
+    {
+        <div class="cmd-aviso">
+            <i class="bi bi-exclamation-triangle"></i>
+            @string.Join(", ", Model.SectoresCambiados) @(Model.SectoresCambiados.Count == 1 ? "cambió" : "cambiaron") después de imprimir: hay que entregar la hoja nueva.
+            <form asp-action="Imprimir" method="post">
+                <input type="hidden" name="fecha" value="@fecha" />
+                <input type="hidden" name="soloCambios" value="true" />
+                <button type="submit" class="cmd-btn"><i class="bi bi-printer"></i> Reimprimir lo que cambió</button>
+            </form>
+        </div>
+    }
+
+    <nav class="cmd-semana" aria-label="Días de la semana">
+        <a class="cmd-flecha" asp-action="Index" asp-route-fecha="@Model.Fecha.AddDays(-7).ToString("yyyy-MM-dd")" aria-label="Semana anterior"><i class="bi bi-chevron-left"></i></a>
+        @foreach (var d in Model.Semana)
+        {
+            <a class="cmd-dia @(d.Fecha == Model.Fecha ? "on" : "")" asp-action="Index" asp-route-fecha="@d.Fecha.ToString("yyyy-MM-dd")">
+                <small>@d.Fecha.ToString("ddd")</small><b>@d.Fecha.Day</b>
+                @if (d.Estado != EstadoImpresion.SinNada)
                 {
-                    <tr class="hst-dia">
-                        <td colspan="7">@grupo.Key.ToString("dddd d 'de' MMMM").ToUpperInvariant()</td>
-                    </tr>
-                    @foreach (var item in grupo)
-                    {
-                        @* La fila entera abre el detalle: no hace falta un botón Ver *@
-                        <tr class="hst-fila" data-href="@Url.Action("Detalle", new { id = item.IdComanda })">
-                            <td class="hst-receta">
-                                <a asp-action="Detalle" asp-route-id="@item.IdComanda">@item.Receta</a>
-                            </td>
-                            <td class="text-muted">@item.Clasificacion</td>
-                            <td class="num">@item.Porciones</td>
-                            <td><partial name="_EstadoComanda" model="item.Estado" /></td>
-                            <td class="text-muted">@item.Responsable</td>
-                            <td class="text-center">
-                                @if (item.CantidadModificaciones == 0)
+                    <i class="bi @Icono(d.Estado) cmd-est @Clase(d.Estado)" title="@Ayuda(d.Estado)"></i>
+                }
+            </a>
+        }
+        <a class="cmd-flecha" asp-action="Index" asp-route-fecha="@Model.Fecha.AddDays(7).ToString("yyyy-MM-dd")" aria-label="Semana siguiente"><i class="bi bi-chevron-right"></i></a>
+    </nav>
+
+    @if (!Model.TieneRecetas)
+    {
+        <div class="cmd-vacio">
+            <i class="bi bi-calendar-x"></i>
+            <p>El @dia no tiene nada cargado.</p>
+            @if (Model.Editable)
+            {
+                @if (Model.Personas.Count == 0)
+                {
+                    <p>Para armar las comandas primero hay que cargar personas en Equipo.</p>
+                }
+                <a class="cmd-btn" asp-controller="Menu" asp-action="Index" asp-route-semana="@lunes.ToString("yyyy-MM-dd")">Cargar el menú</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="cmd-cuerpo">
+            <div class="cmd-lista">
+                @foreach (var sector in Model.Sectores)
+                {
+                    var abierto = sector == elegida.Sector;
+                    var enColumnas = sector.Recetas.Count > 4;
+                    <section class="cmd-sector @(abierto ? "abierto" : "")">
+                        <button type="button" class="cmd-sector-cab" aria-expanded="@(abierto ? "true" : "false")">
+                            <i class="bi bi-chevron-right cmd-chevron"></i> @sector.Titulo
+                            <em>
+                                @sector.Recetas.Count @(sector.Recetas.Count == 1 ? "receta" : "recetas")
+                                @if (sector.Estado != EstadoImpresion.SinNada)
                                 {
-                                    <span class="text-muted">—</span>
+                                    <i class="bi @Icono(sector.Estado) cmd-est @Clase(sector.Estado)" title="@Ayuda(sector.Estado)"></i>
                                 }
-                                else if (item.CantidadModificaciones == 1 && item.PrimeraModificacion is not null)
+                            </em>
+                        </button>
+                        <div class="cmd-recetas">
+                            @foreach (var grupo in sector.Recetas.GroupBy(r => enColumnas && r.Fija ? "Fijas" : enColumnas ? "Elaboradas" : ""))
+                            {
+                                if (grupo.Key != "")
                                 {
-                                    <span class="hst-mod">@item.PrimeraModificacion.Resumen</span>
+                                    <div class="cmd-grupo">@grupo.Key</div>
+                                }
+                                <div class="@(enColumnas ? "cmd-dos" : "")">
+                                    @foreach (var r in grupo)
+                                    {
+                                        <button type="button" class="cmd-fila @(r == elegida.Receta ? "on" : "")" data-receta="@r.IdReceta">
+                                            <span>@r.Nombre@if (r.Fija && !enColumnas) {<em class="cmd-fija">fija</em>}</span>
+                                            <b>@r.Porciones</b>
+                                        </button>
+                                    }
+                                </div>
+                            }
+                            @if (Model.Editable && sector.Otras.Count > 0)
+                            {
+                                <button type="button" class="cmd-agregar" data-abrir="agregar" data-sector="@sector.IdClasificacion">
+                                    <i class="bi bi-plus-lg"></i> Agregar receta
+                                </button>
+                            }
+                        </div>
+                    </section>
+                }
+            </div>
+
+            <div class="cmd-papel">
+                @foreach (var (sector, r) in todas)
+                {
+                    var editable = Model.Editable && !r.Entregada;
+                    var lineas = JsonSerializer.Serialize(r.Lineas.Select(l => new
+                    {
+                        original = l.IdOriginal, id = l.IdIngrediente, unidad = l.Unidad,
+                        cantidad = l.Cantidad.ToString("0.####")
+                    }));
+                    <article class="cmd-ticket" data-ticket="@r.IdReceta" data-comanda="@r.IdComanda" data-nombre="@r.Nombre"
+                             data-sector="@sector.IdClasificacion" data-lineas="@lineas" hidden="@(r != elegida.Receta)">
+                        <header class="cmd-ticket-cab">
+                            <div>
+                                <h2>@r.Nombre</h2>
+                                <small>@sector.Titulo · @Model.Fecha.ToString("ddd d/M")</small>
+                            </div>
+                            <div class="cmd-porciones">
+                                @if (editable)
+                                {
+                                    <form asp-action="Porciones" method="post">
+                                        <input type="hidden" name="fecha" value="@fecha" />
+                                        <input type="hidden" name="id" value="@r.IdComanda" />
+                                        <input type="hidden" name="receta" value="@r.IdReceta" />
+                                        <button type="button" class="cmd-signo menos" data-paso="-10" aria-label="10 porciones menos"></button>
+                                        <span>
+                                            <input name="porciones" value="@r.Porciones" inputmode="numeric" autocomplete="off" aria-label="Porciones de @r.Nombre" />
+                                            <small>porciones</small>
+                                        </span>
+                                        <button type="button" class="cmd-signo mas" data-paso="10" aria-label="10 porciones más"></button>
+                                    </form>
                                 }
                                 else
                                 {
-                                    <span class="hst-mod">@item.CantidadModificaciones modificaciones</span>
+                                    <span><strong>@r.Porciones</strong><small>porciones</small></span>
                                 }
-                            </td>
-                            <td class="text-end">
-                                <a asp-action="Pdf" asp-route-id="@item.IdComanda" target="_blank"
-                                   class="btn btn-sm btn-outline-primary rounded-pill px-3" title="Reimprimir PDF">
-                                    PDF
-                                </a>
-                            </td>
-                        </tr>
-                    }
-                }
-            </tbody>
-        </table>
-    </div>
+                            </div>
+                        </header>
 
-    <partial name="_Paginador" model='PaginadorViewModel.De(Model, "comanda", "comandas")' />
-}
+                        <div class="cmd-resp">
+                            <label for="resp@(r.IdComanda)">Responsable</label>
+                            @if (editable)
+                            {
+                                <form asp-action="Responsable" method="post">
+                                    <input type="hidden" name="fecha" value="@fecha" />
+                                    <input type="hidden" name="id" value="@r.IdComanda" />
+                                    <input type="hidden" name="receta" value="@r.IdReceta" />
+                                    <select name="idPersona" id="resp@(r.IdComanda)">
+                                        @foreach (var p in Model.Personas)
+                                        {
+                                            <option value="@p.Id" selected="@(p.Id == r.IdPersona)">@p.Nombre</option>
+                                        }
+                                    </select>
+                                </form>
+                            }
+                            else
+                            {
+                                <b>@r.Responsable</b>
+                            }
+                        </div>
+
+                        <ul class="cmd-lineas">
+                            @foreach (var l in r.Lineas)
+                            {
+                                <li class="@(l.Hay is null ? "" : "mal")">
+                                    <span>@l.Nombre@if (l.Hay is not null) {<small>Hay @l.Hay</small>}</span>
+                                    <b>@FormatoCantidad.Formatear(l.Cantidad, l.Unidad)</b>
+                                </li>
+                            }
+                        </ul>
+
+                        <footer class="cmd-pie">
+                            @if (editable)
+                            {
+                                <button type="button" data-abrir="modificar"><i class="bi bi-pencil"></i> Modificar</button>
+                                <button type="button" data-abrir="cambiar"><i class="bi bi-arrow-left-right"></i> Cambiar</button>
+                                <button type="button" class="quitar" data-abrir="quitar"><i class="bi bi-trash3"></i> Quitar</button>
+                            }
+                            else
+                            {
+                                <span>@(r.Entregada ? "Entregada por la bodega" : "Ese día ya pasó")</span>
+                            }
+                        </footer>
+                    </article>
+                }
+            </div>
+        </div>
+    }
+
+    @if (Model.Editable)
+    {
+        <div class="cmd-velo" data-ventana="modificar" hidden>
+            <form class="cmd-ventana ancha" asp-action="Modificar" method="post" role="dialog" aria-modal="true" aria-labelledby="cmdModTitulo">
+                <h3 id="cmdModTitulo">Modificar receta</h3>
+                <p><span data-nombre></span> · solo para el @dia. La receta original no cambia.</p>
+                <input type="hidden" name="fecha" value="@fecha" />
+                <input type="hidden" name="id" />
+                <input type="hidden" name="receta" />
+                <div class="cmd-renglones"></div>
+                <button type="button" class="cmd-sumar"><i class="bi bi-plus-lg"></i> Agregar ingrediente</button>
+                <div class="cmd-botones">
+                    <button type="button" class="cmd-btn claro" data-cerrar>Cancelar</button>
+                    <button type="submit" class="cmd-btn">Guardar cambios</button>
+                </div>
+            </form>
+        </div>
+
+        <template id="cmdRenglon">
+            <div class="cmd-renglon">
+                <select aria-label="Ingrediente">
+                    @foreach (var i in Model.Ingredientes)
+                    {
+                        <option value="@i.Id" data-unidad="@i.Unidad">@i.Nombre</option>
+                    }
+                </select>
+                <label><input inputmode="decimal" autocomplete="off" aria-label="Cantidad" required /><small></small></label>
+                <input type="hidden" />
+                <button type="button" class="cmd-borrar" aria-label="Quitar ingrediente"><i class="bi bi-trash3"></i></button>
+            </div>
+        </template>
+
+        @foreach (var sector in Model.Sectores)
+        {
+            <div class="cmd-velo" data-ventana="elegir" data-sector="@sector.IdClasificacion" hidden>
+                <form class="cmd-ventana" method="post" role="dialog" aria-modal="true"
+                      data-cambiar="@Url.Action("Cambiar")" data-agregar="@Url.Action("Agregar")">
+                    @Html.AntiForgeryToken()
+                    <h3></h3>
+                    <p></p>
+                    <input type="hidden" name="fecha" value="@fecha" />
+                    <input type="hidden" name="id" />
+                    <input type="hidden" name="receta" />
+                    <div class="cmd-opciones">
+                        @foreach (var o in sector.Otras)
+                        {
+                            <button type="submit" name="idRecetaNueva" value="@o.Id">@o.Nombre</button>
+                        }
+                        @if (sector.Otras.Count == 0)
+                        {
+                            <span>No hay otra receta de @sector.Titulo.ToLower() para elegir.</span>
+                        }
+                    </div>
+                    <input type="text" name="motivo" maxlength="200" placeholder="Motivo (opcional)" class="cmd-motivo" />
+                    <div class="cmd-botones"><button type="button" class="cmd-btn claro" data-cerrar>Cerrar</button></div>
+                </form>
+            </div>
+        }
+
+        <div class="cmd-velo" data-ventana="quitar" hidden>
+            <form class="cmd-ventana" asp-action="Quitar" method="post" role="dialog" aria-modal="true" aria-labelledby="cmdQuitarTitulo">
+                <h3 id="cmdQuitarTitulo">Quitar del día</h3>
+                <p>«<span data-nombre></span>» no se cocina el @dia. Queda anotado en los cambios del menú.</p>
+                <input type="hidden" name="fecha" value="@fecha" />
+                <input type="hidden" name="id" />
+                <div class="cmd-botones">
+                    <button type="button" class="cmd-btn claro" data-cerrar>Cancelar</button>
+                    <button type="submit" class="cmd-btn">Quitar</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="cmd-velo" data-ventana="imprimir" hidden>
+            <form class="cmd-ventana" asp-action="Imprimir" method="post" role="dialog" aria-modal="true" aria-labelledby="cmdImprimirTitulo">
+                <h3 id="cmdImprimirTitulo">Imprimir comandas</h3>
+                <p>@Model.Fecha.ToString("dddd d/M") · @string.Join(", ", porImprimir)</p>
+                <input type="hidden" name="fecha" value="@fecha" />
+                <div class="cmd-hoja"><b>Cocina</b><small>Cada receta con ingredientes y procedimiento.</small></div>
+                <div class="cmd-hoja"><b>Bodeguero</b><small>Cantidades por sector y depósito, para anotar lo entregado.</small></div>
+                @if (Model.Faltantes.Count > 0)
+                {
+                    <div class="cmd-aviso"><i class="bi bi-exclamation-triangle"></i> Falta stock de @string.Join(", ", Model.Faltantes). Se puede imprimir igual.</div>
+                }
+                <div class="cmd-botones">
+                    <button type="button" class="cmd-btn claro" data-cerrar>Cancelar</button>
+                    <button type="submit" class="cmd-btn">Imprimir</button>
+                </div>
+            </form>
+        </div>
+    }
+
+    @if (ViewData["HayPdf"] is true)
+    {
+        <a id="cmdPdf" asp-action="DescargarPdf" asp-route-fecha="@fecha" download hidden>Descargar</a>
+    }
+</div>
 
 @section Scripts {
-    <script>
-        // La fila lleva al detalle, salvo que se toque un enlace o botón
-        document.querySelectorAll(".hst-fila").forEach(fila => {
-            fila.addEventListener("click", evento => {
-                if (evento.target.closest("a, button")) return;
-                window.location = fila.dataset.href;
-            });
-        });
-    </script>
+    <script src="~/js/comandas.js" asp-append-version="true"></script>
 }

@@ -76,44 +76,6 @@ public class ModificacionCarrito
 
 // ---------- Pantalla ----------
 
-public class ComanderaViewModel
-{
-    public string? Busqueda { get; set; }
-    public int? IdClasificacion { get; set; }
-    public List<RecetaCatalogoItem> Catalogo { get; set; } = new();
-    public CarritoComanda Carrito { get; set; } = new();
-
-    /// <summary>Responsable de cada receta del carrito: el elegido, o el de su sector.</summary>
-    public Dictionary<int, ResponsableAsignado> Responsables { get; set; } = new();
-
-    /// <summary>Todas las personas, para cambiar quién hace una receta.</summary>
-    public List<ResponsableOpcion> Opciones { get; set; } = new();
-
-    /// <summary>Ingredientes de cada receta del carrito, para los selects del modal.</summary>
-    public Dictionary<int, List<IngredienteEscaladoItem>> IngredientesPorItem { get; set; } = new();
-
-    /// <summary>Lo que anda mal en el pedido tal como está, antes de generarlo.</summary>
-    public RevisionComanda Revision { get; set; } = new();
-}
-
-/// <summary>Quién va a hacer una receta del carrito y si lo eligió el cocinero.</summary>
-public class ResponsableAsignado
-{
-    public int IdPersona { get; set; }
-    public string Nombre { get; set; } = string.Empty;
-
-    /// <summary>True si se cambió a mano; false si salió del sector de la receta.</summary>
-    public bool Elegido { get; set; }
-}
-
-/// <summary>Una persona que se puede elegir como responsable de una receta.</summary>
-public class ResponsableOpcion
-{
-    public int IdPersona { get; set; }
-    public string Nombre { get; set; } = string.Empty;
-    public List<int> IdsSectores { get; set; } = new();
-}
-
 /// <summary>
 /// Receta que salió de una búsqueda y puede necesitar explicar por qué
 /// apareció. La implementan el catálogo de la comandera y el listado.
@@ -126,80 +88,7 @@ public interface IRecetaBuscada
     string? IngredienteCoincidente { get; set; }
 }
 
-public class RecetaCatalogoItem : IRecetaBuscada
-{
-    public int IdReceta { get; set; }
-    public string Codigo { get; set; } = string.Empty;
-    public string Nombre { get; set; } = string.Empty;
-    public string Clasificacion { get; set; } = string.Empty;
-
-    /// <summary>Para el punto de color por sector en el catálogo.</summary>
-    public int IdClasificacion { get; set; }
-
-    public int PorcionesBase { get; set; }
-    public bool EnCarrito { get; set; }
-
-    public int CantidadIngredientes { get; set; }
-    public int CantidadPasos { get; set; }
-
-    /// <summary>
-    /// Ingrediente por el que la receta apareció en la búsqueda, cuando no
-    /// coincidió por nombre ni por código. Null si coincidió por lo obvio.
-    /// </summary>
-    public string? IngredienteCoincidente { get; set; }
-
-    public bool Completa => CantidadIngredientes > 0 && CantidadPasos > 0;
-
-    /// <summary>Qué le falta a la receta, para el título del aviso.</summary>
-    public string Advertencia => (CantidadIngredientes, CantidadPasos) switch
-    {
-        (0, 0) => "No tiene ingredientes ni procedimiento cargados",
-        (0, _) => "No tiene ingredientes cargados",
-        (_, 0) => "No tiene procedimiento cargado",
-        _ => string.Empty
-    };
-}
-
-/// <summary>Ingrediente de la receta seleccionada, escalado a las porciones.</summary>
-public class IngredientePreviewItem
-{
-    public int IdIngrediente { get; set; }
-    public string Ingrediente { get; set; } = string.Empty;
-    public decimal Cantidad { get; set; }
-    public string Unidad { get; set; } = string.Empty;
-
-    /// <summary>Cantidad ya formateada para mostrar (el JS solo la imprime).</summary>
-    public string CantidadTexto { get; set; } = string.Empty;
-
-    public string Estado { get; set; } = string.Empty;
-    public bool Alcanza { get; set; }
-}
-
-public class IngredientesPreviewViewModel
-{
-    public string Receta { get; set; } = string.Empty;
-    public int Porciones { get; set; }
-    public List<IngredientePreviewItem> Ingredientes { get; set; } = new();
-}
-
 // ---------- Modificación ----------
-
-public class ModificacionComanderaForm
-{
-    public int IdReceta { get; set; }
-
-    [Required(ErrorMessage = "Elegí el tipo de modificación.")]
-    public TipoModificacion? Tipo { get; set; }
-
-    /// <summary>Ingrediente de la receta a sustituir o quitar.</summary>
-    public int? IdIngredienteOriginal { get; set; }
-
-    /// <summary>Ingrediente que reemplaza o se agrega.</summary>
-    public int? IdIngredienteReemplazo { get; set; }
-
-    /// <summary>Solo para adición (o sustitución entre unidades distintas).</summary>
-    public decimal? Cantidad { get; set; }
-}
 
 // ---------- Revisión previa ----------
 
@@ -216,23 +105,6 @@ public class FaltanteStock
     public string DisponibleTexto => Helpers.FormatoCantidad.Formatear(Disponible, Unidad);
 
     public string Descripcion => $"{Ingrediente}: se necesitan {NecesarioTexto} y hay {DisponibleTexto}.";
-}
-
-/// <summary>
-/// Lo que le pasa al pedido antes de generarlo. Se calcula al pintar la
-/// comandera para avisar mientras se arma, y es lo mismo que revisa
-/// <c>GenerarAsync</c> al confirmar.
-/// </summary>
-public class RevisionComanda
-{
-    /// <summary>
-    /// Ingredientes cuyo stock hoy no alcanza. Avisa, no bloquea: la comanda queda pendiente y
-    /// la mercadería puede llegar antes de entregarla. El que decide es el control al entregar.
-    /// </summary>
-    public List<FaltanteStock> Faltantes { get; set; } = new();
-
-    /// <summary>Recetas del carrito sin ingredientes o sin procedimiento: avisan, no bloquean.</summary>
-    public List<string> Incompletas { get; set; } = new();
 }
 
 /// <summary>Resultado de generar el pedido.</summary>

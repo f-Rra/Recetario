@@ -9,48 +9,12 @@ namespace RecetarioMVC.Services;
 public class MenuService : IMenuService
 {
     private readonly ApplicationDbContext _context;
-    private readonly IComandaService _comandas;
     private readonly TimeProvider _reloj;
 
-    public MenuService(ApplicationDbContext context, IComandaService comandas, TimeProvider reloj)
+    public MenuService(ApplicationDbContext context, TimeProvider reloj)
     {
         _context = context;
-        _comandas = comandas;
         _reloj = reloj;
-    }
-
-    public async Task<ArmadoDeComanda> ArmarComandaAsync(DateOnly fecha)
-    {
-        if (fecha < _reloj.Hoy())
-            return new(null, "La fecha de la comanda no puede ser anterior a hoy.");
-
-        var recetas = await _context.MenuItems
-            .Where(m => m.Fecha == fecha && m.Receta.Activo)
-            .OrderBy(m => m.Fila).ThenBy(m => m.Receta.Nombre)
-            .Select(m => m.IdReceta)
-            .ToListAsync();
-
-        if (recetas.Count == 0)
-            return new(null, "Ese día no tiene menú cargado.");
-
-        // Las fijas salen todos los días sin estar cargadas en el menú: van en la misma comanda
-        var fijas = await _context.Recetas
-            .Where(r => r.Activo && r.Fija && SectoresDelMenu.ConFijas.Contains(r.Clasificacion.Nombre))
-            .OrderBy(r => r.Clasificacion.Nombre).ThenBy(r => r.Nombre)
-            .Select(r => r.IdReceta)
-            .ToListAsync();
-        recetas.AddRange(fijas.Except(recetas).ToList());
-
-        var carrito = new CarritoComanda { Fecha = fecha };
-        foreach (var idReceta in recetas)
-        {
-            var item = await _comandas.ObtenerParaCarritoAsync(idReceta);
-            if (item is not null)
-                carrito.Items.Add(item);
-        }
-
-        await _comandas.CompletarPorcionesAsync(carrito, fecha);
-        return new(carrito, null);
     }
 
     public async Task<MenuSemanaViewModel> ObtenerSemanaAsync(DateOnly dia)

@@ -64,32 +64,18 @@ public class HoraDeArgentinaEnPantallasTests
     }
 
     [Fact]
-    public async Task HistorialDeComandas_PorDefectoMuestraElDiaDeArgentina()
-    {
-        using var context = CrearContexto();
-        var reloj = RelojDeLaNoche();
-        var controlador = new ComandasController(new ComandaService(context, reloj), null!, reloj, null!);
-
-        await controlador.Index(desde: null, hasta: null, receta: null);
-
-        Assert.Equal(new DateOnly(2026, 3, 10), controlador.ViewData["Desde"]);
-        // Hasta el próximo día hábil, que es para cuándo ya hay comandas armadas
-        Assert.Equal(new DateOnly(2026, 3, 11), controlador.ViewData["Hasta"]);
-    }
-
-    [Fact]
-    public void DescargarPdf_PoneLaHoraDeArgentinaEnElNombreDelArchivo()
+    public void DescargarPdf_NombraElArchivoConElDiaDeLaComanda()
     {
         var reloj = RelojDeLaNoche();
         var sesion = new SesionEnMemoria();
-        sesion.Set("ComanderaPdfPendiente", [1, 2, 3]);
-        var controlador = new ComandasController(null!, null!, reloj, null!)
+        sesion.Set("ComandasPdf", [1, 2, 3]);
+        var controlador = new ComandasController(null!, null!, reloj)
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { Session = sesion } }
         };
 
-        var archivo = Assert.IsType<FileContentResult>(controlador.DescargarPdf());
+        var archivo = Assert.IsType<FileContentResult>(controlador.DescargarPdf(new DateOnly(2026, 3, 11)));
 
-        Assert.Equal("comanda-20260310-2330.pdf", archivo.FileDownloadName);
+        Assert.Equal("comandas-20260311.pdf", archivo.FileDownloadName);
     }
 }
