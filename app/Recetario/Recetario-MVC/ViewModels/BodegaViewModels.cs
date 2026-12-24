@@ -25,8 +25,6 @@ public class IngredientePorEntregar
     public int IdIngredienteComanda { get; set; }
     public int IdIngrediente { get; set; }
 
-    /// <summary>Lo que ya hay abierto en la cocina de entregas anteriores.</summary>
-    public List<SobranteEnLugar> EnCocina { get; set; } = new();
     public string Ingrediente { get; set; } = string.Empty;
     public decimal Cantidad { get; set; }
     public string Unidad { get; set; } = string.Empty;
@@ -43,5 +41,3 @@ public class IngredientePorEntregar
 
     public bool Alcanza => Stock >= Sugerida;
 }
-
-public record SobranteEnLugar(LugarSobrante Lugar, decimal Cantidad);

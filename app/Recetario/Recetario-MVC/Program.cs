@@ -53,7 +53,6 @@ builder.Services.AddScoped<RecetarioMVC.Services.IPersonaService, RecetarioMVC.S
 builder.Services.AddScoped<RecetarioMVC.Services.IEntregaService, RecetarioMVC.Services.EntregaService>();
 builder.Services.AddScoped<RecetarioMVC.Services.IStockService, RecetarioMVC.Services.StockService>();
 builder.Services.AddScoped<RecetarioMVC.Services.IIngresoService, RecetarioMVC.Services.IngresoService>();
-builder.Services.AddScoped<RecetarioMVC.Services.ISobranteService, RecetarioMVC.Services.SobranteService>();
 builder.Services.AddScoped<RecetarioMVC.Services.IMenuService, RecetarioMVC.Services.MenuService>();
 builder.Services.AddScoped<RecetarioMVC.Services.IFaltantesService, RecetarioMVC.Services.FaltantesService>();
 builder.Services.AddScoped<RecetarioMVC.Services.IServicioService, RecetarioMVC.Services.ServicioService>();
