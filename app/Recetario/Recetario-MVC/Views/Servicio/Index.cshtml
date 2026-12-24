@@ -1,72 +1,156 @@
-﻿@model ServicioDiaViewModel
+@model ServicioDiaViewModel
+@using RecetarioMVC.Helpers
 @{
     ViewData["Title"] = "Lo que sobró";
     ViewData["SinTitulo"] = true;
+
     var hoy = (DateOnly)ViewData["Hoy"]!;
     var fecha = Model.Fecha.ToString("yyyy-MM-dd");
+    var anterior = Model.Fecha.AddDays(-7);
+    var proxima = Model.Fecha.AddDays(7) > hoy ? hoy : Model.Fecha.AddDays(7);
+    var hayProxima = Model.Fecha.Lunes().AddDays(7) <= hoy;
+    var pasado = Model.Fecha <= hoy;
+
+    // El plato elegido; si no vino ninguno, el primero que falta anotar
+    var pedida = ViewData["Comanda"] as int?;
+    var elegida = Model.Comandas.FirstOrDefault(c => c.IdComanda == pedida)
+                  ?? Model.Comandas.FirstOrDefault(c => c.Sobrantes is null)
+                  ?? Model.Comandas.FirstOrDefault();
+
+    static string Sector(string nombre) => nombre == "Plato Principal" ? "Plato principal" : NombresDeSector.Plural(nombre);
 }
 
-<div class="mnu-cabecera">
-    <div class="mnu-semana">
-        <a asp-action="Index" asp-route-fecha="@Model.Fecha.AddDays(-1).ToString("yyyy-MM-dd")" class="btn btn-outline-secondary btn-sm" title="Día anterior">
-            <i class="bi bi-chevron-left"></i>
-        </a>
-        <h1>Lo que sobró · <span class="text-capitalize">@Model.Fecha.ToString("dddd d/M")</span></h1>
-        @if (Model.Fecha < hoy)
+<div class="cmd">
+    <div class="cmd-cabecera">
+        <h1>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path class="cmd-rojo" d="M12 7v5l3 2" /></svg>
+            Lo que sobró
+        </h1>
+        @if (Model.Comandas.Count > 0)
         {
-            <a asp-action="Index" asp-route-fecha="@Model.Fecha.AddDays(1).ToString("yyyy-MM-dd")" class="btn btn-outline-secondary btn-sm" title="Día siguiente">
-                <i class="bi bi-chevron-right"></i>
-            </a>
-        }
-        @if (Model.Fecha != hoy)
-        {
-            <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Hoy</a>
+            <span class="sob-cuenta-total">@Model.Comandas.Count(c => c.Sobrantes is not null) de @Model.Comandas.Count anotados</span>
         }
     </div>
+
+    <nav class="cmd-semana" aria-label="Días de la semana">
+        <a asp-action="Index" asp-route-fecha="@anterior.ToString("yyyy-MM-dd")" aria-label="Semana anterior"><i class="bi bi-chevron-left"></i></a>
+        @foreach (var d in Model.Semana)
+        {
+            var clase = d.Fecha == Model.Fecha ? "cmd-dia on" : "cmd-dia";
+            if (d.Fecha > hoy)
+            {
+                <a class="@clase sob-fut"><small>@d.Fecha.ToString("ddd")</small><b>@d.Fecha.Day</b></a>
+            }
+            else
+            {
+                <a class="@clase" asp-action="Index" asp-route-fecha="@d.Fecha.ToString("yyyy-MM-dd")">
+                    <small>@d.Fecha.ToString("ddd")</small><b>@d.Fecha.Day</b>
+                    @if (d.Total > 0 && d.Anotados == d.Total)
+                    {
+                        <i class="bi bi-check-circle cmd-est im" title="Todo anotado"></i>
+                    }
+                    else if (d.Total > 0 && d.Fecha == hoy)
+                    {
+                        <em class="sob-cuenta">@d.Anotados/@d.Total</em>
+                    }
+                    else if (d.Total > 0)
+                    {
+                        <i class="bi bi-exclamation-triangle cmd-est ca" title="Quedó sin anotar"></i>
+                    }
+                </a>
+            }
+        }
+        <a class="@(hayProxima ? "" : "sob-fut")" asp-action="Index" asp-route-fecha="@proxima.ToString("yyyy-MM-dd")" aria-label="Semana siguiente"><i class="bi bi-chevron-right"></i></a>
+    </nav>
+
+    @if (elegida is null)
+    {
+        <div class="cmd-vacio">
+            <i class="bi bi-calendar-x"></i>
+            <p>El @Model.Fecha.ToString("dddd d") no tiene comandas impresas.</p>
+        </div>
+    }
+    else
+    {
+        <div class="cmd-cuerpo">
+            <div class="sob-tabla">
+                @{ var primero = true; }
+                @foreach (var sector in Model.Comandas.GroupBy(c => c.Sector))
+                {
+                    <div class="sob-sector @(primero ? "cols" : "")">
+                        <h2>@Sector(sector.Key)</h2>
+                        @if (primero)
+                        {
+                            <span>Producción</span><span>Sobrante</span><span>Consumo</span>
+                        }
+                    </div>
+                    primero = false;
+
+                    foreach (var c in sector)
+                    {
+                        <button type="button" class="sob-fila @(c == elegida ? "on" : "")" data-comanda="@c.IdComanda">
+                            <span>@c.Receta</span>
+                            <span>@c.Porciones</span>
+                            <b>@(c.Sobrantes?.ToString() ?? "—")</b>
+                            <span>@(c.Servidas?.ToString() ?? "—")</span>
+                        </button>
+                    }
+                }
+            </div>
+
+            <div class="cmd-papel">
+                @foreach (var c in Model.Comandas)
+                {
+                    <form asp-action="Anotar" method="post" class="cmd-ticket sob-ticket" data-ticket="@c.IdComanda" hidden="@(c != elegida)">
+                        <input type="hidden" name="fecha" value="@fecha" />
+                        <input type="hidden" name="id" value="@c.IdComanda" />
+                        <header>
+                            <h2>@c.Receta</h2>
+                            <small>@Sector(c.Sector) · @Model.Fecha.ToString("ddd d/M")</small>
+                        </header>
+
+                        @if (pasado)
+                        {
+                            <p class="sob-pregunta">@c.Porciones porciones · ¿cuántas sobraron?</p>
+                            <div class="sob-numero">
+                                <button type="button" data-paso="-1" aria-label="Una menos">−</button>
+                                <input type="number" name="sobrantes[@c.IdComanda]" min="0" max="@c.Porciones" step="1" value="@c.Sobrantes"
+                                       placeholder="0" inputmode="numeric" autocomplete="off" aria-label="Porciones que sobraron de @c.Receta" />
+                                <button type="button" data-paso="1" aria-label="Una más">+</button>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="sob-pregunta">@c.Porciones porciones · todavía no se sirvió</p>
+                        }
+
+                        <div class="sob-historial">
+                            <h3>Historial</h3>
+                            @foreach (var h in c.Historial)
+                            {
+                                <div>
+                                    <span>@h.Fecha.ToString("ddd d/M")</span>
+                                    <i><b style="width:@(h.Porciones == 0 ? 0 : 100 * h.Sobrantes / h.Porciones)%"></b></i>
+                                    <em>@h.Sobrantes de @h.Porciones</em>
+                                </div>
+                            }
+                            @if (c.Historial.Count == 0)
+                            {
+                                <p>Todavía no hay otras veces anotadas.</p>
+                            }
+                        </div>
+
+                        @if (pasado)
+                        {
+                            <footer><button type="submit" class="cmd-btn">Anotar y seguir</button></footer>
+                        }
+                    </form>
+                }
+            </div>
+        </div>
+    }
 </div>
 
-@if (Model.Comandas.Count == 0)
-{
-    <p class="text-muted">Ese día no tiene comandas.</p>
-}
-else
-{
-    <form asp-action="Anotar" method="post">
-        <input type="hidden" name="fecha" value="@fecha" />
-
-        <div class="table-responsive">
-            <table class="table align-middle srv-tabla">
-                <thead>
-                    <tr>
-                        <th>Plato</th>
-                        <th class="text-end">Cocinadas</th>
-                        <th style="width: 10rem">Sobraron</th>
-                        <th class="text-end">Se sirvieron</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var sector in Model.Comandas.GroupBy(c => c.Sector))
-                    {
-                        <tr class="table-light"><th colspan="4" class="small text-uppercase">@sector.Key</th></tr>
-                        @foreach (var c in sector)
-                        {
-                            <tr>
-                                <td>@c.Receta</td>
-                                <td class="text-end">@c.Porciones</td>
-                                <td>
-                                    <input type="number" name="sobrantes[@c.IdComanda]" min="0" max="@c.Porciones" step="1"
-                                           class="form-control form-control-sm" value="@c.Sobrantes" inputmode="numeric"
-                                           aria-label="Porciones que sobraron de @c.Receta" />
-                                </td>
-                                <td class="text-end">@(c.Servidas?.ToString() ?? "—")</td>
-                            </tr>
-                        }
-                    }
-                </tbody>
-            </table>
-        </div>
-
-        <p class="form-text">En porciones. Dejá vacío lo que todavía no anotaste; 0 es que no sobró nada.</p>
-        <button type="submit" class="btn btn-primary rounded-pill px-4">Guardar</button>
-    </form>
+@section Scripts {
+    <script src="~/js/sobrantes.js" asp-append-version="true"></script>
 }
