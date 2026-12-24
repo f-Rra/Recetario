@@ -124,4 +124,36 @@ public class ServicioServiceTests
         Assert.Null(context.Comandas.Find(3)!.PorcionesSobrantes);
         Assert.Equal(5, context.Comandas.Find(1)!.PorcionesSobrantes);
     }
+
+    [Fact]
+    public async Task ElDia_TraeLasUltimasTresVecesAnotadasDeCadaPlato()
+    {
+        using var context = CrearContexto();
+        for (var i = 1; i <= 4; i++)
+        {
+            var anterior = Comanda(10 + i, 1, Hoy.AddDays(-7 * i), 100);
+            anterior.PorcionesSobrantes = i;
+            context.Comandas.Add(anterior);
+        }
+        context.SaveChanges();
+
+        var dia = await Servicio(context).ObtenerDiaAsync(Hoy);
+
+        Assert.Equal(new[] { 1, 2, 3 }, dia.Comandas[0].Historial.Select(h => h.Sobrantes));
+        Assert.Equal(Hoy.AddDays(-7), dia.Comandas[0].Historial[0].Fecha);
+        Assert.Empty(dia.Comandas[1].Historial);   // la de ayer quedó sin anotar
+    }
+
+    [Fact]
+    public async Task ElDia_CuentaLoAnotadoDeCadaDiaDeLaSemana()
+    {
+        using var context = CrearContexto();
+        await Servicio(context).AnotarAsync(Hoy, new Dictionary<int, int?> { [1] = 12 });
+
+        var semana = (await Servicio(context).ObtenerDiaAsync(Hoy)).Semana;
+
+        Assert.Equal(5, semana.Count);
+        Assert.Equal((1, 2), (semana[1].Anotados, semana[1].Total));   // martes: hoy
+        Assert.Equal((0, 1), (semana[0].Anotados, semana[0].Total));   // lunes: ayer
+    }
 }
