@@ -1,0 +1,40 @@
+@model (PersonaListaItem? Persona, List<OpcionIdNombre> Sectores)
+@* El dorso de la credencial: sirve para editar y, sin persona, para el alta *@
+@{
+    var p = Model.Persona;
+}
+
+<form asp-action="@(p is null ? "Crear" : "Editar")" method="post">
+    @if (p is not null)
+    {
+        <input type="hidden" name="IdPersona" value="@p.IdPersona" />
+        @* La tarjeta no muestra estos datos: viajan para que guardar no los borre *@
+        <input type="hidden" name="Email" value="@p.Email" />
+        <input type="hidden" name="Telefono" value="@p.Telefono" />
+    }
+    <div class="eq-datos">
+        <input name="Nombre" value="@p?.Nombre" placeholder="Nombre" aria-label="Nombre" maxlength="100" required />
+        <input name="Apellido" value="@p?.Apellido" placeholder="Apellido" aria-label="Apellido" maxlength="100" required />
+    </div>
+    <div class="eq-sectores">
+        @foreach (var sector in Model.Sectores)
+        {
+            <label>
+                <input type="checkbox" name="IdsSectores" value="@sector.Id" checked="@(p?.IdsSectores.Contains(sector.Id) == true)" />
+                <span>@sector.Nombre</span>
+            </label>
+        }
+    </div>
+    <div class="eq-botones">
+        @if (p is not null)
+        {
+            <button type="button" data-borrar>Eliminar</button>
+        }
+        else
+        {
+            <span></span>
+        }
+        <button type="button" data-cancelar>Cancelar</button>
+        <button type="submit" class="eq-guardar">Guardar</button>
+    </div>
+</form>

@@ -67,15 +67,3 @@ public class ResponsablesPorSector
         + SinSector.Count;
     public int SectoresSinCubrir => Sectores.Count(s => s.SinCubrir);
 }
-
-/// <summary>La pantalla: los sectores y los formularios de sus modales.</summary>
-public class ResponsablesPaginaViewModel
-{
-    public ResponsablesPorSector Datos { get; set; } = new();
-
-    public PersonaFormViewModel Nuevo { get; set; } = new();
-    public PersonaFormViewModel Edicion { get; set; } = new();
-
-    /// <summary>Se reabre el modal cuando el formulario vuelve con errores.</summary>
-    public string? ModalAbierto { get; set; }
-}

@@ -1,13 +1,12 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using RecetarioMVC.Data;
 using RecetarioMVC.Services;
 using RecetarioMVC.ViewModels;
 
 namespace RecetarioMVC.Controllers;
 
-// Una sola pantalla por sectores: las altas y ediciones son modales
+// Una tarjeta por persona; el alta y la edición van en el dorso de cada una
 [Authorize(Roles = DbSeeder.RolAdmin)]
 public class ResponsablesController : Controller
 {
@@ -20,7 +19,7 @@ public class ResponsablesController : Controller
 
     public async Task<IActionResult> Index()
     {
-        return View(await ArmarPaginaAsync());
+        return View(await _personas.ListarPorSectorAsync());
     }
 
     [HttpPost]
@@ -28,36 +27,24 @@ public class ResponsablesController : Controller
     public async Task<IActionResult> Crear(PersonaFormViewModel modelo)
     {
         if (!ModelState.IsValid)
-        {
-            var pagina = await ArmarPaginaAsync();
-            pagina.Nuevo = modelo;
-            pagina.ModalAbierto = "modalCrear";
-            return View(nameof(Index), pagina);
-        }
+            return VolverConError();
 
         await _personas.CrearAsync(modelo);
-        TempData["Exito"] = $"Responsable {modelo.Nombre.Trim()} {modelo.Apellido.Trim()} creado.";
+        TempData["Exito"] = $"{modelo.Nombre.Trim()} {modelo.Apellido.Trim()} se sumó al equipo.";
         return RedirectToAction(nameof(Index));
     }
 
-    // El prefijo separa este formulario del de alta: los dos modales viven en
-    // la misma página y, sin prefijo, un error de uno se pinta en el otro
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Editar([Bind(Prefix = "Edicion")] PersonaFormViewModel modelo)
+    public async Task<IActionResult> Editar(PersonaFormViewModel modelo)
     {
         if (!ModelState.IsValid)
-        {
-            var pagina = await ArmarPaginaAsync();
-            pagina.Edicion = modelo;
-            pagina.ModalAbierto = "modalEditar";
-            return View(nameof(Index), pagina);
-        }
+            return VolverConError();
 
         if (!await _personas.EditarAsync(modelo))
             return NotFound();
 
-        TempData["Exito"] = "Responsable actualizado.";
+        TempData["Exito"] = "Guardado.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -67,23 +54,17 @@ public class ResponsablesController : Controller
     {
         var error = await _personas.EliminarAsync(id);
         if (error is null)
-            TempData["Exito"] = "Responsable eliminado.";
+            TempData["Exito"] = "Persona eliminada.";
         else
             TempData["Error"] = error;
 
         return RedirectToAction(nameof(Index));
     }
 
-    private async Task<ResponsablesPaginaViewModel> ArmarPaginaAsync()
+    // El navegador ya pide lo obligatorio: acá llega solo lo que se le escape
+    private IActionResult VolverConError()
     {
-        var sectores = await _personas.ListarSectoresAsync();
-        ViewBag.Sectores = sectores
-            .Select(c => new SelectListItem(c.Nombre, c.IdClasificacion.ToString()))
-            .ToList();
-
-        return new ResponsablesPaginaViewModel
-        {
-            Datos = await _personas.ListarPorSectorAsync()
-        };
+        TempData["Error"] = ModelState.Values.SelectMany(v => v.Errors).First().ErrorMessage;
+        return RedirectToAction(nameof(Index));
     }
 }
