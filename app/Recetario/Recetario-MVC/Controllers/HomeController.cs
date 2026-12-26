@@ -23,9 +23,9 @@ public class HomeController : Controller
         if (User.IsInRole(DbSeeder.RolBodeguero))
             return RedirectToAction("Index", "Bodega");
 
-        // Para Cocina la pantalla de trabajo son las comandas
+        // Una cuenta sin rol no tiene ninguna pantalla
         if (!User.IsInRole(DbSeeder.RolAdmin))
-            return RedirectToAction("Index", "Comandas");
+            return Forbid();
 
         return View(await _menuDelDia.ObtenerHoyAsync());
     }

@@ -9,8 +9,7 @@ using RecetarioMVC.ViewModels;
 
 namespace RecetarioMVC.Controllers;
 
-// Index es de consulta (Cocina incluida); el resto exige Admin. El bodeguero no entra
-[Authorize(Roles = DbSeeder.AdminYCocina)]
+[Authorize(Roles = DbSeeder.RolAdmin)]
 public class RecetasController : Controller
 {
     private readonly IRecetaService _recetas;
@@ -44,7 +43,6 @@ public class RecetasController : Controller
     // trabajo real (ingredientes y procedimiento)
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = DbSeeder.RolAdmin)]
     public async Task<IActionResult> Crear(
         [Bind(Prefix = "Nueva")] RecetaFormViewModel modelo, string? busqueda)
     {
@@ -62,7 +60,6 @@ public class RecetasController : Controller
     }
 
     [HttpGet]
-    [Authorize(Roles = DbSeeder.RolAdmin)]
     public async Task<IActionResult> Editar(int id)
     {
         var modelo = await _recetas.ObtenerDetalleAsync(id);
@@ -75,7 +72,6 @@ public class RecetasController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = DbSeeder.RolAdmin)]
     public async Task<IActionResult> EditarDatos(RecetaFormViewModel datos)
     {
         if (!ModelState.IsValid)
@@ -94,7 +90,6 @@ public class RecetasController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = DbSeeder.RolAdmin)]
     public async Task<IActionResult> AgregarIngrediente(IngredienteRecetaFormViewModel nuevoIngrediente)
     {
         if (!ModelState.IsValid)
@@ -115,7 +110,6 @@ public class RecetasController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = DbSeeder.RolAdmin)]
     public async Task<IActionResult> QuitarIngrediente(int idReceta, int idIngrediente)
     {
         if (await _recetas.QuitarIngredienteAsync(idReceta, idIngrediente))
@@ -128,7 +122,6 @@ public class RecetasController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = DbSeeder.RolAdmin)]
     public async Task<IActionResult> AgregarPaso(PasoFormViewModel nuevoPaso)
     {
         if (!ModelState.IsValid)
@@ -147,7 +140,6 @@ public class RecetasController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = DbSeeder.RolAdmin)]
     public async Task<IActionResult> QuitarPaso(int idProcedimiento, int idReceta)
     {
         if (await _recetas.QuitarPasoAsync(idProcedimiento, idReceta))
@@ -160,7 +152,6 @@ public class RecetasController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = DbSeeder.RolAdmin)]
     public async Task<IActionResult> GuardarCambios(CambiosRecetaFormViewModel cambios)
     {
         if (!ModelState.IsValid)
@@ -181,7 +172,6 @@ public class RecetasController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = DbSeeder.RolAdmin)]
     public async Task<IActionResult> Eliminar(int id)
     {
         var error = await _recetas.EliminarAsync(id);

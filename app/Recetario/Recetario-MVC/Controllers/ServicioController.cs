@@ -8,7 +8,7 @@ using RecetarioMVC.ViewModels;
 namespace RecetarioMVC.Controllers;
 
 /// <summary>Lo que sobró de cada plato al terminar el servicio. Lo anotan Admin y cocina.</summary>
-[Authorize(Roles = DbSeeder.AdminYCocina)]
+[Authorize(Roles = DbSeeder.RolAdmin)]
 public class ServicioController : Controller
 {
     private readonly IServicioService _servicio;

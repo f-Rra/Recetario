@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = "Usuarios";
     ViewData["SinTitulo"] = true; // los títulos de cada rol ubican solos
-    var total = Model.Administradores.Count + Model.Cocina.Count + Model.Bodega.Count + Model.SinRol.Count;
+    var total = Model.Administradores.Count + Model.Bodega.Count + Model.SinRol.Count;
 }
 
 <div class="filtros-cocina">
@@ -21,17 +21,6 @@
     <div>
         <h4 class="usr-titulo">ADMINISTRADORES · @Model.Administradores.Count</h4>
         @foreach (var usuario in Model.Administradores)
-        {
-            <partial name="_Usuario" model="usuario" />
-        }
-    </div>
-    <div>
-        <h4 class="usr-titulo">COCINA · @Model.Cocina.Count</h4>
-        @if (Model.Cocina.Count == 0)
-        {
-            <p class="text-muted small">Nadie de cocina todavía: sin usuarios acá, nadie puede armar comandas.</p>
-        }
-        @foreach (var usuario in Model.Cocina)
         {
             <partial name="_Usuario" model="usuario" />
         }
@@ -106,7 +95,6 @@
                             </label>
                             <select asp-for="Nuevo.Rol" class="form-select">
                                 <option value="">Elegí un rol…</option>
-                                <option value="@DbSeeder.RolCocina">Cocina — arma comandas</option>
                                 <option value="@DbSeeder.RolBodeguero">Bodeguero — entrega la mercadería</option>
                                 <option value="@DbSeeder.RolAdmin">Admin — gestiona todo</option>
                             </select>

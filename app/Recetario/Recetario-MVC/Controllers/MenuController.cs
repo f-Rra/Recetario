@@ -9,7 +9,7 @@ using RecetarioMVC.Services;
 namespace RecetarioMVC.Controllers;
 
 /// <summary>El menú de la semana, que hoy vive en una planilla. Lo arma quien planifica: Admin y cocina.</summary>
-[Authorize(Roles = DbSeeder.AdminYCocina)]
+[Authorize(Roles = DbSeeder.RolAdmin)]
 public class MenuController : Controller
 {
     private readonly IMenuService _menu;

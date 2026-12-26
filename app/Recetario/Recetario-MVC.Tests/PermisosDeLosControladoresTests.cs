@@ -20,7 +20,7 @@ public class PermisosDeLosControladoresTests
     // Controladores enteros que son solo del Admin
     private static readonly string[] SoloAdmin =
     [
-        "Ingredientes", "Ingresos", "Responsables", "Usuarios"
+        "Comandas", "Ingredientes", "Ingresos", "Menu", "Recetas", "Responsables", "Servicio", "Stock", "Usuarios"
     ];
 
     private static IEnumerable<Type> Controladores() =>
@@ -74,27 +74,6 @@ public class PermisosDeLosControladoresTests
         }
     }
 
-    [Theory]
-    [InlineData(typeof(RecetasController))]
-    [InlineData(typeof(StockController))]
-    [InlineData(typeof(ComandasController))]
-    public void LasAccionesQueModifican_SoloSePuedenHacerSiendoAdmin_SalvoLasDeLaCocina(Type controlador)
-    {
-        // Cocina trabaja con comandas: ahí solo se pide haber ingresado. En recetas y stock
-        // puede mirar, pero no modificar.
-        if (controlador == typeof(ComandasController))
-        {
-            Assert.All(Acciones(controlador), m => Assert.Equal(DbSeeder.AdminYCocina, RolesQuePide(controlador, m)));
-            return;
-        }
-
-        foreach (var m in Acciones(controlador).Where(m => m.GetCustomAttribute<HttpPostAttribute>() is not null))
-        {
-            Assert.True(RolesQuePide(controlador, m) == DbSeeder.RolAdmin,
-                $"{Nombre(controlador)}.{m.Name} modifica datos y no pide el rol Admin.");
-        }
-    }
-
     // Un [Authorize] a secas deja pasar a cualquiera que haya ingresado, y con el bodeguero eso
     // ya no alcanza: tiene que pedir roles. Las excepciones son las de cuenta (cambiar la propia
     // contraseña, salir) y el inicio, que cada uno deriva a su pantalla.
@@ -113,14 +92,13 @@ public class PermisosDeLosControladoresTests
         Assert.Empty(abiertasAlBodeguero);
     }
 
-    // La pantalla del bodeguero es de él y del Admin: la cocina no entrega mercadería
+    // La pantalla del bodeguero es de él y del Admin
     [Fact]
-    public void LaPantallaDeBodega_EsDelBodegueroYDelAdmin_NoDeLaCocina()
+    public void LaPantallaDeBodega_EsDelBodegueroYDelAdmin()
     {
         var bodega = Controladores().Single(c => Nombre(c) == "Bodega");
 
         Assert.All(Acciones(bodega), m => Assert.Equal(DbSeeder.AdminYBodeguero, RolesQuePide(bodega, m)));
-        Assert.DoesNotContain(DbSeeder.RolCocina, DbSeeder.AdminYBodeguero.Split(','));
     }
 
     [Fact]
@@ -135,13 +113,4 @@ public class PermisosDeLosControladoresTests
 
         Assert.Empty(sinToken);
     }
-
-    [Fact]
-    public void LoQueSobro_LoAnotanAdminYCocina_YNadieMas()
-    {
-        var controlador = typeof(ServicioController);
-
-        Assert.All(Acciones(controlador), m => Assert.Equal(DbSeeder.AdminYCocina, RolesQuePide(controlador, m)));
-    }
 }
-

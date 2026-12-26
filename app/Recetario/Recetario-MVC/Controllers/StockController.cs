@@ -12,8 +12,7 @@ using RecetarioMVC.ViewModels;
 
 namespace RecetarioMVC.Controllers;
 
-// Consulta para Admin y Cocina; registrar movimientos sigue siendo de Admin. El bodeguero no entra
-[Authorize(Roles = DbSeeder.AdminYCocina)]
+[Authorize(Roles = DbSeeder.RolAdmin)]
 public class StockController : Controller
 {
     private readonly IStockService _stock;
@@ -56,7 +55,6 @@ public class StockController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = DbSeeder.RolAdmin)]
     public async Task<IActionResult> RegistrarMovimiento(MovimientoFormViewModel modelo)
     {
         if (!ModelState.IsValid)
@@ -76,7 +74,6 @@ public class StockController : Controller
     }
 
     [HttpGet]
-    [Authorize(Roles = DbSeeder.RolAdmin)]
     public async Task<IActionResult> Inventario(Deposito deposito = Deposito.Bodega)
     {
         return View(await _stock.ObtenerInventarioAsync(deposito));
@@ -88,7 +85,6 @@ public class StockController : Controller
     /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = DbSeeder.RolAdmin)]
     public async Task<IActionResult> ExportarInventario(InventarioViewModel modelo)
     {
         var inventario = await _stock.ObtenerInventarioAsync(modelo.Deposito);
@@ -106,7 +102,6 @@ public class StockController : Controller
 
     /// <summary>La hoja para contar a mano: a ciegas, sin lo que dice el sistema.</summary>
     [HttpGet]
-    [Authorize(Roles = DbSeeder.RolAdmin)]
     public async Task<IActionResult> PlanillaInventario(Deposito deposito = Deposito.Bodega)
     {
         var inventario = await _stock.ObtenerInventarioAsync(deposito);
@@ -135,7 +130,6 @@ public class StockController : Controller
     /// <summary>Confirma el inventario: cada cantidad distinta a la del sistema genera un ajuste.</summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = DbSeeder.RolAdmin)]
     public async Task<IActionResult> Inventario(InventarioViewModel modelo)
     {
         // Un número mal escrito o negativo se corrige: ignorarlo dejaría el ingrediente sin contar

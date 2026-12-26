@@ -10,7 +10,7 @@ using RecetarioMVC.ViewModels;
 namespace RecetarioMVC.Controllers;
 
 /// <summary>La comanda de cada día: armada desde el menú, se ajusta y se imprime.</summary>
-[Authorize(Roles = DbSeeder.AdminYCocina)]
+[Authorize(Roles = DbSeeder.RolAdmin)]
 public class ComandasController : Controller
 {
     private const string ClavePdf = "ComandasPdf";

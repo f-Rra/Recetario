@@ -58,7 +58,6 @@ public class RestablecerPasswordViewModel
 public class UsuariosPaginaViewModel
 {
     public List<UsuarioListaViewModel> Administradores { get; set; } = new();
-    public List<UsuarioListaViewModel> Cocina { get; set; } = new();
 
     /// <summary>Bodegueros: entregan la mercadería desde el celular.</summary>
     public List<UsuarioListaViewModel> Bodega { get; set; } = new();

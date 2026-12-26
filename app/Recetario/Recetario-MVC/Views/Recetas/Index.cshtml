@@ -4,7 +4,6 @@
 @{
     ViewData["Title"] = "Recetas";
     ViewData["SinTitulo"] = true; // el encabezado va dentro de la pantalla
-    var esAdmin = User.IsInRole(DbSeeder.RolAdmin);
     var clasificaciones = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Clasificaciones;
     var elegida = Model.Seleccionada;
     var buscando = !string.IsNullOrWhiteSpace(Model.Busqueda);
@@ -17,13 +16,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM3 10h18" /><path class="rcl-vapor" d="M9 6c0-2 1-2 1-3M14 6c0-2 1-2 1-3" /></svg>
             Listado de recetas
         </h1>
-        @if (esAdmin)
-        {
-            <button type="button" class="btn btn-primary rounded-pill px-3"
-                    data-bs-toggle="modal" data-bs-target="#modalCrear">
-                <i class="bi bi-plus-lg"></i> Nueva receta
-            </button>
-        }
+        <button type="button" class="btn btn-primary rounded-pill px-3"
+                data-bs-toggle="modal" data-bs-target="#modalCrear">
+            <i class="bi bi-plus-lg"></i> Nueva receta
+        </button>
     </div>
 
     <div class="rcl-maestro">
@@ -100,18 +96,15 @@
                            class="rcl-redondo" title="Imprimir" aria-label="Imprimir la receta">
                             <i class="bi bi-printer"></i>
                         </a>
-                        @if (esAdmin)
-                        {
-                            <a asp-action="Editar" asp-route-id="@elegida.IdReceta"
-                               class="rcl-redondo" title="Editar" aria-label="Editar la receta">
-                                <i class="bi bi-pencil"></i>
-                            </a>
-                            <button type="button" class="rcl-redondo rcl-peligro" title="Eliminar" aria-label="Eliminar la receta"
-                                    data-bs-toggle="modal" data-bs-target="#modalEliminar"
-                                    data-id="@elegida.IdReceta" data-nombre="@elegida.Nombre">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        }
+                        <a asp-action="Editar" asp-route-id="@elegida.IdReceta"
+                           class="rcl-redondo" title="Editar" aria-label="Editar la receta">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <button type="button" class="rcl-redondo rcl-peligro" title="Eliminar" aria-label="Eliminar la receta"
+                                data-bs-toggle="modal" data-bs-target="#modalEliminar"
+                                data-id="@elegida.IdReceta" data-nombre="@elegida.Nombre">
+                            <i class="bi bi-trash"></i>
+                        </button>
                     </div>
                 </header>
 
@@ -152,92 +145,89 @@
     </div>
 </div>
 
-@if (esAdmin)
-{
-    @* ============ Alta ============ *@
-    <div class="modal fade" id="modalCrear" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <form asp-action="Crear" method="post">
-                    <input type="hidden" name="busqueda" value="@Model.Busqueda" />
-                    <div class="modal-header">
-                        <h5 class="modal-title">Nueva receta</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+@* ============ Alta ============ *@
+<div class="modal fade" id="modalCrear" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form asp-action="Crear" method="post">
+                <input type="hidden" name="busqueda" value="@Model.Busqueda" />
+                <div class="modal-header">
+                    <h5 class="modal-title">Nueva receta</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
 
-                        <div class="row">
-                            <div class="col-4 mb-3">
-                                <label asp-for="Nueva.Codigo" class="form-label"></label>
-                                <input asp-for="Nueva.Codigo" class="form-control" readonly />
-                            </div>
-                            <div class="col-8 mb-3">
-                                <label asp-for="Nueva.Nombre" class="form-label">
-                                    <span class="req text-danger">*</span> Nombre
-                                </label>
-                                <input asp-for="Nueva.Nombre" class="form-control" />
-                                <span asp-validation-for="Nueva.Nombre" class="text-danger"></span>
-                            </div>
+                    <div class="row">
+                        <div class="col-4 mb-3">
+                            <label asp-for="Nueva.Codigo" class="form-label"></label>
+                            <input asp-for="Nueva.Codigo" class="form-control" readonly />
                         </div>
-
-                        <div class="row">
-                            <div class="col-7 mb-1">
-                                <label asp-for="Nueva.IdClasificacion" class="form-label">
-                                    <span class="req text-danger">*</span> Clasificación
-                                </label>
-                                <select asp-for="Nueva.IdClasificacion" asp-items="clasificaciones" class="form-select">
-                                    <option value="">Elegí una clasificación…</option>
-                                </select>
-                                <span asp-validation-for="Nueva.IdClasificacion" class="text-danger"></span>
-                            </div>
-                            <div class="col-5 mb-1">
-                                <label asp-for="Nueva.PorcionesBase" class="form-label">
-                                    <span class="req text-danger">*</span> Porciones base
-                                </label>
-                                <input asp-for="Nueva.PorcionesBase" class="form-control" />
-                                <span asp-validation-for="Nueva.PorcionesBase" class="text-danger"></span>
-                            </div>
-                        </div>
-
-                        <input type="hidden" asp-for="Nueva.Activo" value="true" />
-                        <div class="form-text mt-3">
-                            Al guardar se sigue a la edición, donde se cargan los ingredientes
-                            y el procedimiento.
+                        <div class="col-8 mb-3">
+                            <label asp-for="Nueva.Nombre" class="form-label">
+                                <span class="req text-danger">*</span> Nombre
+                            </label>
+                            <input asp-for="Nueva.Nombre" class="form-control" />
+                            <span asp-validation-for="Nueva.Nombre" class="text-danger"></span>
                         </div>
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-primary">Crear y cargar contenido</button>
+
+                    <div class="row">
+                        <div class="col-7 mb-1">
+                            <label asp-for="Nueva.IdClasificacion" class="form-label">
+                                <span class="req text-danger">*</span> Clasificación
+                            </label>
+                            <select asp-for="Nueva.IdClasificacion" asp-items="clasificaciones" class="form-select">
+                                <option value="">Elegí una clasificación…</option>
+                            </select>
+                            <span asp-validation-for="Nueva.IdClasificacion" class="text-danger"></span>
+                        </div>
+                        <div class="col-5 mb-1">
+                            <label asp-for="Nueva.PorcionesBase" class="form-label">
+                                <span class="req text-danger">*</span> Porciones base
+                            </label>
+                            <input asp-for="Nueva.PorcionesBase" class="form-control" />
+                            <span asp-validation-for="Nueva.PorcionesBase" class="text-danger"></span>
+                        </div>
                     </div>
+
+                    <input type="hidden" asp-for="Nueva.Activo" value="true" />
+                    <div class="form-text mt-3">
+                        Al guardar se sigue a la edición, donde se cargan los ingredientes
+                        y el procedimiento.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Crear y cargar contenido</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@* ============ Eliminar ============ *@
+<div class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Eliminar receta</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                Se va a eliminar <b id="modalEliminarNombre"></b> con sus ingredientes y procedimiento.
+                Esta acción no se puede deshacer.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <form asp-action="Eliminar" method="post" class="d-inline">
+                    <input type="hidden" name="id" id="modalEliminarId" />
+                    <button type="submit" class="btn btn-danger">Eliminar</button>
                 </form>
             </div>
         </div>
     </div>
-
-    @* ============ Eliminar ============ *@
-    <div class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Eliminar receta</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                </div>
-                <div class="modal-body">
-                    Se va a eliminar <b id="modalEliminarNombre"></b> con sus ingredientes y procedimiento.
-                    Esta acción no se puede deshacer.
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <form asp-action="Eliminar" method="post" class="d-inline">
-                        <input type="hidden" name="id" id="modalEliminarId" />
-                        <button type="submit" class="btn btn-danger">Eliminar</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-}
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

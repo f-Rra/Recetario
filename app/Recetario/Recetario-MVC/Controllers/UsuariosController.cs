@@ -31,7 +31,7 @@ public class UsuariosController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Crear([Bind(Prefix = "Nuevo")] CrearUsuarioViewModel modelo)
     {
-        if (modelo.Rol is not (DbSeeder.RolAdmin or DbSeeder.RolCocina or DbSeeder.RolBodeguero))
+        if (modelo.Rol is not (DbSeeder.RolAdmin or DbSeeder.RolBodeguero))
             ModelState.AddModelError(nameof(modelo.Rol), "Elegí un rol válido.");
 
         if (ModelState.IsValid)
@@ -147,7 +147,6 @@ public class UsuariosController : Controller
             switch (rol)
             {
                 case DbSeeder.RolAdmin: pagina.Administradores.Add(item); break;
-                case DbSeeder.RolCocina: pagina.Cocina.Add(item); break;
                 case DbSeeder.RolBodeguero: pagina.Bodega.Add(item); break;
                 default: pagina.SinRol.Add(item); break;
             }
