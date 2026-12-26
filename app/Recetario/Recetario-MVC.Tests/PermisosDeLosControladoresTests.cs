@@ -75,8 +75,8 @@ public class PermisosDeLosControladoresTests
     }
 
     // Un [Authorize] a secas deja pasar a cualquiera que haya ingresado, y con el bodeguero eso
-    // ya no alcanza: tiene que pedir roles. Las excepciones son las de cuenta (cambiar la propia
-    // contraseña, salir) y el inicio, que cada uno deriva a su pantalla.
+    // ya no alcanza: tiene que pedir roles. Las excepciones son salir de la
+    // cuenta y el inicio, que cada uno deriva a su pantalla.
     [Fact]
     public void ElBodeguero_NoEntraANingunaPantallaDeLaCocina()
     {

@@ -87,37 +87,5 @@ public class AccesoController : Controller
     }
 
     [HttpGet]
-    [Authorize]
-    public IActionResult CambiarPassword() => View();
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    [Authorize]
-    public async Task<IActionResult> CambiarPassword(CambiarPasswordViewModel modelo)
-    {
-        if (!ModelState.IsValid)
-            return View(modelo);
-
-        var usuario = await _userManager.GetUserAsync(User);
-        if (usuario is null)
-            return RedirectToAction(nameof(Login));
-
-        var resultado = await _userManager.ChangePasswordAsync(
-            usuario, modelo.PasswordActual, modelo.PasswordNueva);
-
-        if (resultado.Succeeded)
-        {
-            await _signInManager.RefreshSignInAsync(usuario);
-            TempData["Exito"] = "Contraseña actualizada.";
-            return RedirectToAction("Index", "Home");
-        }
-
-        foreach (var error in resultado.Errors)
-            ModelState.AddModelError(string.Empty, error.Description);
-
-        return View(modelo);
-    }
-
-    [HttpGet]
     public IActionResult Denegado() => View();
 }
