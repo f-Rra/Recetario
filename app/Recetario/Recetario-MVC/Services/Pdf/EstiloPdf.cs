@@ -31,7 +31,7 @@ public static class EstiloPdf
                 });
                 fila.ConstantItem(150).AlignRight().Column(c =>
                 {
-                    c.Item().AlignRight().Text("Recetario").FontSize(15).Bold().FontColor(Azul);
+                    c.Item().AlignRight().Text("Gestión Gastronómica").FontSize(15).Bold().FontColor(Azul);
                     c.Item().AlignRight().Text("GRUPO SOUTHEX").FontSize(8).FontColor(GrisSuave).LetterSpacing(0.1f);
                 });
             });

@@ -11,7 +11,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] — Recetario</title>
+    <title>@ViewData["Title"] — Gestión Gastronómica</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -19,7 +19,7 @@
 <body>
     @* Sin menú lateral: el bodeguero tiene una sola pantalla y trabaja con el celular en la mano *@
     <header class="bdg-barra">
-        <a class="bdg-marca" asp-controller="Bodega" asp-action="Index">Recetario <small>Bodega</small></a>
+        <a class="bdg-marca" asp-controller="Bodega" asp-action="Index">Gestión Gastronómica <small>Bodega</small></a>
         <span class="bdg-usuario">@(usuario?.NombreCompleto ?? "")</span>
         <form asp-controller="Acceso" asp-action="Logout" method="post" class="d-inline">
             <button type="submit" class="bdg-salir">Salir</button>
