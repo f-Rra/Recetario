@@ -9,72 +9,84 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Iniciar sesión — Gestión Gastronómica</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="icon" href="~/favicon.ico" />
     <style>
-        /* Estilos propios de la pantalla de login, con la paleta de la app.
-           El resto de la app usa el layout general. */
-        body {
-            background: #F5F7F9;
-            font-family: "Segoe UI", system-ui, sans-serif;
-            color: #2B3A45;
-            display: grid;
-            place-items: center;
-            min-height: 100vh;
-            margin: 0;
+        /* Estilos propios del ingreso: no usa el layout general ni Bootstrap */
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; display: flex; font-family: "Segoe UI", system-ui, sans-serif; color: #0C5A85; background: #fff; }
+        .marca { width: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px 16px; background: #1078B0; color: #fff; text-align: center; }
+        .disco { display: grid; place-items: center; width: 128px; height: 128px; margin-bottom: 14px; border-radius: 50%; background: #fff; }
+        .disco img { height: 78px; }
+        h1 { margin: 0; font-size: 2rem; }
+        .marca ul { display: grid; grid-auto-flow: column; grid-auto-columns: 96px; margin: 28px 0 0; padding: 0; list-style: none; font-size: .82rem; font-weight: 600; white-space: nowrap; }
+        .marca li { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .marca li b { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, .15); }
+        .marca svg { width: 22px; height: 22px; fill: currentColor; }
+        .marca small { margin-top: 34px; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: #B9DCEF; }
+        main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px 20px; }
+        form { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 360px; }
+        h2 { margin: 0 0 4px; font-size: 1.6rem; }
+        .campo { display: flex; flex-direction: column; gap: 4px; }
+        .campo label { font-size: .8rem; font-weight: 700; }
+        .campo input { height: 40px; border: 0; border-bottom: 2px solid #C9D9E5; outline: 0; font: inherit; color: #2B3A45; }
+        .campo input:focus { border-color: #1078B0; }
+        .recordar { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: #6C7A85; }
+        button { height: 44px; border: 0; border-radius: 99px; background: #1078B0; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+        button:hover { background: #0C5A85; }
+        button:focus-visible, .recordar input:focus-visible { outline: 2px solid #0C5A85; outline-offset: 2px; }
+        .field-validation-error { font-size: .8rem; color: #E01820; }
+        .validation-summary-errors { padding: 4px 14px; border-radius: 10px; background: #FDECEC; color: #E01820; font-size: .85rem; font-weight: 700; }
+        .validation-summary-errors ul { margin: 6px 0; padding: 0; list-style: none; }
+        .validation-summary-valid { display: none; }
+
+        /* En el celular (el bodeguero) la marca pasa arriba y queda solo lo necesario */
+        @@media (max-width: 760px) {
+            body { flex-direction: column; }
+            .marca { width: 100%; }
+            .disco { width: 80px; height: 80px; margin-bottom: 10px; }
+            .disco img { height: 48px; }
+            h1 { font-size: 1.5rem; }
+            .marca ul, .marca small { display: none; }
+            main { justify-content: flex-start; }
         }
-        .login-card {
-            background: #fff;
-            border-radius: 8px;
-            box-shadow: 0 2px 12px rgba(16, 60, 90, 0.10);
-            width: 100%;
-            max-width: 400px;
-            padding: 36px 32px;
-        }
-        .login-brand { text-align: center; margin-bottom: 28px; }
-        .login-brand h1 { font-size: 26px; font-weight: 650; color: #1078B0; margin: 0; }
-        .login-brand small {
-            color: #6C7A85; text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px;
-        }
-        .form-label { font-weight: 600; font-size: 14px; }
-        .form-control:focus {
-            border-color: #68A8D0;
-            box-shadow: 0 0 0 3px rgba(104, 168, 208, 0.25);
-        }
-        .btn-ingresar {
-            background: #1078B0; border: none; color: #fff; font-weight: 600; width: 100%;
-        }
-        .btn-ingresar:hover { background: #0C5A85; color: #fff; }
-        .text-danger { font-size: 13px; }
     </style>
 </head>
 <body>
-    <main class="login-card">
-        <div class="login-brand">
-            <h1>Gestión Gastronómica</h1>
-            <small>Grupo Southex</small>
-        </div>
+    <header class="marca">
+        <span class="disco"><img src="~/img/southex-x.png" alt="" /></span>
+        <h1>Gestión Gastronómica</h1>
+        <ul>
+            <li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h3v18H4V4h3zm11 8H6v10h12z" /></svg></b>Menú</li>
+            <li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2zm3 5v2h6V7zm0 4v2h6v-2z" /></svg></b>Comandas</li>
+            <li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6.500 12 11l9-4.500zM2.500 8.500v9L11 22v-9.200zm19 0L13 12.800V22l8.500-4.500z" /></svg></b>Stock</li>
+            <li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h7v18H4zm9 0h7v18h-7z" /></svg></b>Recetas</li>
+        </ul>
+        <small>Grupo Southex</small>
+    </header>
 
+    <main>
         <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
-            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            <h2>Ingresar</h2>
+            <div asp-validation-summary="ModelOnly"></div>
 
-            <div class="mb-3">
-                <label asp-for="Email" class="form-label"></label>
-                <input asp-for="Email" class="form-control" autofocus autocomplete="username" />
-                <span asp-validation-for="Email" class="text-danger"></span>
+            <div class="campo">
+                <label asp-for="Email"></label>
+                <input asp-for="Email" autofocus autocomplete="username" placeholder="nombre@ejemplo.com" />
+                <span asp-validation-for="Email"></span>
             </div>
 
-            <div class="mb-3">
-                <label asp-for="Password" class="form-label"></label>
-                <input asp-for="Password" class="form-control" autocomplete="current-password" />
-                <span asp-validation-for="Password" class="text-danger"></span>
+            <div class="campo">
+                <label asp-for="Password"></label>
+                <input asp-for="Password" autocomplete="current-password" />
+                <span asp-validation-for="Password"></span>
             </div>
 
-            <div class="form-check mb-4">
-                <input asp-for="Recordarme" class="form-check-input" />
-                <label asp-for="Recordarme" class="form-check-label"></label>
-            </div>
+            <label class="recordar">
+                <input asp-for="Recordarme" />
+                Mantener la sesión iniciada
+            </label>
 
-            <button type="submit" class="btn btn-ingresar">Ingresar</button>
+            <button type="submit">Ingresar</button>
         </form>
     </main>
 
