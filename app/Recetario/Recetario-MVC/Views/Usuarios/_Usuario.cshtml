@@ -1,40 +1,83 @@
 @model UsuarioListaViewModel
-@*
-    Un usuario dentro del bloque de su rol. El propio no se puede desactivar:
-    el botón directamente no está, en vez de fallar al apretarlo.
-*@
+@using RecetarioMVC.Data
+@{
+    var rol = Model.Rol == DbSeeder.RolAdmin ? "Administrador" : Model.Rol == DbSeeder.RolBodeguero ? "Bodeguero" : "Sin rol";
+    var estado = !Model.Activo ? "eq-baja" : rol == "Sin rol" ? "eq-sin" : "";
+}
+@* Una credencial: al frente quién es, al dorso lo que se puede cambiar *@
 
-<div class="usr @(Model.Activo ? "" : "inactivo")">
-    <div class="datos">
-        <div class="nombre">
+<div class="eq-card @estado">
+    <div class="eq-cara">
+        <span class="eq-ranura"></span>
+        <header class="eq-franja">@rol</header>
+        <span class="eq-redondo">
+            @if (Model.Rol == DbSeeder.RolBodeguero)
+            {
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6.5 12 11l9-4.500zM2.5 8.500v9L11 22v-9.200zm19 0L13 12.800V22l8.500-4.500z" /></svg>
+            }
+            else
+            {
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5.200 3.400 9.200 8 11 4.600-1.800 8-5.800 8-11V5zm-1.200 14.200-3.500-3.500 1.700-1.700 1.800 1.800 4.300-4.300 1.700 1.700z" /></svg>
+            }
+        </span>
+        <div class="eq-nombre con-mail">
             @Model.NombreCompleto
             @if (Model.EsUsuarioActual)
             {
-                <span class="badge rounded-pill badge-estado-bajo">vos</span>
+                <span class="eq-vos">vos</span>
             }
         </div>
-        <div class="mail">
-            @Model.Email
-            @if (!Model.Activo)
-            {
-                <text>· inactivo</text>
-            }
-        </div>
+        <small title="@Model.Email">@Model.Email</small>
+        <footer class="eq-pie">
+            <span>@(Model.Activo ? "" : "Sin acceso")</span>
+            <button type="button" class="eq-lapiz" data-editar title="Editar" aria-label="Editar a @Model.NombreCompleto">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.300V21h3.700L17.800 9.900l-3.700-3.700zM20.700 7c.4-.4.4-1 0-1.400l-2.300-2.300c-.4-.4-1-.4-1.400 0l-1.800 1.800 3.700 3.700z" /></svg>
+            </button>
+        </footer>
     </div>
 
-    <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3"
-            data-bs-toggle="modal" data-bs-target="#modalPassword"
-            data-id="@Model.Id" data-nombre="@Model.NombreCompleto">
-        Contraseña
-    </button>
-
-    @if (!Model.EsUsuarioActual)
-    {
-        <form asp-action="CambiarEstado" asp-route-id="@Model.Id" method="post" class="d-inline">
-            <button type="submit"
-                    class="btn btn-sm rounded-pill px-3 @(Model.Activo ? "btn-outline-danger" : "btn-outline-success")">
-                @(Model.Activo ? "Desactivar" : "Reactivar")
-            </button>
+    <div class="eq-dorso">
+        <form asp-action="Editar" method="post" autocomplete="off">
+            <input type="hidden" name="Id" value="@Model.Id" />
+            <div class="eq-datos">
+                <input name="Nombre" value="@Model.Nombre" placeholder="Nombre" aria-label="Nombre" maxlength="100" required />
+                <input name="Apellido" value="@Model.Apellido" placeholder="Apellido" aria-label="Apellido" maxlength="100" required />
+            </div>
+            <div class="eq-datos eq-medio"><partial name="_Clave" model="false" /></div>
+            <div class="eq-botones">
+                @if (Model.EsUsuarioActual)
+                {
+                    <span class="eq-propia">Es tu cuenta</span>
+                }
+                else if (Model.Activo)
+                {
+                    <button type="button" data-borrar>Desactivar</button>
+                }
+                else
+                {
+                    <button type="submit" form="reactivar-@Model.Id">Reactivar</button>
+                }
+                <button type="button" data-cancelar>Cancelar</button>
+                <button type="submit" class="eq-guardar">Guardar</button>
+            </div>
         </form>
-    }
+
+        @if (!Model.EsUsuarioActual)
+        {
+            if (Model.Activo)
+            {
+                <div class="eq-borrar">
+                    <span>¿Desactivar a @Model.NombreCompleto?</span>
+                    <form asp-action="CambiarEstado" asp-route-id="@Model.Id" method="post">
+                        <button type="submit" class="cmd-btn">Desactivar</button>
+                    </form>
+                    <button type="button" class="cmd-btn claro" data-volver>Volver</button>
+                </div>
+            }
+            else
+            {
+                <form id="reactivar-@Model.Id" asp-action="CambiarEstado" asp-route-id="@Model.Id" method="post" hidden></form>
+            }
+        }
+    </div>
 </div>

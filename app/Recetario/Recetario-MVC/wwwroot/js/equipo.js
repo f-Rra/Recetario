@@ -1,4 +1,4 @@
-// Equipo: cada credencial se da vuelta para editarla; solo una a la vez
+// Equipo y Usuarios: cada credencial se da vuelta para editarla; solo una a la vez
 (function () {
     var grilla = document.querySelector(".eq-grilla");
     if (!grilla) return;

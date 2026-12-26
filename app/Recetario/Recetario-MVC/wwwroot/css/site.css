@@ -686,75 +686,6 @@ td.num + td {
   .igr-pie { flex-direction: column; align-items: stretch; }
 }
 
-/* ---------- Usuarios: un bloque por rol ---------- */
-
-.usr-columnas {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  align-items: start;
-}
-
-.usr-titulo {
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  color: var(--sx-azul-oscuro);
-  font-weight: 700;
-  margin: 0 0 10px;
-}
-
-.usr-titulo.sin-rol {
-  color: var(--sx-ambar);
-}
-
-.usr {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #fff;
-  border-radius: 12px;
-  padding: 11px 16px;
-  margin-bottom: 8px;
-  box-shadow: 0 1px 2px rgba(16, 60, 90, 0.06);
-}
-
-/* Desactivado: sigue a la vista pero apagado, para poder reactivarlo */
-.usr.inactivo {
-  opacity: 0.6;
-}
-
-.usr .datos {
-  flex: 1;
-  min-width: 0;
-}
-
-.usr .nombre {
-  font-weight: 600;
-}
-
-.usr .mail {
-  color: var(--sx-gris-suave);
-  font-size: 12.5px;
-}
-
-@media (max-width: 991px) {
-  .usr-columnas {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Cuánto hay, arriba de la lista de usuarios */
-
-.rsp-resumen {
-  font-size: 14px;
-  font-weight: 650;
-}
-
-.rsp-resumen .sin-cubrir {
-  color: var(--sx-rojo);
-}
-
-/* Dato de contexto al lado de los filtros */
 .mut-cocina {
   color: var(--sx-gris-suave);
   font-size: 12.5px;
@@ -1798,3 +1729,20 @@ select.ing-in:invalid, select.ing-in option[value=""] { color: #9DB0BE; font-wei
 }
 @media (max-width: 560px) { .eq-grilla { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .eq-cara, .eq-dorso { transition: none; } }
+
+/* ---------- Usuarios: las mismas credenciales, con lo propio de una cuenta ---------- */
+
+.eq-franja, .eq-nombre + small { max-width: 100%; }
+.eq-nombre.con-mail { margin-bottom: 0; }
+.eq-nombre + small { margin-bottom: auto; padding: 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .76rem; color: var(--sx-gris-suave); }
+.eq-vos { margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: var(--sx-celeste-claro); font-size: .66rem; vertical-align: middle; }
+.eq-pie { min-height: 46px; }
+.eq-pie .eq-lapiz { display: grid; place-items: center; width: 30px; height: 30px; margin-left: auto; padding: 0; border-radius: 50%; background: var(--sx-celeste-claro); }
+.eq-lapiz svg { width: 17px; height: 17px; fill: var(--sx-azul); }
+.eq-baja .eq-franja { background: #9DB0BE; color: #fff; }
+.eq-baja .eq-redondo { background: #EEF1F3; }
+.eq-baja .eq-redondo svg { fill: #9DB0BE; }
+.eq-baja .eq-nombre { color: #8797A3; }
+.eq-datos .eq-ancho { grid-column: 1 / -1; }
+.eq-medio { flex: 1; align-content: center; }
+.eq-botones .eq-propia { color: var(--sx-gris-suave); font-weight: 700; font-size: .72rem; }

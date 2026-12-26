@@ -8,8 +8,7 @@ using RecetarioMVC.ViewModels;
 
 namespace RecetarioMVC.Controllers;
 
-// Una sola pantalla agrupada por rol: el alta y el reseteo de contraseña son
-// modales, así que todo vuelve al Index
+// Una credencial por cuenta; el alta y la edición van en el dorso de cada una
 [Authorize(Roles = DbSeeder.RolAdmin)]
 public class UsuariosController : Controller
 {
@@ -22,77 +21,66 @@ public class UsuariosController : Controller
 
     public async Task<IActionResult> Index()
     {
-        return View(await ArmarPaginaAsync());
+        return View(await ListarAsync());
     }
 
-    // Los campos del modal se llaman "Nuevo.*" porque la vista es la pantalla
-    // entera: sin el prefijo, el binder no encuentra nada
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Crear([Bind(Prefix = "Nuevo")] CrearUsuarioViewModel modelo)
+    public async Task<IActionResult> Crear(CrearUsuarioViewModel modelo)
     {
         if (modelo.Rol is not (DbSeeder.RolAdmin or DbSeeder.RolBodeguero))
             ModelState.AddModelError(nameof(modelo.Rol), "Elegí un rol válido.");
 
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
+            return VolverConError(ModelState.Values.SelectMany(v => v.Errors).First().ErrorMessage);
+
+        var usuario = new ApplicationUser
         {
-            var usuario = new ApplicationUser
-            {
-                UserName = modelo.Email,
-                Email = modelo.Email,
-                EmailConfirmed = true,
-                Nombre = modelo.Nombre,
-                Apellido = modelo.Apellido
-            };
+            UserName = modelo.Email,
+            Email = modelo.Email,
+            EmailConfirmed = true,
+            Nombre = modelo.Nombre.Trim(),
+            Apellido = modelo.Apellido.Trim()
+        };
 
-            var resultado = await _userManager.CreateAsync(usuario, modelo.Password);
-            if (resultado.Succeeded)
-            {
-                await _userManager.AddToRoleAsync(usuario, modelo.Rol);
-                TempData["Exito"] = $"Usuario {usuario.NombreCompleto} creado.";
-                return RedirectToAction(nameof(Index));
-            }
+        // Contraseña débil, email repetido: lo dice Identity, no nosotros
+        var resultado = await _userManager.CreateAsync(usuario, modelo.Password);
+        if (!resultado.Succeeded)
+            return VolverConError(resultado.Errors.First().Description);
 
-            // Contraseña débil, email repetido: lo dice Identity, no nosotros
-            foreach (var error in resultado.Errors)
-                ModelState.AddModelError(string.Empty, error.Description);
-        }
-
-        var pagina = await ArmarPaginaAsync();
-        pagina.Nuevo = modelo;
-        pagina.ModalAbierto = "modalCrear";
-        return View(nameof(Index), pagina);
+        await _userManager.AddToRoleAsync(usuario, modelo.Rol);
+        TempData["Exito"] = $"Usuario {usuario.NombreCompleto} creado.";
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> RestablecerPassword(
-        [Bind(Prefix = "NuevaPassword")] RestablecerPasswordViewModel modelo)
+    public async Task<IActionResult> Editar(EditarUsuarioViewModel modelo)
     {
         var usuario = await _userManager.FindByIdAsync(modelo.Id);
         if (usuario is null)
             return NotFound();
 
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
+            return VolverConError(ModelState.Values.SelectMany(v => v.Errors).First().ErrorMessage);
+
+        // Primero la contraseña: si no sirve, no se guarda nada
+        var cambiaClave = !string.IsNullOrEmpty(modelo.Password);
+        if (cambiaClave)
         {
             // Sin mails de por medio: el token se genera y se consume acá mismo
             var token = await _userManager.GeneratePasswordResetTokenAsync(usuario);
-            var resultado = await _userManager.ResetPasswordAsync(usuario, token, modelo.Password);
-
-            if (resultado.Succeeded)
-            {
-                TempData["Exito"] = $"Contraseña de {usuario.NombreCompleto} actualizada.";
-                return RedirectToAction(nameof(Index));
-            }
-
-            foreach (var error in resultado.Errors)
-                ModelState.AddModelError(string.Empty, error.Description);
+            var cambio = await _userManager.ResetPasswordAsync(usuario, token, modelo.Password!);
+            if (!cambio.Succeeded)
+                return VolverConError(cambio.Errors.First().Description);
         }
 
-        var pagina = await ArmarPaginaAsync();
-        pagina.NuevaPassword = modelo;
-        pagina.ModalAbierto = "modalPassword";
-        return View(nameof(Index), pagina);
+        usuario.Nombre = modelo.Nombre.Trim();
+        usuario.Apellido = modelo.Apellido.Trim();
+        await _userManager.UpdateAsync(usuario);
+
+        TempData["Exito"] = cambiaClave ? "Guardado. La contraseña cambió." : "Guardado.";
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
@@ -120,38 +108,38 @@ public class UsuariosController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private async Task<UsuariosPaginaViewModel> ArmarPaginaAsync()
+    private IActionResult VolverConError(string mensaje)
+    {
+        TempData["Error"] = mensaje;
+        return RedirectToAction(nameof(Index));
+    }
+
+    // Administradores, después bodega y al final las cuentas sin rol
+    private async Task<List<UsuarioListaViewModel>> ListarAsync()
     {
         var idActual = _userManager.GetUserId(User);
         var usuarios = await _userManager.Users
             .OrderBy(u => u.Apellido).ThenBy(u => u.Nombre)
             .ToListAsync();
 
-        var pagina = new UsuariosPaginaViewModel();
-
+        var lista = new List<UsuarioListaViewModel>();
         foreach (var usuario in usuarios)
         {
             var roles = await _userManager.GetRolesAsync(usuario);
-            var rol = roles.FirstOrDefault();
-
-            var item = new UsuarioListaViewModel
+            lista.Add(new UsuarioListaViewModel
             {
                 Id = usuario.Id,
-                NombreCompleto = usuario.NombreCompleto,
+                Nombre = usuario.Nombre,
+                Apellido = usuario.Apellido,
                 Email = usuario.Email ?? string.Empty,
-                Rol = rol ?? "—",
+                Rol = roles.FirstOrDefault(),
                 Activo = usuario.Activo,
                 EsUsuarioActual = usuario.Id == idActual
-            };
-
-            switch (rol)
-            {
-                case DbSeeder.RolAdmin: pagina.Administradores.Add(item); break;
-                case DbSeeder.RolBodeguero: pagina.Bodega.Add(item); break;
-                default: pagina.SinRol.Add(item); break;
-            }
+            });
         }
 
-        return pagina;
+        return lista
+            .OrderBy(u => u.Rol == DbSeeder.RolAdmin ? 0 : u.Rol == DbSeeder.RolBodeguero ? 1 : 2)
+            .ToList();
     }
 }
