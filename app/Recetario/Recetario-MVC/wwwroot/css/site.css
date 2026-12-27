@@ -952,25 +952,28 @@ td.num + td {
 
 /* ---------- Menú semanal ---------- */
 
-.mnu-cabecera {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.mnu-semana {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.mnu-semana h1 {
-  font-size: 20px;
-  margin: 0;
-}
+/* Las ventanas que se abren sobre la semana */
+.mnv .modal-content { border: 0; border-radius: 18px; overflow: hidden; color: var(--sx-azul-oscuro); }
+.mnv-cab { background: var(--sx-azul); color: #fff; border: 0; }
+.mnv-cab h2 { font-size: 1.1rem; font-weight: 700; }
+.mnv .modal-body { overflow-y: auto; }
+.mnv .form-label { font-size: .8rem; font-weight: 700; margin-bottom: 4px; }
+.mnv-cambio { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.mnv-cambio > i { font-size: 1.3rem; }
+.mnv-plato { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; border: 1.5px solid #DCE7EF; border-radius: 12px; padding: 8px 12px; }
+.mnv-plato small { font-size: .66rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--sx-gris-suave); }
+.mnv-plato span { font-size: .75rem; color: var(--sx-gris-suave); }
+.mnv-entra { border: 1.5px dashed var(--sx-azul); background: var(--sx-celeste-claro); }
+.mnv-entra.listo { border-style: solid; background: var(--sx-azul); color: #fff; }
+.mnv-entra.listo small, .mnv-entra.listo span { color: #fff; }
+.mnv-pie { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; }
+.mnv-nota { margin: -8px 0 14px; font-size: .76rem; color: var(--sx-gris-suave); }
+.mnv-mayuscula::first-letter { text-transform: uppercase; }
+.mnv-mayuscula { display: inline-block; }
+.mnv-falta { display: flex; align-items: center; gap: 14px; padding: 8px 0; border-bottom: 1px solid #EAF0F5; }
+.mnv-cantidad { min-width: 76px; color: var(--sx-rojo); font-size: 1.1rem; white-space: nowrap; }
+.mnv-falta small { display: block; font-size: .75rem; color: var(--sx-gris-suave); }
+.mnv-falta > span { margin-left: auto; max-width: 45%; text-align: right; font-size: .76rem; color: var(--sx-gris-suave); }
 
 .sem-copiar { display: flex; align-items: center; gap: 8px; font-size: 13.5px; margin-bottom: 8px; }
 .sem-copiar input { width: auto; }

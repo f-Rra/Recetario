@@ -1,0 +1,43 @@
+@model MenuReemplazoViewModel
+
+<div class="modal-header mnv-cab">
+    <h2 class="modal-title" id="sem-ventana-titulo">Cambiar un plato</h2>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+</div>
+<form asp-action="Reemplazar" asp-route-id="@Model.IdMenuItem" method="post" class="modal-body">
+    <div class="mnv-cambio">
+        <div class="mnv-plato">
+            <small>Sale</small>
+            <b>@Model.Actual</b>
+            <span class="mnv-mayuscula">@Model.Fecha.ToString("dddd d/M") · @NombreFila.De(Model.Fila)</span>
+        </div>
+        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        <div class="mnv-plato mnv-entra" aria-live="polite">
+            <small>Entra</small>
+            <b data-entra>Elegí abajo</b>
+            <span>Mismo día y lugar</span>
+        </div>
+    </div>
+
+    <label for="idRecetaNueva" class="form-label">Se reemplaza por</label>
+    <select id="idRecetaNueva" name="idRecetaNueva" class="form-select" required>
+        <option value="">Elegí una receta…</option>
+        @foreach (var sector in Model.Recetas.GroupBy(r => r.Sector))
+        {
+            <optgroup label="@sector.Key">
+                @foreach (var receta in sector)
+                {
+                    <option value="@receta.IdReceta">@receta.Nombre</option>
+                }
+            </optgroup>
+        }
+    </select>
+
+    <label for="motivo" class="form-label mt-3">Motivo (opcional)</label>
+    <input id="motivo" name="motivo" maxlength="200" class="form-control" placeholder="Por ejemplo: no llegó la merluza" />
+
+    <div class="mnv-pie">
+        <button type="button" class="btn btn-link" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary rounded-pill px-4" data-cambiar disabled>Cambiar plato</button>
+    </div>
+</form>

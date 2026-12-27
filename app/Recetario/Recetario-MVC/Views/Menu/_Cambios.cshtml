@@ -1,0 +1,39 @@
+@model MenuCambiosViewModel
+
+<div class="modal-header mnv-cab">
+    <h2 class="modal-title" id="sem-ventana-titulo">Cambios de la semana</h2>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+</div>
+<div class="modal-body">
+    @if (Model.Cambios.Count == 0)
+    {
+        <p class="text-muted mb-0">No hay platos cambiados esta semana.</p>
+    }
+    else
+    {
+        foreach (var cambio in Model.Cambios)
+        {
+            <div class="mnv-cambio">
+                <div class="mnv-plato">
+                    <small>Salió</small>
+                    <b><s>@cambio.Anterior</s></b>
+                </div>
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                <div class="mnv-plato mnv-entra">
+                    <small>Entró</small>
+                    <b>@(cambio.Nueva ?? "Se sacó del menú")</b>
+                </div>
+            </div>
+            <p class="mnv-nota">
+                <span class="mnv-mayuscula">@cambio.Fecha.ToString("dddd d/M")</span> · @NombreFila.De(cambio.Fila)@(cambio.Motivo is null ? "" : $" · {cambio.Motivo}") —
+                @cambio.Usuario · @cambio.Registrado.ToString("d/M HH:mm")
+            </p>
+        }
+
+        <textarea class="visually-hidden" data-texto readonly aria-hidden="true">@Model.Texto()</textarea>
+        <div class="mnv-pie">
+            <span class="small" role="status" data-copiado></span>
+            <button type="button" class="btn btn-primary rounded-pill px-4" data-copiar>Copiar para enviar</button>
+        </div>
+    }
+</div>

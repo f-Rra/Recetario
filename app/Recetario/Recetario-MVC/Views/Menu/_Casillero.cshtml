@@ -32,7 +32,7 @@ else
             @* Solo de hoy en adelante: lo anterior ya se cocinó *@
             @if (Model.DeHoyEnAdelante)
             {
-                <li><a class="dropdown-item" asp-action="Reemplazar" asp-route-id="@plato.IdMenuItem"><i class="bi bi-arrow-left-right"></i> Cambiar por otra</a></li>
+                <li><button type="button" class="dropdown-item" data-ventana="@Url.Action("Reemplazar", new { id = plato.IdMenuItem })"><i class="bi bi-arrow-left-right"></i> Cambiar por otra</button></li>
             }
             <li><a class="dropdown-item" asp-controller="Recetas" asp-action="Index" asp-route-id="@plato.IdReceta"><i class="bi bi-book"></i> Ver la receta</a></li>
             <li>
@@ -41,11 +41,11 @@ else
             </li>
             @if (plato.Falta)
             {
-                <li><a class="dropdown-item" asp-action="Faltantes" asp-route-semana="@Model.Fecha.ToString("yyyy-MM-dd")"><i class="bi bi-exclamation-triangle"></i> Ver los faltantes</a></li>
+                <li><button type="button" class="dropdown-item" data-ventana="@Url.Action("Faltantes", new { semana = Model.Fecha.ToString("yyyy-MM-dd") })"><i class="bi bi-exclamation-triangle"></i> Ver los faltantes</button></li>
             }
             @if (plato.Anterior is not null)
             {
-                <li><a class="dropdown-item" asp-action="Cambios" asp-route-semana="@Model.Fecha.ToString("yyyy-MM-dd")"><i class="bi bi-clock-history"></i> Ver los cambios</a></li>
+                <li><button type="button" class="dropdown-item" data-ventana="@Url.Action("Cambios", new { semana = Model.Fecha.ToString("yyyy-MM-dd") })"><i class="bi bi-clock-history"></i> Ver los cambios</button></li>
             }
             <li>
                 <form asp-action="Quitar" asp-route-id="@plato.IdMenuItem" method="post">

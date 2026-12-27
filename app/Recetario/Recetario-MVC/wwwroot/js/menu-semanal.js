@@ -64,5 +64,58 @@
         lista.value = "";
     });
 
+    var ventana = document.getElementById("sem-ventana");
+    var contenido = ventana.querySelector(".modal-content");
+
+    document.addEventListener("click", function (e) {
+        var boton = e.target.closest("[data-ventana]");
+        if (!boton) return;
+
+        fetch(boton.dataset.ventana).then(function (r) {
+            // Con la sesión vencida llega la pantalla de ingreso: se recarga en vez de meterla en la ventana
+            if (r.redirected) return location.reload();
+            if (!r.ok) throw new Error(r.status);
+            return r.text().then(function (html) {
+                contenido.innerHTML = html;
+                bootstrap.Modal.getOrCreateInstance(ventana).show();
+            });
+        }).catch(function () {
+            // El plato ya no está o no hay conexión: la semana recargada muestra lo que hay
+            location.reload();
+        });
+    });
+
+    // Cambiar un plato: el elegido aparece en "Entra" y recién ahí se puede confirmar
+    ventana.addEventListener("change", function (e) {
+        if (e.target.name !== "idRecetaNueva") return;
+        var elegida = e.target.value !== "";
+        var nombre = contenido.querySelector("[data-entra]");
+        nombre.textContent = elegida ? e.target.options[e.target.selectedIndex].text : "Elegí abajo";
+        nombre.parentElement.classList.toggle("listo", elegida);
+        contenido.querySelector("[data-cambiar]").disabled = !elegida;
+    });
+
+    ventana.addEventListener("click", function (e) {
+        if (!e.target.closest("[data-copiar]")) return;
+        var texto = contenido.querySelector("[data-texto]");
+        var aviso = contenido.querySelector("[data-copiado]");
+
+        function avisar(copiado) {
+            aviso.textContent = copiado
+                ? "Copiado: ya podés pegarlo en el mensaje."
+                : "No se pudo copiar. Seleccioná la lista y copiala a mano.";
+            aviso.className = "small " + (copiado ? "text-success" : "text-danger");
+        }
+
+        // Sin permiso del navegador (o sin https): se copia seleccionando el texto
+        function aMano() {
+            texto.select();
+            avisar(document.execCommand("copy"));
+        }
+
+        if (!navigator.clipboard) return aMano();
+        navigator.clipboard.writeText(texto.value).then(function () { avisar(true); }, aMano);
+    });
+
     document.querySelector("[data-imprimir]").addEventListener("click", function () { window.print(); });
 })();

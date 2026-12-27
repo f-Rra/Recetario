@@ -57,14 +57,14 @@ public class MenuController : Controller
         return RedirectToAction(nameof(Index), new { semana = Iso(fecha.Lunes()) });
     }
 
-    /// <summary>El formulario para cambiar un plato por otro.</summary>
+    /// <summary>La ventana para cambiar un plato por otro, que se abre sobre la semana.</summary>
     public async Task<IActionResult> Reemplazar(int id)
     {
         var plato = await _menu.ObtenerParaReemplazarAsync(id);
         if (plato is null)
             return NotFound();
 
-        return View(plato);
+        return PartialView("_Reemplazar", plato);
     }
 
     [HttpPost]
@@ -76,14 +76,12 @@ public class MenuController : Controller
             return NotFound();
 
         var error = await _menu.ReemplazarAsync(id, idRecetaNueva, motivo, _userManager.GetUserId(User)!);
-        if (error is not null)
-        {
+        if (error is null)
+            TempData["Exito"] = "Plato cambiado. Quedó en la lista de cambios de la semana.";
+        else
             TempData["Error"] = error;
-            return RedirectToAction(nameof(Reemplazar), new { id });
-        }
 
-        TempData["Exito"] = "Plato cambiado. Quedó en la lista de cambios de la semana.";
-        return RedirectToAction(nameof(Cambios), new { semana = Iso(plato.Fecha.Lunes()) });
+        return RedirectToAction(nameof(Index), new { semana = Iso(plato.Fecha.Lunes()) });
     }
 
     /// <summary>Los platos que se cambiaron en la semana, para avisarle a planificación.</summary>
@@ -91,7 +89,7 @@ public class MenuController : Controller
     {
         var hoy = _reloj.Hoy();
         var actual = hoy.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ? hoy.ProximoDiaHabil() : hoy;
-        return View(await _menu.ObtenerCambiosAsync(semana ?? actual));
+        return PartialView("_Cambios", await _menu.ObtenerCambiosAsync(semana ?? actual));
     }
 
     /// <summary>Qué se acaba en la semana si se cocina el menú, según el stock y lo que se espera recibir.</summary>
@@ -100,8 +98,7 @@ public class MenuController : Controller
         var hoy = _reloj.Hoy();
         var actual = hoy.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ? hoy.ProximoDiaHabil() : hoy;
 
-        ViewData["Hoy"] = hoy;
-        return View(await _faltantes.CalcularAsync(semana ?? actual));
+        return PartialView("_Faltantes", await _faltantes.CalcularAsync(semana ?? actual));
     }
 
     [HttpPost]
