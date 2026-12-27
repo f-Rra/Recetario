@@ -20,9 +20,19 @@
 
     // Agregar, quitar y guardar los datos recargan la página
     document.querySelectorAll(".red form:not(#cambios)").forEach((formulario) => {
+        let descartar = false;
         formulario.addEventListener("submit", (evento) => {
-            if (hayCambios() && !confirm("Hay cantidades o pasos sin guardar. ¿Seguir y descartarlos?"))
-                evento.preventDefault();
+            if (descartar || !hayCambios()) return;
+            evento.preventDefault();
+            const boton = evento.submitter;
+            preguntar({
+                titulo: "¿Descartar los cambios?", detalle: "Hay cantidades o pasos sin guardar.",
+                si: "Descartar", icono: "bi-pencil-fill"
+            }).then((si) => {
+                if (!si) return;
+                descartar = true;
+                formulario.requestSubmit(boton);
+            });
         });
     });
 })();

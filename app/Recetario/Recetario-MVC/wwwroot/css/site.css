@@ -259,29 +259,34 @@ td.num + td {
   font-size: 13px;
 }
 
-/* Avisos flotantes: se muestran unos segundos y se van solos */
-.toast-aviso {
-  background: #fff;
-  border: none;
-  border-left: 4px solid var(--sx-azul);
-  border-radius: 6px;
-  box-shadow: 0 6px 22px rgba(20, 40, 55, 0.18);
-  max-width: 420px;
-  font-size: 14px;
-  color: var(--sx-gris-texto);
-}
+/* Aviso: una pastilla arriba */
+.toast-container { z-index: 1090; }
+.toast-aviso { width: max-content; max-width: min(520px, calc(100vw - 32px)); border: 0; border-radius: 26px; background: var(--sx-azul-oscuro); color: #fff; font-size: 14px; font-weight: 600; box-shadow: 0 10px 30px rgba(8, 40, 66, .28); }
+.toast-aviso.error { background: #B0121A; }
+.toast-aviso .toast-body { display: flex; align-items: center; gap: 12px; padding: 11px 20px; }
+.toast-aviso .bi { font-size: 18px; line-height: 1; }
+.toast-aviso .btn-close { flex: none; font-size: 11px; }
 
-.toast-aviso.exito {
-  border-left-color: #1E8A54;
-}
-
-.toast-aviso.error {
-  border-left-color: var(--sx-rojo);
-}
-
-.toast-aviso .bi {
-  font-size: 16px;
-  line-height: 1.4;
+/* La pregunta antes de perder algo: una hoja que sube desde abajo */
+.pregunta { position: fixed; inset: auto 0 0 0; width: 100%; max-width: 100%; margin: 0; padding: 0; border: 0; border-radius: 22px 22px 0 0; color: var(--sx-azul-oscuro); box-shadow: 0 -12px 40px rgba(8, 40, 66, .3); }
+.pregunta::backdrop { background: rgba(10, 40, 60, .45); }
+.pregunta[open] { animation: pregunta-sube .22s ease-out; }
+@keyframes pregunta-sube { from { translate: 0 100%; } to { translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .pregunta[open] { animation: none; } }
+.pregunta form { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 22px 26px; }
+.pregunta-icono { display: grid; place-items: center; flex: none; width: 54px; height: 54px; border-radius: 50%; background: var(--sx-celeste-claro); color: var(--sx-azul); font-size: 1.5rem; }
+.pregunta-texto { flex: 1 1 220px; }
+.pregunta h2 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+.pregunta p { margin: 4px 0 0; font-size: .86rem; color: var(--sx-gris-suave); }
+.pregunta-botones { display: flex; gap: 8px; }
+.pregunta-botones button { border: 0; border-radius: 99px; padding: 10px 22px; font-weight: 700; }
+.pregunta-no { background: none; color: var(--sx-gris-suave); }
+.pregunta-si { background: var(--sx-azul); color: #fff; }
+@media (max-width: 620px) {
+  .pregunta form { padding: 20px 16px; }
+  .pregunta-botones { width: 100%; }
+  .pregunta-botones button { flex: 1; padding: 12px; }
+  .pregunta-no { background: var(--sx-celeste-claro); }
 }
 
 /* Filtros de listado: anchos pensados para que entre el texto completo */

@@ -1,37 +1,43 @@
 @*
-    Avisos de la app. Aparecen flotando en una esquina y se van solos, sin
-    tapar la pantalla ni empujar el contenido.
+    Los mensajes de la app: el aviso, una pastilla arriba que se va sola (el de error se
+    queda hasta cerrarlo), y la pregunta antes de perder algo, que sube desde abajo.
 *@
 @{
     var exito = TempData["Exito"] as string;
     var error = TempData["Error"] as string;
     var mensaje = exito ?? error;
     var esExito = exito is not null;
-
-    // Los errores suelen ser más largos (faltantes de stock): más tiempo en pantalla
-    var segundos = esExito ? 4000 : 8000;
 }
 
 @if (mensaje is not null)
 {
-    <div class="toast-container position-fixed bottom-0 end-0 p-3">
-        <div id="toastAviso" class="toast toast-aviso @(esExito ? "exito" : "error")"
-             role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="@segundos">
-            <div class="toast-body d-flex align-items-start gap-2">
-                @if (esExito)
+    <div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3">
+        <div id="toastAviso" class="toast toast-aviso @(esExito ? "exito" : "error")" role="alert" aria-live="assertive"
+             aria-atomic="true" data-bs-delay="5000" data-bs-autohide="@(esExito ? "true" : "false")">
+            <div class="toast-body">
+                <i class="bi @(esExito ? "bi-check-lg" : "bi-exclamation-triangle-fill")" aria-hidden="true"></i>
+                <span>@mensaje</span>
+                @if (!esExito)
                 {
-                    <i class="bi bi-check-circle-fill" style="color: #1E8A54;"></i>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Cerrar"></button>
                 }
-                else
-                {
-                    <i class="bi bi-exclamation-triangle-fill" style="color: var(--sx-rojo);"></i>
-                }
-                <span class="flex-grow-1">@mensaje</span>
-                <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="toast"
-                        aria-label="Cerrar"></button>
             </div>
         </div>
     </div>
 
     @* Lo muestra el layout, apenas termina de cargar Bootstrap *@
 }
+
+<dialog id="pregunta" class="pregunta" aria-labelledby="preguntaTitulo" aria-describedby="preguntaDetalle">
+    <form method="dialog">
+        <i class="bi pregunta-icono" aria-hidden="true"></i>
+        <div class="pregunta-texto">
+            <h2 id="preguntaTitulo"></h2>
+            <p id="preguntaDetalle"></p>
+        </div>
+        <div class="pregunta-botones">
+            <button type="submit" value="no" class="pregunta-no" autofocus>Cancelar</button>
+            <button type="submit" value="si" class="pregunta-si"></button>
+        </div>
+    </form>
+</dialog>

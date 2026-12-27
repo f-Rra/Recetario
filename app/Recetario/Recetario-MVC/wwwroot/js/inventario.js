@@ -138,8 +138,12 @@
     // Cambiar de depósito descarta lo cargado: se avisa antes
     raiz.querySelectorAll('[data-cambiar]').forEach(a => a.addEventListener('click', ev => {
         const cargado = filas.some(f => estado(f).tipo !== 'sin');
-        if (cargado && !a.classList.contains('on') &&
-            !confirm('Lo que cargaste en este depósito se pierde. ¿Cambiar igual?')) ev.preventDefault();
+        if (!cargado || a.classList.contains('on')) return;
+        ev.preventDefault();
+        preguntar({
+            titulo: '¿Cambiar de depósito?', detalle: 'Lo que cargaste en este depósito se pierde.',
+            si: 'Cambiar', icono: 'bi-box-seam-fill'
+        }).then(si => { if (si) location.href = a.href; });
     }));
 
     // ---------- la ventana para finalizar ----------

@@ -179,7 +179,8 @@
                     {
                         <span>El stock entra cuando la bodega controla lo que llegó.</span>
                         <form asp-action="Eliminar" asp-route-id="@ingreso.IdIngreso" asp-route-semana="@semana" method="post"
-                              data-confirmar="¿Eliminar este ingreso?">
+                              data-preguntar="¿Eliminar este ingreso?" data-si="Eliminar" data-icono="bi-trash-fill"
+                              data-detalle="@SemanaDeIngresos.DiaLargo(ingreso.Fecha) · @NombreRubro.De(ingreso.Rubro), @ingreso.Detalles.Count @(ingreso.Detalles.Count == 1 ? "producto" : "productos"). No se puede deshacer.">
                             <button type="submit" class="ing-eliminar"><i class="bi bi-trash"></i> Eliminar</button>
                         </form>
                     }

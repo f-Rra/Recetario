@@ -28,12 +28,6 @@
     velo.addEventListener('click', ev => { if (ev.target === velo) cerrar(); });
     document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !velo.hidden) cerrar(); });
 
-    // Eliminar pide confirmación; el formulario viene de la ventana, no de la página
-    cuerpo.addEventListener('submit', ev => {
-        const pregunta = ev.target.dataset.confirmar;
-        if (pregunta && !confirm(pregunta)) ev.preventDefault();
-    });
-
     // Cada minuto se vuelve a pedir la semana, salvo que haya una ventana abierta o la pestaña esté oculta
     setInterval(() => {
         const nuevo = document.getElementById('ingNuevoVelo');
