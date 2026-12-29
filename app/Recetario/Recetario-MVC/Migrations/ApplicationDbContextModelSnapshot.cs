@@ -548,6 +548,43 @@ namespace RecetarioMVC.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RecetarioMVC.Models.InventarioDetalle", b =>
+                {
+                    b.Property<int>("IdInventarioDetalle")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdInventarioDetalle"));
+
+                    b.Property<decimal>("Contado")
+                        .HasPrecision(10, 4)
+                        .HasColumnType("decimal(10,4)");
+
+                    b.Property<int>("IdIngrediente")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdInventario")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdUnidad")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Sistema")
+                        .HasPrecision(10, 4)
+                        .HasColumnType("decimal(10,4)");
+
+                    b.HasKey("IdInventarioDetalle");
+
+                    b.HasIndex("IdIngrediente");
+
+                    b.HasIndex("IdUnidad");
+
+                    b.HasIndex("IdInventario", "IdIngrediente")
+                        .IsUnique();
+
+                    b.ToTable("InventariosDetalle", (string)null);
+                });
+
             modelBuilder.Entity("RecetarioMVC.Models.InventarioRealizado", b =>
                 {
                     b.Property<int>("IdInventario")
@@ -1177,6 +1214,33 @@ namespace RecetarioMVC.Migrations
                     b.Navigation("Unidad");
                 });
 
+            modelBuilder.Entity("RecetarioMVC.Models.InventarioDetalle", b =>
+                {
+                    b.HasOne("RecetarioMVC.Models.Ingrediente", "Ingrediente")
+                        .WithMany()
+                        .HasForeignKey("IdIngrediente")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RecetarioMVC.Models.InventarioRealizado", "Inventario")
+                        .WithMany("Detalles")
+                        .HasForeignKey("IdInventario")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RecetarioMVC.Models.Unidad", "Unidad")
+                        .WithMany()
+                        .HasForeignKey("IdUnidad")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Ingrediente");
+
+                    b.Navigation("Inventario");
+
+                    b.Navigation("Unidad");
+                });
+
             modelBuilder.Entity("RecetarioMVC.Models.InventarioRealizado", b =>
                 {
                     b.HasOne("RecetarioMVC.Models.ApplicationUser", "Usuario")
@@ -1375,6 +1439,11 @@ namespace RecetarioMVC.Migrations
                 });
 
             modelBuilder.Entity("RecetarioMVC.Models.Ingreso", b =>
+                {
+                    b.Navigation("Detalles");
+                });
+
+            modelBuilder.Entity("RecetarioMVC.Models.InventarioRealizado", b =>
                 {
                     b.Navigation("Detalles");
                 });

@@ -1,0 +1,106 @@
+@model ReporteViewModel
+@{
+    ViewData["Title"] = "Reportes";
+    ViewData["SinTitulo"] = true;
+
+    (TipoReporte Tipo, string Nombre, string Pregunta)[] reportes =
+    [
+        (TipoReporte.Inventarios, "Inventarios", "Qué ingredientes dan diferencia seguido"),
+        (TipoReporte.Ingresos, "Ingresos", "Qué llegó de menos o de más"),
+        (TipoReporte.Sobrantes, "Sobrantes", "Qué recetas se cocinan de más"),
+        (TipoReporte.Cambios, "Cambios de menú", "Cuántos platos se cambian y por qué"),
+        (TipoReporte.Consumo, "Consumo", "Cuánta mercadería se usa")
+    ];
+    var elegido = reportes.First(r => r.Tipo == Model.Tipo);
+
+    var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-AR");
+    var mes = Model.Mes.ToString("MMMM yyyy", cultura);
+    mes = char.ToUpper(mes[0]) + mes[1..];
+    string Mes(DateOnly dia) => dia.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
+}
+
+<div class="rep">
+    <nav class="rep-lista" aria-label="Reportes">
+        <h1>Reportes</h1>
+        @foreach (var r in reportes)
+        {
+            <a asp-action="Index" asp-route-tipo="@r.Tipo" asp-route-mes="@Mes(Model.Mes)"
+               class="@(r.Tipo == Model.Tipo ? "activo" : "")" aria-current="@(r.Tipo == Model.Tipo ? "page" : null)">
+                <b>@r.Nombre</b>
+                <small>@r.Pregunta</small>
+            </a>
+        }
+    </nav>
+
+    <section class="rep-hoja">
+        <header>
+            <div>
+                <h2>@elegido.Nombre<span class="rep-solo-papel"> · @mes</span></h2>
+                <p>@elegido.Pregunta</p>
+            </div>
+            <div class="rep-acciones">
+                <div class="rep-mes">
+                    <a asp-action="Index" asp-route-tipo="@Model.Tipo" asp-route-mes="@Mes(Model.Mes.AddMonths(-1))" aria-label="Mes anterior">‹</a>
+                    <b>@mes</b>
+                    @if (Model.HaySiguiente)
+                    {
+                        <a asp-action="Index" asp-route-tipo="@Model.Tipo" asp-route-mes="@Mes(Model.Mes.AddMonths(1))" aria-label="Mes siguiente">›</a>
+                    }
+                    else
+                    {
+                        <span aria-hidden="true">›</span>
+                    }
+                </div>
+                <button type="button" class="btn btn-primary" onclick="window.print()" disabled="@(Model.Vacio is not null)">Imprimir</button>
+            </div>
+        </header>
+
+        @if (Model.Vacio is not null)
+        {
+            <div class="rep-vacio">
+                <b>@Model.Vacio</b>
+                Probá con otro mes usando las flechas.
+            </div>
+        }
+        else
+        {
+            <div class="rep-cifra"><b>@Model.Cifra</b> <span>@Model.Texto</span></div>
+            <table class="rep-tabla">
+                <thead>
+                    <tr>
+                        @foreach (var columna in Model.Columnas)
+                        {
+                            <th scope="col">@columna</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var fila in Model.Filas)
+                    {
+                        <tr>
+                            <th scope="row">@fila.Nombre</th>
+                            <td>@fila.Segunda</td>
+                            <td>@fila.Tercera</td>
+                            <td>
+                                <div class="rep-barra">
+                                    <span><i style="width:@(fila.Barra)%"></i></span>
+                                    <em>@fila.Valor</em>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        // En el celular la lista se desliza: que el reporte elegido quede a la vista
+        (function () {
+            var lista = document.querySelector(".rep-lista"), actual = lista.querySelector(".activo");
+            lista.scrollLeft = actual.offsetLeft - lista.offsetLeft - (lista.clientWidth - actual.clientWidth) / 2;
+        })();
+    </script>
+}

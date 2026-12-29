@@ -214,10 +214,20 @@ public class StockService : IStockService
             {
                 await using var transaccion = await _context.Database.BeginTransactionAsync();
                 ajustados = 0;
+                var detalles = new List<InventarioDetalle>();
 
                 foreach (var ingrediente in ingredientes)
                 {
                     var contado = contados[ingrediente.IdIngrediente];
+
+                    // Se anota todo lo contado, coincida o no: con esto se arma el reporte
+                    detalles.Add(new InventarioDetalle
+                    {
+                        IdIngrediente = ingrediente.IdIngrediente,
+                        IdUnidad = ingrediente.IdUnidad,
+                        Sistema = ingrediente.StockActual,
+                        Contado = contado
+                    });
 
                     // Lo que ya coincide con el sistema no genera movimiento
                     if (contado == ingrediente.StockActual)
@@ -245,7 +255,8 @@ public class StockService : IStockService
                     Fecha = momento,
                     UsuarioId = usuarioId,
                     Contados = contados.Count,
-                    Ajustados = ajustados
+                    Ajustados = ajustados,
+                    Detalles = detalles
                 });
 
                 await _context.SaveChangesAsync();

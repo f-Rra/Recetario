@@ -1754,3 +1754,64 @@ select.ing-in:invalid, select.ing-in option[value=""] { color: #9DB0BE; font-wei
 .eq-datos .eq-ancho { grid-column: 1 / -1; }
 .eq-medio { flex: 1; align-content: center; }
 .eq-botones .eq-propia { color: var(--sx-gris-suave); font-weight: 700; font-size: .72rem; }
+
+/* ============ Reportes: la lista en azul y el elegido al lado ============ */
+.contenido:has(.rep) { padding: 10px 16px 12px; }
+.rep { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 12px; min-height: calc(100vh - 90px); }
+.rep-lista { padding: 16px; border-radius: 16px; background: var(--sx-azul-oscuro); color: #fff; }
+.rep-lista h1 { margin: 0 4px 12px; font-size: 1.1rem; font-weight: 650; }
+.rep-lista a { display: block; margin-bottom: 4px; padding: 12px; border-radius: 12px; color: #fff; text-decoration: none; }
+.rep-lista a small { display: block; color: #B9D9EC; }
+.rep-lista a:hover { background: var(--sx-azul); color: #fff; }
+.rep-lista a.activo { background: #fff; color: var(--sx-azul-oscuro); }
+.rep-lista a.activo small { color: var(--sx-gris-suave); }
+.rep-hoja { min-width: 0; padding: 16px; border: 1px solid #DCE7EF; border-radius: 16px; background: #fff; }
+.rep-hoja header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+.rep-hoja h2 { margin: 0; font-size: 1.25rem; font-weight: 650; }
+.rep-hoja header p { margin: 0; color: var(--sx-gris-suave); }
+.rep-solo-papel { display: none; }
+.rep-acciones { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.rep-mes { display: flex; align-items: center; gap: 8px; padding: 3px; border-radius: 10px; background: var(--sx-celeste-claro); color: var(--sx-azul-oscuro); }
+.rep-mes a, .rep-mes span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #fff; font-size: 1.2rem; line-height: 1; color: var(--sx-azul-oscuro); text-decoration: none; }
+.rep-mes span { opacity: .35; }
+.rep-mes b { min-width: 130px; text-align: center; }
+.rep-cifra { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 6px 0 10px; }
+.rep-cifra b { font-size: 1.9rem; color: var(--sx-azul-oscuro); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rep-cifra span { color: var(--sx-gris-suave); }
+.rep-tabla { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.rep-tabla thead th { padding: 8px 10px; background: var(--sx-celeste-claro); color: var(--sx-azul-oscuro); font-size: .76rem; font-weight: 600; text-align: left; }
+.rep-tabla thead th:first-child { border-radius: 10px 0 0 10px; }
+.rep-tabla thead th:last-child { width: 32%; border-radius: 0 10px 10px 0; }
+.rep-tabla tbody th, .rep-tabla td { padding: 12px 10px; font-weight: 400; }
+.rep-tabla tbody th { font-weight: 700; }
+.rep-tabla tbody tr:nth-child(odd) { background: #F5F8FA; }
+.rep-barra { display: flex; align-items: center; gap: 10px; }
+.rep-barra span { flex: 1; height: 10px; overflow: hidden; border-radius: 5px; background: var(--sx-celeste-claro); }
+.rep-barra i { display: block; height: 100%; border-radius: 5px; background: var(--sx-azul); }
+.rep-barra em { min-width: 66px; font-style: normal; font-weight: 600; text-align: right; white-space: nowrap; }
+.rep-vacio { padding: 70px 20px; text-align: center; color: var(--sx-gris-suave); }
+.rep-vacio b { display: block; margin-bottom: 6px; font-size: 1.1rem; color: var(--sx-gris-texto); }
+
+/* En el celular la lista es una fila que se desliza y las barras dejan lugar a los números */
+@media screen and (max-width: 800px) {
+  .rep { grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 0; }
+  .rep-lista { display: flex; gap: 6px; overflow-x: auto; padding: 8px; }
+  .rep-lista h1, .rep-lista a small { display: none; }
+  .rep-lista a { flex: none; margin: 0; padding: 9px 14px; }
+  .rep-acciones { width: 100%; justify-content: space-between; }
+  .rep-hoja { overflow-x: auto; padding: 12px; }
+  .rep-tabla { font-size: .78rem; }
+  .rep-tabla thead th:last-child { width: auto; }
+  .rep-tabla tbody th, .rep-tabla td, .rep-tabla thead th { padding-left: 4px; padding-right: 4px; }
+  .rep-barra span { display: none; }
+  .rep-barra em { min-width: 0; }
+}
+
+@media print {
+  body:has(.rep) { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .app-shell:has(.rep) .barra, .rep-lista, .rep-acciones { display: none !important; }
+  .contenido:has(.rep) { padding: 0; }
+  .rep { display: block; min-height: 0; }
+  .rep-hoja { border: 0; padding: 0; }
+  .rep-solo-papel { display: inline; }
+}

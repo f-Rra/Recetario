@@ -19,4 +19,6 @@ public class InventarioRealizado
     public int Ajustados { get; set; }
 
     public ApplicationUser Usuario { get; set; } = null!;
+
+    public ICollection<InventarioDetalle> Detalles { get; set; } = [];
 }
