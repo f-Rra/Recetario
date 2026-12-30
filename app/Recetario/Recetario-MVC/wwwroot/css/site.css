@@ -1064,7 +1064,8 @@ td.num + td {
 
 .mdd-grilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
 .mdd-tarjeta { background: #fff; border: 1px solid #DCE7EF; border-radius: 14px; padding-top: 4px; display: flex; flex-direction: column; }
-.mdd-tarjeta h2 { font-size: .85rem; font-weight: 600; color: var(--sx-azul); text-align: center; margin: 0; }
+.mdd-tarjeta h2 { font-size: .85rem; font-weight: 600; color: var(--sx-azul); display: flex; align-items: center; justify-content: center; margin: 0; }
+.mdd-tarjeta h2::before, .mdd-tarjeta h2::after { content: ""; flex: 1; height: 1px; background: #E4EDF3; margin: 0 12px; }
 .mdd-tarjeta h3 { font-size: .72rem; font-weight: 600; color: var(--sx-gris-suave); text-align: center; margin: 0; padding-top: 4px; }
 .mdd-columnas { flex: 1; display: flex; flex-wrap: wrap; }
 
@@ -1077,6 +1078,8 @@ td.num + td {
 .mdd-porciones b { font-size: .95rem; color: var(--sx-azul); }
 .mdd-estados { display: flex; align-items: center; gap: 6px; }
 .mdd-estado { font-size: .7rem; font-weight: 600; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.mdd-estado { display: inline-flex; align-items: center; gap: 5px; }
+.mdd-estado::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .mdd-estado.si { background: rgba(30, 138, 84, .12); color: #146C40; }
 .mdd-estado.no { background: rgba(224, 24, 32, .11); color: #B0121A; }
 .mdd-cambio { font-size: .75rem; color: var(--sx-azul-oscuro); background: var(--sx-celeste-claro); border-radius: 999px; padding: 0 6px; }
