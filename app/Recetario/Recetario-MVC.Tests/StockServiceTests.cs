@@ -178,6 +178,23 @@ public class StockServiceTests
     }
 
     [Fact]
+    public async Task ContarPorTipo_CuentaCadaTipoConLosFiltros()
+    {
+        using var context = CrearContexto();
+        var servicio = new StockService(context, RelojDePrueba.Cualquiera());
+        await servicio.RegistrarMovimientoAsync(Movimiento(TipoMovimiento.Entrada, 1m), "u1");
+        await servicio.RegistrarMovimientoAsync(Movimiento(TipoMovimiento.Salida, 2m), "u1");
+        await servicio.RegistrarMovimientoAsync(Movimiento(TipoMovimiento.Salida, 3m), "u1");
+
+        var conteos = await servicio.ContarPorTipoAsync(1, null, null);
+        var deOtro = await servicio.ContarPorTipoAsync(99, null, null);
+
+        Assert.Equal(1, conteos[TipoMovimiento.Entrada]);
+        Assert.Equal(2, conteos[TipoMovimiento.Salida]);
+        Assert.Empty(deOtro);
+    }
+
+    [Fact]
     public async Task Historial_FiltraPorIngredienteYTipo()
     {
         using var context = CrearContexto();

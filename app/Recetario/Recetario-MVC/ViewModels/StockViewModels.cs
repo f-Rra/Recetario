@@ -56,6 +56,7 @@ public class HistorialFiltrosViewModel
     public DateOnly? Desde { get; set; }
     public DateOnly? Hasta { get; set; }
     public Paginado<MovimientoHistorialItem> Movimientos { get; set; } = new();
+    public Dictionary<TipoMovimiento, int> Conteos { get; set; } = [];
 }
 
 // ---------- Inventario por depósito ----------

@@ -1,3 +1,4 @@
+using RecetarioMVC.Models;
 using RecetarioMVC.ViewModels;
 
 namespace RecetarioMVC.Services;
@@ -13,6 +14,9 @@ public interface IStockService
     Task<string?> RegistrarMovimientoAsync(MovimientoFormViewModel modelo, string usuarioId);
 
     /// <summary>Historial con filtros, más reciente primero, de a una página.</summary>
+    /// <summary>Cuántos movimientos hay de cada tipo con esos filtros.</summary>
+    Task<Dictionary<TipoMovimiento, int>> ContarPorTipoAsync(int? idIngrediente, DateOnly? desde, DateOnly? hasta);
+
     Task<Paginado<MovimientoHistorialItem>> HistorialAsync(
         int? idIngrediente, Models.TipoMovimiento? tipo, DateOnly? desde, DateOnly? hasta, int pagina);
 

@@ -173,7 +173,8 @@ public class StockController : Controller
             Tipo = tipo,
             Desde = desde,
             Hasta = hasta,
-            Movimientos = await _stock.HistorialAsync(ingrediente, tipo, desde, hasta, pagina)
+            Movimientos = await _stock.HistorialAsync(ingrediente, tipo, desde, hasta, pagina),
+            Conteos = await _stock.ContarPorTipoAsync(ingrediente, desde, hasta)
         };
 
         var lista = await _ingredientes.ListarAsync(null);

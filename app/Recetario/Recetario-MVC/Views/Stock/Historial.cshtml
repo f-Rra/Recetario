@@ -100,10 +100,7 @@
                            asp-route-hasta="@Model.Hasta?.ToString("yyyy-MM-dd")"
                            class="@(activa ? "activa" : "")">
                             @p.Texto
-                            @if (activa)
-                            {
-                                <b>@Model.Movimientos.Total</b>
-                            }
+                            <b>@(p.Tipo is { } t ? Model.Conteos.GetValueOrDefault(t) : Model.Conteos.Values.Sum())</b>
                         </a>
                     }
                 </div>
@@ -114,7 +111,7 @@
                 {
                     <input type="hidden" name="tipo" value="@((int)Model.Tipo.Value)" />
                 }
-                <select name="ingrediente" asp-items="ViewBag.Ingredientes" class="mov-filtro" style="width: 210px;"
+                <select name="ingrediente" asp-items="ViewBag.Ingredientes" class="mov-filtro" style="width: 192px;"
                         aria-label="Ingrediente" onchange="this.form.submit()">
                     <option value="">Todos los ingredientes</option>
                 </select>

@@ -268,16 +268,9 @@ public class StockService : IStockService
     public Task<Paginado<MovimientoHistorialItem>> HistorialAsync(
         int? idIngrediente, TipoMovimiento? tipo, DateOnly? desde, DateOnly? hasta, int pagina)
     {
-        var query = _context.MovimientosStock.AsQueryable();
-
-        if (idIngrediente.HasValue)
-            query = query.Where(m => m.IdIngrediente == idIngrediente.Value);
+        var query = Filtrados(idIngrediente, desde, hasta);
         if (tipo.HasValue)
             query = query.Where(m => m.Tipo == tipo.Value);
-        if (desde.HasValue)
-            query = query.Where(m => m.Fecha >= desde.Value.ToDateTime(TimeOnly.MinValue));
-        if (hasta.HasValue)
-            query = query.Where(m => m.Fecha < hasta.Value.AddDays(1).ToDateTime(TimeOnly.MinValue));
 
         // El desempate por id hace el orden total: sin él, dos movimientos de
         // la misma hora podrían caer en dos páginas o en ninguna
@@ -296,5 +289,26 @@ public class StockService : IStockService
             });
 
         return Paginacion.AplicarAsync(ordenada, pagina, MovimientosPorPagina);
+    }
+
+    public async Task<Dictionary<TipoMovimiento, int>> ContarPorTipoAsync(
+        int? idIngrediente, DateOnly? desde, DateOnly? hasta) =>
+        await Filtrados(idIngrediente, desde, hasta)
+            .GroupBy(m => m.Tipo)
+            .Select(g => new { Tipo = g.Key, Cantidad = g.Count() })
+            .ToDictionaryAsync(x => x.Tipo, x => x.Cantidad);
+
+    private IQueryable<MovimientoStock> Filtrados(int? idIngrediente, DateOnly? desde, DateOnly? hasta)
+    {
+        var query = _context.MovimientosStock.AsQueryable();
+
+        if (idIngrediente.HasValue)
+            query = query.Where(m => m.IdIngrediente == idIngrediente.Value);
+        if (desde.HasValue)
+            query = query.Where(m => m.Fecha >= desde.Value.ToDateTime(TimeOnly.MinValue));
+        if (hasta.HasValue)
+            query = query.Where(m => m.Fecha < hasta.Value.AddDays(1).ToDateTime(TimeOnly.MinValue));
+
+        return query;
     }
 }
