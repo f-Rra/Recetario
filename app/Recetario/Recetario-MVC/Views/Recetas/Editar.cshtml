@@ -16,6 +16,14 @@
         <a asp-action="Pdf" asp-route-id="@Model.IdReceta" class="red-redondo ms-auto" title="Imprimir" aria-label="Imprimir">
             <i class="bi bi-printer"></i>
         </a>
+        <form asp-action="Eliminar" method="post" data-preguntar="¿Eliminar la receta?"
+              data-detalle="Se va @Model.Nombre con sus ingredientes y procedimiento. No se puede deshacer."
+              data-si="Eliminar" data-icono="bi-trash3-fill">
+            <input type="hidden" name="id" value="@Model.IdReceta" />
+            <button type="submit" class="red-redondo" title="Eliminar la receta" aria-label="Eliminar la receta">
+                <i class="bi bi-trash3"></i>
+            </button>
+        </form>
         <a asp-action="Index" asp-route-id="@Model.IdReceta" class="btn btn-outline-primary rounded-pill px-3">
             Ver en el listado
         </a>
@@ -97,11 +105,13 @@
                         <div class="red-ing">
                             <label for="cantidad-@ing.IdIngrediente">@ing.Ingrediente</label>
                             <input type="hidden" name="Ingredientes[@i].IdIngrediente" value="@ing.IdIngrediente" form="cambios" />
+                            <span class="red-campo">
                             <input id="cantidad-@ing.IdIngrediente" name="Ingredientes[@i].Cantidad" form="cambios"
                                    value="@ing.CantBruta.ToString("0.####")" class="red-casillero red-cantidad"
                                    inputmode="decimal" autocomplete="off" required
                                    pattern="\s*\d+(,\d{1,4})?\s*" title="Un número; los decimales van con coma" />
                             <span class="red-unidad">@ing.Unidad</span>
+                            </span>
                             <form asp-action="QuitarIngrediente" method="post">
                                 <input type="hidden" name="idReceta" value="@Model.IdReceta" />
                                 <input type="hidden" name="idIngrediente" value="@ing.IdIngrediente" />
