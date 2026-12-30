@@ -1,4 +1,4 @@
-@using Microsoft.AspNetCore.Identity
+﻿@using Microsoft.AspNetCore.Identity
 @using RecetarioMVC.Data
 @inject UserManager<ApplicationUser> UserManager
 @{
@@ -13,18 +13,33 @@
     (string Texto, string Icono, string Controlador, string Accion, bool Activo)[] secciones = esAdmin
         ?
         [
-            ("Inicio", "grid-1x2", "Home", "Index", controllerActual == "Home"),
-            ("Menú semanal", "calendar-week", "Menu", "Index", controllerActual == "Menu"),
-            ("Comandas", "receipt", "Comandas", "Index", controllerActual == "Comandas"),
-            ("Sobrantes", "clock", "Servicio", "Index", controllerActual == "Servicio"),
-            ("Recetas", "book", "Recetas", "Index", controllerActual == "Recetas"),
-            ("Ingredientes", "basket", "Ingredientes", "Index", controllerActual == "Ingredientes"),
-            ("Stock", "box-seam", "Stock", "Index", controllerActual is "Stock" or "Ingresos"),
-            ("Reportes", "bar-chart", "Reportes", "Index", controllerActual == "Reportes"),
-            ("Equipo", "person-badge", "Responsables", "Index", controllerActual == "Responsables"),
+            ("Inicio", "grilla", "Home", "Index", controllerActual == "Home"),
+            ("Menú semanal", "cal", "Menu", "Index", controllerActual == "Menu"),
+            ("Comandas", "papel", "Comandas", "Index", controllerActual == "Comandas"),
+            ("Sobrantes", "reloj", "Servicio", "Index", controllerActual == "Servicio"),
+            ("Recetas", "libro", "Recetas", "Index", controllerActual == "Recetas"),
+            ("Ingredientes", "olla", "Ingredientes", "Index", controllerActual == "Ingredientes"),
+            ("Stock", "caja", "Stock", "Index", controllerActual is "Stock" or "Ingresos"),
+            ("Equipo", "credencial", "Responsables", "Index", controllerActual == "Responsables"),
+            ("Reportes", "barras", "Reportes", "Index", controllerActual == "Reportes"),
         ]
         :
         [];
+
+    // Los mismos dibujos de línea que usan las maquetas
+    var dibujos = new Dictionary<string, string>
+    {
+        ["grilla"] = """<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>""",
+        ["cal"] = """<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>""",
+        ["papel"] = """<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>""",
+        ["reloj"] = """<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>""",
+        ["libro"] = """<path d="M12 6c-2-2-5-2-8-1v13c3-1 6-1 8 1 2-2 5-2 8-1V5c-3-1-6-1-8 1zM12 6v13"/>""",
+        ["olla"] = """<path d="M5 10h14v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM3 10h18M9 6c0-2 1-2 1-3M14 6c0-2 1-2 1-3"/>""",
+        ["caja"] = """<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>""",
+        ["credencial"] = """<rect x="5" y="4" width="14" height="17" rx="3"/><circle cx="12" cy="10" r="2.5"/><path d="M8 17c1-3 7-3 8 0"/>""",
+        ["barras"] = """<path d="M5 20V10M12 20V4M19 20v-7"/>""",
+        ["yo"] = """<circle cx="12" cy="8" r="4"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/>""",
+    };
 }
 <!DOCTYPE html>
 <html lang="es">
@@ -49,7 +64,7 @@
                 {
                     <a class="barra-item @(seccion.Activo ? "activo" : "")" aria-current="@(seccion.Activo ? "page" : null)"
                        asp-controller="@seccion.Controlador" asp-action="@seccion.Accion">
-                        <i class="bi bi-@seccion.Icono"></i> @seccion.Texto
+                        <svg class="barra-icono" viewBox="0 0 24 24" aria-hidden="true">@Html.Raw(dibujos[seccion.Icono])</svg> @seccion.Texto
                     </a>
                 }
             </nav>
@@ -57,7 +72,7 @@
             <div class="dropdown">
                 <button type="button" class="barra-cuenta @(controllerActual == "Usuarios" ? "activo" : "")"
                         data-bs-toggle="dropdown" aria-expanded="false" aria-label="Mi cuenta" title="Mi cuenta">
-                    <i class="bi bi-person"></i>
+                    <svg class="barra-icono" viewBox="0 0 24 24" aria-hidden="true">@Html.Raw(dibujos["yo"])</svg>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li><span class="dropdown-header" title="@usuario?.Email">@(usuario?.NombreCompleto ?? "—")</span></li>

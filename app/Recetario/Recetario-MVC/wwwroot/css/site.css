@@ -117,10 +117,17 @@ html, body {
   color: #fff;
 }
 
-/* En pantallas angostas las secciones pasan a un segundo renglón, que se desliza */
-@media (max-width: 900px) {
+.barra-icono { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Cuando no entran al lado del nombre, las secciones pasan abajo y se ven todas */
+@media (max-width: 1199.98px) {
   .barra { flex-wrap: wrap; justify-content: space-between; }
-  .barra-nav { order: 3; flex-basis: 100%; }
+  .barra-nav { order: 3; flex-basis: 100%; flex-wrap: wrap; }
+}
+
+/* En el celular quedan en un renglón que se desliza, para no tapar la pantalla */
+@media (max-width: 599.98px) {
+  .barra-nav { flex-wrap: nowrap; }
 }
 
 /* ---------- Página de error (sin layout) ---------- */
