@@ -1782,7 +1782,6 @@ select.ing-in:invalid, select.ing-in option[value=""] { color: #9DB0BE; font-wei
 .eq-clave { display: flex; flex-direction: column; gap: 3px; margin: 0; font-size: .72rem; font-weight: 700; color: var(--sx-gris-suave); }
 .eq-clave input { min-width: 0; height: 30px; padding: 0 8px; border: 1.5px solid #C9D9E5; border-radius: 8px; outline: 0; font-size: .82rem; font-weight: 600; color: var(--sx-azul-oscuro); }
 .eq-clave input:focus { border-color: var(--sx-azul); }
-.eq-medio { flex: 1; align-content: center; }
 .eq-botones .eq-propia { color: var(--sx-gris-suave); font-weight: 700; font-size: .72rem; }
 
 /* ============ Reportes: la lista en azul y el elegido al lado ============ */
