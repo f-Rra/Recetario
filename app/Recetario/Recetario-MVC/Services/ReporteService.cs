@@ -89,7 +89,16 @@ public class ReporteService : IReporteService
 
         var unSoloInventario = detalles.GroupBy(d => d.Deposito)
             .All(g => g.Select(d => d.IdInventario).Distinct().Count() == 1);
-        var cuantos = unSoloInventario ? conDiferencia.Count : conDiferencia.Count(x => x.Veces >= 2);
+        // La tabla lista lo mismo que cuenta el número de arriba
+        if (!unSoloInventario)
+            conDiferencia = conDiferencia.Where(x => x.Veces >= 2).ToList();
+        if (conDiferencia.Count == 0)
+        {
+            reporte.Vacio = $"Ningún ingrediente dio diferencia en 2 o más inventarios de {NombreMes(reporte.Mes)}";
+            return;
+        }
+
+        var cuantos = conDiferencia.Count;
         reporte.Cifra = cuantos.ToString();
         reporte.Texto = (cuantos == 1 ? "ingrediente con diferencia" : "ingredientes con diferencia")
             + (unSoloInventario ? " en el inventario del mes" : " en 2 o más inventarios");

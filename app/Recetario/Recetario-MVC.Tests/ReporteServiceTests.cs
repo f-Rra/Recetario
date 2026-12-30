@@ -73,10 +73,22 @@ public class ReporteServiceTests
         Assert.Equal("1", reporte.Cifra);
         Assert.Equal(
             [
-                new FilaReporte("Harina 000", "Bodega", "−5 kg", 100, "2 de 3"),
-                new FilaReporte("Azúcar", "Bodega", "+1 kg", 50, "1 de 3")
+                new FilaReporte("Harina 000", "Bodega", "−5 kg", 100, "2 de 3")
             ],
             reporte.Filas);
+    }
+
+    [Fact]
+    public async Task Inventarios_SiNingunoSeRepite_LoDice()
+    {
+        using var context = CrearContexto();
+        await ContarAsync(context, 7, harina: 8m, azucar: 5m);
+        await ContarAsync(context, 14, harina: 8m, azucar: 6m);
+
+        var reporte = await Servicio(context).ObtenerAsync(TipoReporte.Inventarios, Diciembre);
+
+        Assert.Empty(reporte.Filas);
+        Assert.Equal("Ningún ingrediente dio diferencia en 2 o más inventarios de diciembre", reporte.Vacio);
     }
 
     [Fact]
