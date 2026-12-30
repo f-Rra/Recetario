@@ -174,7 +174,7 @@ public class MenuServiceTests
     private static async Task<(ApplicationDbContext, int)> ConPlatoAsync(DateOnly fecha, int receta = Ensalada)
     {
         var context = CrearContexto();
-        context.Users.Add(new ApplicationUser { Id = "u1", UserName = "cocina@recetario.local" });
+        context.Users.Add(new ApplicationUser { Id = "u1", Nombre = "Cocina", Apellido = "Test", UserName = "cocina@recetario.local" });
         context.SaveChanges();
         await Servicio(context).AgregarAsync(fecha, FilaMenu.Entrada, receta);
         return (context, context.MenuItems.Single().IdMenuItem);
@@ -308,7 +308,7 @@ public class MenuServiceTests
         var semana = await servicio.ObtenerCambiosAsync(new DateOnly(2026, 3, 13));   // el viernes
 
         var cambio = Assert.Single(semana.Cambios);
-        Assert.Equal(("Ensalada César", "Ñoquis", "cocina@recetario.local"), (cambio.Anterior, cambio.Nueva, cambio.Usuario));
+        Assert.Equal(("Ensalada César", "Ñoquis", "Cocina Test"), (cambio.Anterior, cambio.Nueva, cambio.Usuario));
         Assert.Equal(new DateOnly(2026, 3, 9), semana.Lunes);
         // Con la máquina en inglés, como la del CI, el texto tiene que salir igual en castellano
         System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("en-US");
