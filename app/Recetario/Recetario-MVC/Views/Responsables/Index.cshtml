@@ -4,7 +4,7 @@
     ViewData["Title"] = "Equipo";
     ViewData["SinTitulo"] = true;
 
-    var sectores = Model.Sectores.OrderBy(s => NombresDeSector.Orden(s.Nombre))
+    var sectores = Model.Sectores.OrderBy(s => NombresDeSector.OrdenEnComanda(s.Nombre))
         .Select(s => new OpcionIdNombre(s.IdClasificacion,
             s.Nombre == "Plato Principal" ? "Plato principal" : NombresDeSector.Plural(s.Nombre)))
         .ToList();

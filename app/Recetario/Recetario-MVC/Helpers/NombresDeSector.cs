@@ -38,7 +38,7 @@ public static class NombresDeSector
     private static readonly string[] EnComanda =
         ["Entrada", "Plato Principal", "Opcional", "Guarnición", "Parrilla", "Ensalada", "Salsa", "Postre", "Decoración"];
 
-    /// <summary>Lugar del sector en las comandas, en pantalla y en el papel.</summary>
+    /// <summary>Lugar del sector en las comandas (en pantalla y en el papel) y en el equipo.</summary>
     public static int OrdenEnComanda(string sector)
     {
         var lugar = Array.FindIndex(EnComanda, s => string.Equals(s, sector, StringComparison.OrdinalIgnoreCase));
