@@ -69,13 +69,15 @@
         {
             <div class="inv-cuerpo">
                 <div class="inv-grid" id="invGrid">
+                    <div class="inv-encabezado inv-cols">
+                        <span class="izq">Ingrediente</span>
+                        <span>Inicial</span><span>+ Entró</span><span>− Salió</span><span>= Stock</span>
+                        <span>Contado</span><span class="izq">Diferencia</span>
+                    </div>
+
                     @foreach (var grupo in grupos)
                     {
-                        <div class="inv-encabezado inv-cols">
-                            <span class="inv-rubro">@(grupo.Key is { } rubro ? NombreRubro.De(rubro) : "Sin rubro")</span>
-                            <span>Inicial</span><span>+ Entró</span><span>− Salió</span><span>= Stock</span>
-                            <span>Contado</span><span class="izq">Diferencia</span>
-                        </div>
+                        <div class="inv-rubro">@(grupo.Key is { } rubro ? NombreRubro.De(rubro) : "Sin rubro")</div>
 
                         @foreach (var (item, i) in grupo)
                         {
@@ -101,7 +103,7 @@
                                     <input type="hidden" asp-for="Ingredientes[i].IdIngrediente" />
                                     <input type="hidden" name="Ingredientes[@i].StockActual"
                                            value="@item.StockActual.ToString("0.####")" />
-                                    <input type="text" name="Ingredientes[@i].Contado" inputmode="decimal"
+                                    <input type="text" name="Ingredientes[@i].Contado" inputmode="decimal" placeholder="sin contar"
                                            value="@item.Contado?.ToString("0.####")"
                                            aria-label="Contado de @item.Ingrediente" />
                                     <em>@item.Unidad</em>
