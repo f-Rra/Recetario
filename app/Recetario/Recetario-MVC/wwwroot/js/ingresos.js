@@ -75,6 +75,17 @@
     }
     fecha.addEventListener('change', avisarYa);
 
+    // La fecha se lee escrita ("Jueves 24 de diciembre"); el campo del navegador queda encima, invisible
+    const escrita = document.getElementById('ingFechaTexto');
+    const enLetras = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+    function escribirFecha() {
+        const texto = fecha.value ? enLetras.format(new Date(fecha.value + 'T00:00')).replace(',', '') : 'Elegí la fecha';
+        escrita.textContent = texto.charAt(0).toUpperCase() + texto.slice(1);
+    }
+    fecha.addEventListener('input', escribirFecha);
+    fecha.addEventListener('change', escribirFecha);
+    fecha.addEventListener('click', () => { if (fecha.showPicker) fecha.showPicker(); });
+
     // Los renglones se numeran sin saltos: el modelo deja de leer en el primer hueco
     function renumerar() {
         [...renglones.children].forEach((fila, i) => {
@@ -116,6 +127,7 @@
         nuevo.querySelector('select').focus();
     });
 
+    escribirFecha();
     marcarRubro();
     renumerar();
 })();
