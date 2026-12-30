@@ -1,7 +1,7 @@
 @model bool
 @* Las mismas reglas que pide Identity, para avisar antes de enviar. En el alta es obligatoria *@
 <input class="eq-ancho" type="password" name="Password" autocomplete="new-password"
-       placeholder="@(Model ? "Contraseña inicial" : "Contraseña nueva (opcional)")"
+       placeholder="@(Model ? "Contraseña inicial" : "Vacía: no cambia")"
        aria-label="@(Model ? "Contraseña inicial" : "Contraseña nueva")" required="@Model"
        pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{8,}"
        title="8 caracteres o más, con mayúscula, minúscula y número" />

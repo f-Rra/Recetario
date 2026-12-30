@@ -37,13 +37,13 @@
     </div>
 
     <div class="eq-dorso">
-        <form asp-action="Editar" method="post" autocomplete="off">
+        <form asp-action="Editar" method="post" autocomplete="off" class="eq-editar">
             <input type="hidden" name="Id" value="@Model.Id" />
             <div class="eq-datos">
                 <input name="Nombre" value="@Model.Nombre" placeholder="Nombre" aria-label="Nombre" maxlength="100" required />
                 <input name="Apellido" value="@Model.Apellido" placeholder="Apellido" aria-label="Apellido" maxlength="100" required />
             </div>
-            <div class="eq-datos eq-medio"><partial name="_Clave" model="false" /></div>
+            <label class="eq-clave">Contraseña nueva<partial name="_Clave" model="false" /></label>
             <div class="eq-botones">
                 @if (Model.EsUsuarioActual)
                 {
