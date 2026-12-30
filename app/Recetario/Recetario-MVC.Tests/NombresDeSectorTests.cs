@@ -24,4 +24,11 @@ public class NombresDeSectorTests
         Assert.True(NombresDeSector.Orden("Plato Principal") < NombresDeSector.Orden("Postre"));
         Assert.True(NombresDeSector.Orden("Salsa") < NombresDeSector.Orden("Bebida"));
     }
+
+    [Theory]
+    [InlineData("Opcional", "Guarnición")]
+    [InlineData("Salsa", "Postre")]
+    [InlineData("Decoración", "Bebida")]
+    public void OrdenEnComanda_SigueElDeLaPantalla(string antes, string despues) =>
+        Assert.True(NombresDeSector.OrdenEnComanda(antes) < NombresDeSector.OrdenEnComanda(despues));
 }

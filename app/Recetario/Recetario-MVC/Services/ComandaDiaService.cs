@@ -181,7 +181,7 @@ public class ComandaDiaService : IComandaDiaService
         var sectores = await _context.Clasificaciones.ToListAsync();
 
         modelo.Sectores = sectores
-            .OrderBy(s => NombresDeSector.Orden(s.Nombre))
+            .OrderBy(s => NombresDeSector.OrdenEnComanda(s.Nombre))
             .Select(s => new SectorDeComanda
             {
                 IdClasificacion = s.IdClasificacion,
@@ -565,7 +565,7 @@ public class ComandaDiaService : IComandaDiaService
         var filas = await DelDia(fecha).Include(c => c.Receta).ThenInclude(r => r.Clasificacion).ToListAsync();
         filas = filas.Where(f => sectores.Contains(f.Receta.IdClasificacion)).ToList();
         var activas = filas.Where(f => !f.Quitada)
-            .OrderBy(f => NombresDeSector.Orden(f.Receta.Clasificacion.Nombre)).ThenBy(f => f.IdComanda)
+            .OrderBy(f => NombresDeSector.OrdenEnComanda(f.Receta.Clasificacion.Nombre)).ThenBy(f => f.IdComanda)
             .ToList();
 
         // Lo que nunca se imprimió sale con la receta como está hoy

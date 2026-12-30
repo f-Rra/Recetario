@@ -34,4 +34,14 @@ public static class NombresDeSector
             string.Equals(s.Singular, sector, StringComparison.OrdinalIgnoreCase));
         return lugar < 0 ? int.MaxValue : lugar;
     }
+
+    private static readonly string[] EnComanda =
+        ["Entrada", "Plato Principal", "Opcional", "Guarnición", "Parrilla", "Ensalada", "Salsa", "Postre", "Decoración"];
+
+    /// <summary>Lugar del sector en las comandas, en pantalla y en el papel.</summary>
+    public static int OrdenEnComanda(string sector)
+    {
+        var lugar = Array.FindIndex(EnComanda, s => string.Equals(s, sector, StringComparison.OrdinalIgnoreCase));
+        return lugar < 0 ? int.MaxValue : lugar;
+    }
 }

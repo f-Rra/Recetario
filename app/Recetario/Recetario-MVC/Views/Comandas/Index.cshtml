@@ -148,6 +148,7 @@
                                     @foreach (var r in grupo)
                                     {
                                         <button type="button" class="cmd-fila @(r == elegida.Receta ? "on" : "")" data-receta="@r.IdReceta">
+                                            <u aria-hidden="true"></u>
                                             <span>@r.Nombre@if (r.Fija && !enColumnas) {<em class="cmd-fija">fija</em>}</span>
                                             <b>@r.Porciones</b>
                                         </button>
