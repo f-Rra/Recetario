@@ -221,7 +221,7 @@ public class ReporteService : IReporteService
     {
         var desde = reporte.Mes;
         var hasta = desde.AddMonths(1);
-        reporte.Columnas = ["Motivo", "Fila más afectada", "Último cambio", "Cambios"];
+        reporte.Columnas = ["Motivo", "Sector más afectado", "Último cambio", "Cambios"];
 
         var cambios = await _context.MenuCambios.AsNoTracking()
             .Where(c => c.Fecha >= desde && c.Fecha < hasta)

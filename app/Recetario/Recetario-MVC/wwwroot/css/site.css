@@ -1786,7 +1786,7 @@ select.ing-in:invalid, select.ing-in option[value=""] { color: #9DB0BE; font-wei
 .rep-lista { padding: 16px; border-radius: 16px; background: var(--sx-azul-oscuro); color: #fff; }
 .rep-lista h1 { margin: 0 4px 12px; font-size: 1.1rem; font-weight: 650; }
 .rep-lista a { display: block; margin-bottom: 4px; padding: 12px; border-radius: 12px; color: #fff; text-decoration: none; }
-.rep-lista a small { display: block; color: #B9D9EC; }
+.rep-lista a small { display: block; color: #B9D9EC; font-size: .73rem; }
 .rep-lista a:hover { background: var(--sx-azul); color: #fff; }
 .rep-lista a.activo { background: #fff; color: var(--sx-azul-oscuro); }
 .rep-lista a.activo small { color: var(--sx-gris-suave); }
