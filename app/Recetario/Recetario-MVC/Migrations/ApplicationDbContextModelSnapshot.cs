@@ -358,7 +358,7 @@ namespace RecetarioMVC.Migrations
                     b.Property<int>("IdUnidad")
                         .HasColumnType("int");
 
-                    b.Property<int?>("Rubro")
+                    b.Property<int?>("Proveedor")
                         .HasColumnType("int");
 
                     b.Property<decimal>("StockActual")
@@ -383,7 +383,7 @@ namespace RecetarioMVC.Migrations
 
                     b.ToTable("Ingredientes", null, t =>
                         {
-                            t.HasCheckConstraint("CK_Ingredientes_Rubro", "Rubro IS NULL OR Rubro IN (1, 2, 3, 4)");
+                            t.HasCheckConstraint("CK_Ingredientes_Proveedor", "Proveedor IS NULL OR Proveedor IN (1, 2, 3, 4)");
 
                             t.HasCheckConstraint("CK_Ingredientes_StockMinimo", "StockMinimo >= 0");
 
@@ -485,7 +485,7 @@ namespace RecetarioMVC.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("Rubro")
+                    b.Property<int>("Proveedor")
                         .HasColumnType("int");
 
                     b.Property<string>("UsuarioId")
@@ -502,7 +502,7 @@ namespace RecetarioMVC.Migrations
 
                     b.ToTable("Ingresos", null, t =>
                         {
-                            t.HasCheckConstraint("CK_Ingresos_Rubro", "Rubro IN (1, 2, 3, 4)");
+                            t.HasCheckConstraint("CK_Ingresos_Proveedor", "Proveedor IN (1, 2, 3, 4)");
                         });
                 });
 

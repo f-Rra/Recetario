@@ -67,10 +67,10 @@
         {
             var items = Model.Lista.Where(i => i.Deposito == deposito).ToList();
             var porReponer = items.Count(i => i.Estado != StockEstado.Normal);
-            // Primero los rubros con nombre; lo que no tiene rubro, al final
-            var grupos = items.GroupBy(i => i.Rubro)
+            // Primero los proveedores con nombre; lo que no tiene proveedor, al final
+            var grupos = items.GroupBy(i => i.Proveedor)
                 .OrderBy(g => g.Key is null)
-                .ThenBy(g => g.Key is Rubro.Carnes or Rubro.Congelados)
+                .ThenBy(g => g.Key is Proveedor.Carnes or Proveedor.Congelados)
                 .ToList();
 
             <section class="stk-columna" aria-label="@NombreDeposito.De(deposito)">
@@ -101,7 +101,7 @@
 
                     @foreach (var grupo in grupos)
                     {
-                        <div class="stk-rubro">@(grupo.Key is { } rubro ? NombreRubro.De(rubro) : "Sin rubro")</div>
+                        <div class="stk-proveedor">@(grupo.Key is { } proveedor ? NombreProveedor.De(proveedor) : "Sin proveedor")</div>
 
                         @foreach (var item in grupo)
                         {

@@ -41,7 +41,7 @@
     const form = document.getElementById('ingForm');
     if (!velo || !form) return;
 
-    const rubros = document.getElementById('ingRubros');
+    const proveedores = document.getElementById('ingProveedores');
     const renglones = document.getElementById('ingRenglones');
     const fecha = document.getElementById('Fecha');
     const ya = new Set((form.dataset.ya || '').split(',').filter(Boolean));
@@ -54,21 +54,21 @@
     velo.addEventListener('mousedown', ev => { if (ev.target === velo) cerrar(); });
     document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !velo.hidden) cerrar(); });
 
-    // Una vez elegido el rubro, los otros se esconden; "Cambiar rubro" los vuelve a mostrar
-    function marcarRubro() {
-        const elegido = rubros.querySelector('input:checked');
-        rubros.querySelectorAll('.ing-rubro').forEach(l => l.classList.toggle('on', l.contains(elegido)));
-        rubros.classList.toggle('elegido', !!elegido);
+    // Una vez elegido el proveedor, los otros se esconden; "Cambiar proveedor" los vuelve a mostrar
+    function marcarProveedor() {
+        const elegido = proveedores.querySelector('input:checked');
+        proveedores.querySelectorAll('.ing-proveedor').forEach(l => l.classList.toggle('on', l.contains(elegido)));
+        proveedores.classList.toggle('elegido', !!elegido);
         avisarYa();
     }
-    rubros.addEventListener('change', marcarRubro);
-    document.getElementById('ingCambiarRubro').addEventListener('click', () => rubros.classList.remove('elegido'));
+    proveedores.addEventListener('change', marcarProveedor);
+    document.getElementById('ingCambiarProveedor').addEventListener('click', () => proveedores.classList.remove('elegido'));
 
-    // Avisa si ese día ya hay un ingreso del rubro (solo de la semana que se está viendo)
+    // Avisa si ese día ya hay un ingreso del proveedor (solo de la semana que se está viendo)
     function avisarYa() {
-        rubros.querySelectorAll('.ing-rubro').forEach(l => {
+        proveedores.querySelectorAll('.ing-proveedor').forEach(l => {
             const detalle = l.querySelector('small');
-            const hay = ya.has(fecha.value + '|' + l.dataset.rubro);
+            const hay = ya.has(fecha.value + '|' + l.dataset.proveedor);
             detalle.textContent = hay ? 'Ya hay un ingreso ese día' : detalle.dataset.detalle;
             detalle.classList.toggle('ya', hay);
         });
@@ -128,6 +128,6 @@
     });
 
     escribirFecha();
-    marcarRubro();
+    marcarProveedor();
     renumerar();
 })();

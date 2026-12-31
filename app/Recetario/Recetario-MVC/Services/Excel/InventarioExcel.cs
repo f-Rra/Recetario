@@ -38,15 +38,15 @@ public static class InventarioExcel
             hoja.Cell(FilaTitulos, i + 1).Value = titulos[i];
 
         var grupos = inventario.Ingredientes
-            .GroupBy(i => i.Rubro)
+            .GroupBy(i => i.Proveedor)
             .OrderBy(g => g.Key is null)
-            .ThenBy(g => g.Key is Rubro.Carnes or Rubro.Congelados);
+            .ThenBy(g => g.Key is Proveedor.Carnes or Proveedor.Congelados);
 
         var fila = FilaTitulos;
         foreach (var grupo in grupos)
         {
             fila++;
-            hoja.Cell(fila, 1).Value = grupo.Key is { } rubro ? NombreRubro.De(rubro) : "Sin rubro";
+            hoja.Cell(fila, 1).Value = grupo.Key is { } proveedor ? NombreProveedor.De(proveedor) : "Sin proveedor";
             hoja.Range(fila, 1, fila, titulos.Length).Style.Font.SetBold().Fill.SetBackgroundColor(Celeste);
 
             foreach (var item in grupo)

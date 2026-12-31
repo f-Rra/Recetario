@@ -31,7 +31,7 @@ public class IngresosController : Controller
     public async Task<IActionResult> Index(DateOnly? semana)
     {
         var hoy = _reloj.Hoy();
-        var formulario = new IngresoFormViewModel { Fecha = hoy, Rubro = NombreRubro.DelDia(hoy) };
+        var formulario = new IngresoFormViewModel { Fecha = hoy, Proveedor = NombreProveedor.DelDia(hoy) };
         return View(await SemanaAsync(semana, formulario, abrirFormulario: false));
     }
 

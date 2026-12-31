@@ -20,7 +20,7 @@ public class Ingrediente
     /// De qué proveedor llega (verdulería, secos...), que es lo que dice cuándo es el próximo
     /// ingreso. Null mientras no se sepa.
     /// </summary>
-    public Rubro? Rubro { get; set; }
+    public Proveedor? Proveedor { get; set; }
 
     public Unidad Unidad { get; set; } = null!;
 }

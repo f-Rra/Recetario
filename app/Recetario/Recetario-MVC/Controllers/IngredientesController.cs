@@ -100,10 +100,10 @@ public class IngredientesController : Controller
     {
         var lista = await _ingredientes.ListarAsync(busqueda);
 
-        // El primero que se ve: bodega antes que cámara, y por rubro como en la lista
+        // El primero que se ve: bodega antes que cámara, y por proveedor como en la lista
         var elegido = id.HasValue && lista.Any(i => i.IdIngrediente == id.Value)
             ? id.Value
-            : lista.OrderBy(i => i.Deposito).ThenBy(i => i.Rubro ?? (Rubro)99)
+            : lista.OrderBy(i => i.Deposito).ThenBy(i => i.Proveedor ?? (Proveedor)99)
                 .FirstOrDefault()?.IdIngrediente;
 
         var vista = new IngredientesPaginaViewModel

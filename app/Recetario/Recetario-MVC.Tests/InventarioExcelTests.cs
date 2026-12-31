@@ -16,11 +16,11 @@ public class InventarioExcelTests
             UltimoInventario = new DateOnly(2026, 11, 30),
             Ingredientes =
             [
-                new() { IdIngrediente = 1, Ingrediente = "Apio", Unidad = "kg", Rubro = Rubro.Verduleria,
+                new() { IdIngrediente = 1, Ingrediente = "Apio", Unidad = "kg", Proveedor = Proveedor.Verduleria,
                         StockActual = 15m, Entro = 5m, Salio = 2m, Contado = 0.5m },
-                new() { IdIngrediente = 2, Ingrediente = "Papas", Unidad = "kg", Rubro = Rubro.Verduleria,
+                new() { IdIngrediente = 2, Ingrediente = "Papas", Unidad = "kg", Proveedor = Proveedor.Verduleria,
                         StockActual = 120m, Entro = 30m, Salio = 10m, Contado = 120m },
-                new() { IdIngrediente = 3, Ingrediente = "Bondiola", Unidad = "kg", Rubro = Rubro.Carnes,
+                new() { IdIngrediente = 3, Ingrediente = "Bondiola", Unidad = "kg", Proveedor = Proveedor.Carnes,
                         StockActual = 4m, Entro = 8m, Salio = 12m }
             ]
         };
@@ -48,7 +48,7 @@ public class InventarioExcelTests
     }
 
     [Fact]
-    public void LosIngredientes_VanAgrupadosPorRubroConSusCantidadesComoNumeros()
+    public void LosIngredientes_VanAgrupadosPorProveedorConSusCantidadesComoNumeros()
     {
         var hoja = Abrir();
 

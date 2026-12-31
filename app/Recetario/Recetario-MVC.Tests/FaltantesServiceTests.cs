@@ -60,7 +60,7 @@ public class FaltantesServiceTests
     {
         context.Ingresos.Add(new Ingreso
         {
-            Fecha = Lunes.AddDays(dia), Rubro = Rubro.Verduleria, UsuarioId = "u1",
+            Fecha = Lunes.AddDays(dia), Proveedor = Proveedor.Verduleria, UsuarioId = "u1",
             FechaControl = controlado ? DateTime.Now : null,
             Detalles = [new IngresoDetalle { IdIngrediente = Lechuga, CantidadEsperada = cantidad, IdUnidad = 1 }]
         });
@@ -173,14 +173,14 @@ public class FaltantesServiceTests
     }
 
     [Theory]
-    [InlineData(Rubro.Verduleria, "2026-03-11", true)]   // desde el martes: el miércoles, un día tarde
-    [InlineData(Rubro.Secos, "2026-03-10", true)]        // el martes mismo
-    [InlineData(Rubro.Carnes, null, false)]              // sin día fijo
-    [InlineData(null, null, false)]                      // sin rubro
-    public async Task SinIngresoCargado_DiceCuandoSuelePasarElProveedor(Rubro? rubro, string? esperado, bool hay)
+    [InlineData(Proveedor.Verduleria, "2026-03-11", true)]   // desde el martes: el miércoles, un día tarde
+    [InlineData(Proveedor.Secos, "2026-03-10", true)]        // el martes mismo
+    [InlineData(Proveedor.Carnes, null, false)]              // sin día fijo
+    [InlineData(null, null, false)]                      // sin proveedor
+    public async Task SinIngresoCargado_DiceCuandoSuelePasarElProveedor(Proveedor? proveedor, string? esperado, bool hay)
     {
         using var context = CrearContexto(stock: 4m);
-        (await context.Ingredientes.FindAsync(Lechuga))!.Rubro = rubro;
+        (await context.Ingredientes.FindAsync(Lechuga))!.Proveedor = proveedor;
         context.SaveChanges();
         MenuEn(context, 0, 1);   // falta desde el martes
 
@@ -188,14 +188,14 @@ public class FaltantesServiceTests
 
         Assert.Equal(hay, falta.Habitual is not null);
         if (hay)
-            Assert.Equal((rubro, DateOnly.Parse(esperado!)), (falta.Habitual!.Rubro, falta.Habitual.Fecha));
+            Assert.Equal((proveedor, DateOnly.Parse(esperado!)), (falta.Habitual!.Proveedor, falta.Habitual.Fecha));
     }
 
     [Fact]
     public async Task ConIngresoCargado_NoSeMuestraLoHabitual()
     {
         using var context = CrearContexto(stock: 4m);
-        (await context.Ingredientes.FindAsync(Lechuga))!.Rubro = Rubro.Verduleria;
+        (await context.Ingredientes.FindAsync(Lechuga))!.Proveedor = Proveedor.Verduleria;
         context.SaveChanges();
         MenuEn(context, 0, 1);
         IngresoEn(context, 2, 10m);

@@ -6,7 +6,7 @@
 
     var hoy = (DateOnly)ViewData["Hoy"]!;
     var tickets = Model.Select(i => new TicketBodega(
-        i.IdIngreso, NombreRubro.De(i.Rubro), i.Fecha.ToString("dddd d"), i.Fecha, i.Controlado,
+        i.IdIngreso, NombreProveedor.De(i.Proveedor), i.Fecha.ToString("dddd d"), i.Fecha, i.Controlado,
         !i.Controlado && i.Fecha < hoy,
         i.Detalles.Select(d => new LineaBodega(
             d.IdIngresoDetalle, d.IdIngrediente, d.Ingrediente, d.Unidad,

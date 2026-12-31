@@ -31,23 +31,23 @@
     </fieldset>
 
     <fieldset>
-        <legend class="igr-rotulo">Rubro</legend>
+        <legend class="igr-rotulo">Proveedor</legend>
         <div class="igr-opciones">
-            @foreach (var rubro in new[] { Rubro.Verduleria, Rubro.Carnes, Rubro.Secos, Rubro.Congelados })
+            @foreach (var proveedor in new[] { Proveedor.Verduleria, Proveedor.Carnes, Proveedor.Secos, Proveedor.Congelados })
             {
-                var id = $"{Html.IdFor(m => m.Rubro)}_{(int)rubro}";
-                var otro = Model.Deposito is { } d && NombreRubro.DepositoDe(rubro) != d;
-                <span data-rubro-de="@((int)NombreRubro.DepositoDe(rubro))" hidden="@otro">
-                    <input type="radio" id="@id" name="@Html.NameFor(m => m.Rubro)" value="@((int)rubro)" checked="@(Model.Rubro == rubro)" />
-                    <label for="@id">@NombreRubro.De(rubro)</label>
+                var id = $"{Html.IdFor(m => m.Proveedor)}_{(int)proveedor}";
+                var otro = Model.Deposito is { } d && NombreProveedor.DepositoDe(proveedor) != d;
+                <span data-proveedor-de="@((int)NombreProveedor.DepositoDe(proveedor))" hidden="@otro">
+                    <input type="radio" id="@id" name="@Html.NameFor(m => m.Proveedor)" value="@((int)proveedor)" checked="@(Model.Proveedor == proveedor)" />
+                    <label for="@id">@NombreProveedor.De(proveedor)</label>
                 </span>
             }
             <span>
-                <input type="radio" id="@Html.IdFor(m => m.Rubro)_0" name="@Html.NameFor(m => m.Rubro)" value="" checked="@(Model.Rubro is null)" data-sin-rubro />
-                <label for="@Html.IdFor(m => m.Rubro)_0">Sin rubro</label>
+                <input type="radio" id="@Html.IdFor(m => m.Proveedor)_0" name="@Html.NameFor(m => m.Proveedor)" value="" checked="@(Model.Proveedor is null)" data-sin-proveedor />
+                <label for="@Html.IdFor(m => m.Proveedor)_0">Sin proveedor</label>
             </span>
         </div>
-        <span asp-validation-for="Rubro" class="text-danger small"></span>
+        <span asp-validation-for="Proveedor" class="text-danger small"></span>
     </fieldset>
 
     <fieldset>

@@ -98,7 +98,7 @@ public class ReporteServiceTests
         context.Ingresos.Add(new Ingreso
         {
             Fecha = new DateOnly(2026, 12, 9),
-            Rubro = Rubro.Secos,
+            Proveedor = Proveedor.Secos,
             UsuarioId = "u1",
             FechaControl = new DateTime(2026, 12, 9, 9, 0, 0),
             Detalles =

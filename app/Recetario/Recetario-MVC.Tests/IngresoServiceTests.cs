@@ -39,7 +39,7 @@ public class IngresoServiceTests
     private static IngresoFormViewModel Formulario(params (int? Ingrediente, decimal? Cantidad)[] renglones) => new()
     {
         Fecha = Hoy,
-        Rubro = Rubro.Verduleria,
+        Proveedor = Proveedor.Verduleria,
         Renglones = renglones.Select(r => new IngresoRenglon { IdIngrediente = r.Ingrediente, Cantidad = r.Cantidad }).ToList()
     };
 
@@ -52,7 +52,7 @@ public class IngresoServiceTests
 
         Assert.Null(error);
         var ingreso = await context.Ingresos.Include(i => i.Detalles).SingleAsync();
-        Assert.Equal(Rubro.Verduleria, ingreso.Rubro);
+        Assert.Equal(Proveedor.Verduleria, ingreso.Proveedor);
         Assert.Equal("u1", ingreso.UsuarioId);
         Assert.Equal(2, ingreso.Detalles.Count);
         Assert.Equal(3m, (await context.Ingredientes.FindAsync(Lechuga))!.StockActual);
@@ -98,20 +98,20 @@ public class IngresoServiceTests
     }
 
     [Fact]
-    public async Task Listar_DevuelveLasFechasPedidas_PorDiaYDentroDelDiaPorRubro()
+    public async Task Listar_DevuelveLasFechasPedidas_PorDiaYDentroDelDiaPorProveedor()
     {
         using var context = CrearContexto();
         context.AddRange(
-            new Ingreso { Fecha = Hoy.AddDays(-45), Rubro = Rubro.Secos, UsuarioId = "u1" },
-            new Ingreso { Fecha = Hoy, Rubro = Rubro.Congelados, UsuarioId = "u1" },
-            new Ingreso { Fecha = Hoy, Rubro = Rubro.Verduleria, UsuarioId = "u1" },
-            new Ingreso { Fecha = Hoy.AddDays(-2), Rubro = Rubro.Carnes, UsuarioId = "u1" },
-            new Ingreso { Fecha = Hoy.AddDays(1), Rubro = Rubro.Secos, UsuarioId = "u1" });
+            new Ingreso { Fecha = Hoy.AddDays(-45), Proveedor = Proveedor.Secos, UsuarioId = "u1" },
+            new Ingreso { Fecha = Hoy, Proveedor = Proveedor.Congelados, UsuarioId = "u1" },
+            new Ingreso { Fecha = Hoy, Proveedor = Proveedor.Verduleria, UsuarioId = "u1" },
+            new Ingreso { Fecha = Hoy.AddDays(-2), Proveedor = Proveedor.Carnes, UsuarioId = "u1" },
+            new Ingreso { Fecha = Hoy.AddDays(1), Proveedor = Proveedor.Secos, UsuarioId = "u1" });
         context.SaveChanges();
 
         var lista = await Servicio(context).ListarAsync(Hoy.AddDays(-2), Hoy);
 
-        Assert.Equal([Rubro.Carnes, Rubro.Verduleria, Rubro.Congelados], lista.Select(i => i.Rubro));
+        Assert.Equal([Proveedor.Carnes, Proveedor.Verduleria, Proveedor.Congelados], lista.Select(i => i.Proveedor));
     }
 
     [Fact]
@@ -268,24 +268,24 @@ public class IngresoServiceTests
     {
         using var context = CrearContexto();
         context.AddRange(
-            new Ingreso { Fecha = Hoy.AddDays(1), Rubro = Rubro.Secos, UsuarioId = "u1" },
-            new Ingreso { Fecha = Hoy, Rubro = Rubro.Carnes, UsuarioId = "u1" },
-            new Ingreso { Fecha = Hoy.AddDays(-1), Rubro = Rubro.Congelados, UsuarioId = "u1" });
+            new Ingreso { Fecha = Hoy.AddDays(1), Proveedor = Proveedor.Secos, UsuarioId = "u1" },
+            new Ingreso { Fecha = Hoy, Proveedor = Proveedor.Carnes, UsuarioId = "u1" },
+            new Ingreso { Fecha = Hoy.AddDays(-1), Proveedor = Proveedor.Congelados, UsuarioId = "u1" });
         context.SaveChanges();
 
         var lista = await Servicio(context).ListarPorRecibirAsync();
 
-        Assert.Equal([Rubro.Congelados, Rubro.Carnes], lista.Select(i => i.Rubro));
+        Assert.Equal([Proveedor.Congelados, Proveedor.Carnes], lista.Select(i => i.Proveedor));
     }
 
     [Theory]
-    [InlineData("2026-12-07", Rubro.Verduleria)]   // lunes
-    [InlineData("2026-12-08", Rubro.Secos)]        // martes
-    [InlineData("2026-12-09", Rubro.Verduleria)]
-    [InlineData("2026-12-10", Rubro.Secos)]
-    [InlineData("2026-12-11", null)]               // viernes: sin rubro fijo
-    public void ElRubroSugerido_SigueLosDiasDeCadaProveedor(string fecha, Rubro? esperado)
+    [InlineData("2026-12-07", Proveedor.Verduleria)]   // lunes
+    [InlineData("2026-12-08", Proveedor.Secos)]        // martes
+    [InlineData("2026-12-09", Proveedor.Verduleria)]
+    [InlineData("2026-12-10", Proveedor.Secos)]
+    [InlineData("2026-12-11", null)]               // viernes: sin proveedor fijo
+    public void ElProveedorSugerido_SigueLosDiasDeCadaProveedor(string fecha, Proveedor? esperado)
     {
-        Assert.Equal(esperado, NombreRubro.DelDia(DateOnly.Parse(fecha)));
+        Assert.Equal(esperado, NombreProveedor.DelDia(DateOnly.Parse(fecha)));
     }
 }

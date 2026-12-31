@@ -1,4 +1,4 @@
-// Ingredientes: solapas de depósito, rubros según el depósito elegido y
+// Ingredientes: solapas de depósito, proveedores según el depósito elegido y
 // botones de más y menos del stock mínimo
 (function () {
     const solapas = document.querySelectorAll(".igr-depositos button");
@@ -11,11 +11,11 @@
 
     document.querySelectorAll(".igr-campos").forEach((campos) => {
         campos.querySelectorAll("[data-deposito]").forEach((radio) => radio.addEventListener("change", () => {
-            campos.querySelectorAll("[data-rubro-de]").forEach((opcion) => {
-                opcion.hidden = opcion.dataset.rubroDe !== radio.value;
-                // El rubro del otro depósito no puede quedar elegido
+            campos.querySelectorAll("[data-proveedor-de]").forEach((opcion) => {
+                opcion.hidden = opcion.dataset.proveedorDe !== radio.value;
+                // El proveedor del otro depósito no puede quedar elegido
                 if (opcion.hidden && opcion.querySelector("input").checked)
-                    campos.querySelector("[data-sin-rubro]").checked = true;
+                    campos.querySelector("[data-sin-proveedor]").checked = true;
             });
         }));
 

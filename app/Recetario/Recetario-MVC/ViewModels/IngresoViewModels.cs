@@ -8,8 +8,8 @@ public class IngresoFormViewModel
     [Required(ErrorMessage = "Elegí la fecha.")]
     public DateOnly? Fecha { get; set; }
 
-    [Required(ErrorMessage = "Elegí el rubro.")]
-    public Rubro? Rubro { get; set; }
+    [Required(ErrorMessage = "Elegí el proveedor.")]
+    public Proveedor? Proveedor { get; set; }
 
     /// <summary>Como en el papel: un renglón por ingrediente. Los que quedan en blanco no cuentan.</summary>
     public List<IngresoRenglon> Renglones { get; set; } = new();
@@ -27,7 +27,7 @@ public class IngresoItem
 {
     public int IdIngreso { get; set; }
     public DateOnly Fecha { get; set; }
-    public Rubro Rubro { get; set; }
+    public Proveedor Proveedor { get; set; }
     public DateTime? FechaControl { get; set; }
     public string? ControladoPor { get; set; }
     public List<IngresoItemDetalle> Detalles { get; set; } = new();

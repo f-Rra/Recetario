@@ -1,14 +1,14 @@
 namespace RecetarioMVC.Models;
 
 /// <summary>
-/// Lo que se espera recibir un día de un rubro: el papel que el administrativo le da al bodeguero.
+/// Lo que se espera recibir un día de un proveedor: el papel que el administrativo le da al bodeguero.
 /// No mueve el stock al cargarlo: entra cuando se controla lo que llegó de verdad.
 /// </summary>
 public class Ingreso
 {
     public int IdIngreso { get; set; }
     public DateOnly Fecha { get; set; }
-    public Rubro Rubro { get; set; }
+    public Proveedor Proveedor { get; set; }
     public string UsuarioId { get; set; } = string.Empty;
 
     /// <summary>Cuándo se controló lo que llegó; null mientras no llegó. Entonces entra el stock.</summary>

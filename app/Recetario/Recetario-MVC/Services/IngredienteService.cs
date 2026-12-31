@@ -60,7 +60,7 @@ public class IngredienteService : IIngredienteService
                 Unidad = i.Unidad.Abreviatura,
                 StockActual = i.StockActual,
                 StockMinimo = i.StockMinimo,
-                Rubro = i.Rubro
+                Proveedor = i.Proveedor
             });
     }
 
@@ -86,7 +86,7 @@ public class IngredienteService : IIngredienteService
                 Deposito = i.Deposito,
                 StockActual = i.StockActual,
                 StockMinimo = i.StockMinimo,
-                Rubro = i.Rubro
+                Proveedor = i.Proveedor
             })
             .FirstOrDefaultAsync();
     }
@@ -105,7 +105,7 @@ public class IngredienteService : IIngredienteService
                 i.Deposito,
                 i.StockActual,
                 i.StockMinimo,
-                i.Rubro
+                i.Proveedor
             })
             .FirstOrDefaultAsync();
 
@@ -128,7 +128,7 @@ public class IngredienteService : IIngredienteService
             Deposito = ingrediente.Deposito,
             StockActual = ingrediente.StockActual,
             StockMinimo = ingrediente.StockMinimo,
-            Rubro = ingrediente.Rubro,
+            Proveedor = ingrediente.Proveedor,
             Estado = StockEstado.De(ingrediente.StockActual, ingrediente.StockMinimo),
             Recetas = recetas,
             Datos = new IngredienteFormViewModel
@@ -140,7 +140,7 @@ public class IngredienteService : IIngredienteService
                 Deposito = ingrediente.Deposito,
                 StockActual = ingrediente.StockActual,
                 StockMinimo = ingrediente.StockMinimo,
-                Rubro = ingrediente.Rubro
+                Proveedor = ingrediente.Proveedor
             }
         };
     }
@@ -178,7 +178,7 @@ public class IngredienteService : IIngredienteService
                 Deposito = modelo.Deposito!.Value,
                 StockActual = modelo.StockActual,
                 StockMinimo = modelo.StockMinimo,
-                Rubro = modelo.Rubro
+                Proveedor = modelo.Proveedor
             },
             nuevo => _context.Ingredientes.AnyAsync(i => i.Codigo == nuevo.Codigo));
 
@@ -218,7 +218,7 @@ public class IngredienteService : IIngredienteService
         ingrediente.Deposito = modelo.Deposito!.Value;
         // StockActual no se toca: solo se mueve por movimientos auditados
         ingrediente.StockMinimo = modelo.StockMinimo;
-        ingrediente.Rubro = modelo.Rubro;
+        ingrediente.Proveedor = modelo.Proveedor;
         await _context.SaveChangesAsync();
         return true;
     }

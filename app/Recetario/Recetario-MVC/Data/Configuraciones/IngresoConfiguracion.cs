@@ -8,7 +8,7 @@ public class IngresoConfiguracion : IEntityTypeConfiguration<Ingreso>
 {
     public void Configure(EntityTypeBuilder<Ingreso> builder)
     {
-        builder.ToTable("Ingresos", t => t.HasCheckConstraint("CK_Ingresos_Rubro", "Rubro IN (1, 2, 3, 4)"));
+        builder.ToTable("Ingresos", t => t.HasCheckConstraint("CK_Ingresos_Proveedor", "Proveedor IN (1, 2, 3, 4)"));
         builder.HasKey(i => i.IdIngreso);
         builder.HasIndex(i => i.Fecha);
 

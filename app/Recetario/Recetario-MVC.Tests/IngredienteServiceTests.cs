@@ -218,37 +218,37 @@ public class IngredienteServiceTests
     }
 
     [Fact]
-    public async Task ElRubro_SeGuardaAlCrearYEditar_YSePuedeQuitar()
+    public async Task ElProveedor_SeGuardaAlCrearYEditar_YSePuedeQuitar()
     {
         using var context = CrearContexto();
         var servicio = new IngredienteService(context, RelojDePrueba.Cualquiera());
 
         await servicio.CrearAsync(new RecetarioMVC.ViewModels.IngredienteFormViewModel
         {
-            Descripcion = "Zapallo", IdUnidad = 1, Deposito = Deposito.Camara, Rubro = Rubro.Verduleria
+            Descripcion = "Zapallo", IdUnidad = 1, Deposito = Deposito.Camara, Proveedor = Proveedor.Verduleria
         }, "u1");
         var zapallo = await context.Ingredientes.SingleAsync(i => i.Descripcion == "Zapallo");
-        Assert.Equal(Rubro.Verduleria, zapallo.Rubro);
+        Assert.Equal(Proveedor.Verduleria, zapallo.Proveedor);
 
         var ficha = (await servicio.ObtenerDetalleAsync(zapallo.IdIngrediente))!;
-        Assert.Equal(Rubro.Verduleria, ficha.Rubro);
+        Assert.Equal(Proveedor.Verduleria, ficha.Proveedor);
 
-        ficha.Datos.Rubro = null;
+        ficha.Datos.Proveedor = null;
         await servicio.EditarAsync(ficha.Datos);
-        Assert.Null((await context.Ingredientes.FindAsync(zapallo.IdIngrediente))!.Rubro);
+        Assert.Null((await context.Ingredientes.FindAsync(zapallo.IdIngrediente))!.Proveedor);
     }
 
     [Theory]
-    [InlineData(Rubro.Verduleria, Deposito.Camara, true)]
-    [InlineData(Rubro.Carnes, Deposito.Bodega, false)]
-    [InlineData(Rubro.Secos, Deposito.Camara, false)]
-    [InlineData(Rubro.Congelados, Deposito.Bodega, true)]
+    [InlineData(Proveedor.Verduleria, Deposito.Camara, true)]
+    [InlineData(Proveedor.Carnes, Deposito.Bodega, false)]
+    [InlineData(Proveedor.Secos, Deposito.Camara, false)]
+    [InlineData(Proveedor.Congelados, Deposito.Bodega, true)]
     [InlineData(null, Deposito.Camara, true)]
-    public void ElRubro_TieneQueCoincidirConElDeposito(Rubro? rubro, Deposito deposito, bool valido)
+    public void ElProveedor_TieneQueCoincidirConElDeposito(Proveedor? proveedor, Deposito deposito, bool valido)
     {
         var modelo = new IngredienteFormViewModel
         {
-            Descripcion = "Zapallo", IdUnidad = 1, Deposito = deposito, Rubro = rubro
+            Descripcion = "Zapallo", IdUnidad = 1, Deposito = deposito, Proveedor = proveedor
         };
 
         var resultado = Validator.TryValidateObject(modelo, new ValidationContext(modelo), null, true);

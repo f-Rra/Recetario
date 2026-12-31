@@ -37,14 +37,14 @@ public class GeneracionDePdfTests
     }
 
     [Fact]
-    public void LaPlanillaDeInventario_SeDibujaPorRubroConTildes()
+    public void LaPlanillaDeInventario_SeDibujaPorProveedorConTildes()
     {
         var inventario = new InventarioViewModel
         {
             Deposito = RecetarioMVC.Models.Deposito.Camara,
             Ingredientes =
             [
-                new() { Ingrediente = "Ají molido", Unidad = "kg", Rubro = RecetarioMVC.Models.Rubro.Verduleria },
+                new() { Ingrediente = "Ají molido", Unidad = "kg", Proveedor = RecetarioMVC.Models.Proveedor.Verduleria },
                 new() { Ingrediente = "Leche entera", Unidad = "L" }
             ]
         };

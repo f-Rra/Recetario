@@ -764,8 +764,8 @@ td.num + td {
 .stk-columna h2 span { margin-left: auto; font-size: .8rem; font-weight: 600; color: var(--sx-gris-suave); }
 .stk-items { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
 
-.stk-rubro { display: flex; align-items: center; gap: 8px; height: 26px; margin-top: 3px; font-size: .7rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--sx-azul); }
-.stk-rubro::after { content: ""; flex: 1; height: 1px; background: #C4D8E6; }
+.stk-proveedor { display: flex; align-items: center; gap: 8px; height: 26px; margin-top: 3px; font-size: .7rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--sx-azul); }
+.stk-proveedor::after { content: ""; flex: 1; height: 1px; background: #C4D8E6; }
 
 .stk-fila { display: flex; align-items: center; gap: 12px; height: 33px; border-bottom: 1px solid #EEF3F7; font-size: .9rem; }
 .stk-fila .nombre { flex: 0 0 34%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--sx-azul-oscuro); }
@@ -1302,7 +1302,7 @@ td.num + td {
 .inv-vacio { flex: 1; display: grid; place-content: center; text-align: center; color: var(--sx-gris-suave); }
 .inv-vacio i { font-size: 2rem; color: var(--sx-celeste); }
 
-/* El grid: una tarjeta por ingrediente, con el rubro como encabezado de cada grupo */
+/* El grid: una tarjeta por ingrediente, con el proveedor como encabezado de cada grupo */
 .inv-grid { min-height: 0; overflow-y: scroll; padding: 0 10px 8px 4px; scrollbar-width: thin; scrollbar-color: #9FBFD3 #E6EEF4; }
 .inv-grid::-webkit-scrollbar { width: 10px; }
 .inv-grid::-webkit-scrollbar-track { background: #E6EEF4; border-radius: 10px; }
@@ -1310,7 +1310,7 @@ td.num + td {
 .inv-grid::-webkit-scrollbar-thumb:hover { background: var(--sx-azul); }
 .inv-cols { display: grid; grid-template-columns: minmax(0, 1fr) 64px 64px 64px 84px 96px 108px; gap: 8px; align-items: center; }
 .inv-encabezado { padding: 10px 12px 4px; font-size: .68rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--sx-gris-suave); text-align: center; }
-.inv-rubro { padding: 6px 12px 4px; font-size: .78rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--sx-azul-oscuro); }
+.inv-proveedor { padding: 6px 12px 4px; font-size: .78rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--sx-azul-oscuro); }
 .inv-encabezado .izq { text-align: left; }
 .inv-fila { padding: 5px 12px; margin-bottom: 5px; background: #fff; border: 1px solid #D8E2EA; border-radius: 12px; cursor: pointer; color: var(--sx-azul-oscuro); }
 .inv-fila { border-left-width: 4px; }
@@ -1454,7 +1454,7 @@ td.num + td {
 .ing-c:hover { border-color: var(--sx-azul); }
 .ing-c.atr { border-color: #EBC98E; background: #FFFAF1; }
 .ing-c.dif { border-color: #F2B7BA; }
-.ing-c-rubro { font-size: 1.15rem; font-weight: 800; color: var(--sx-azul-oscuro); line-height: 1.15; }
+.ing-c-proveedor { font-size: 1.15rem; font-weight: 800; color: var(--sx-azul-oscuro); line-height: 1.15; }
 .ing-c-cant { font-size: .68rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--sx-azul); }
 
 /* Hoy: todos los productos del día */
@@ -1504,22 +1504,22 @@ td.num + td {
 select.ing-in { appearance: none; padding-right: 32px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236C7A85' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 14px; }
 select.ing-in:invalid, select.ing-in option[value=""] { color: #9DB0BE; font-weight: 400; }
 
-.ing-rubros { display: flex; flex-direction: column; gap: 5px; }
-.ing-rubro { display: grid; grid-template-columns: 20px auto minmax(0, 1fr); gap: 10px; align-items: center; margin: 0; padding: 7px 12px; border: 1px solid #D8E2EA; border-radius: 10px; background: #fff; cursor: pointer; }
-.ing-rubro:hover { border-color: var(--sx-azul); }
-.ing-rubro input { position: absolute; opacity: 0; pointer-events: none; }
-.ing-rubro u { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #C9D9E5; }
-.ing-rubro b { color: var(--sx-azul-oscuro); font-size: .92rem; }
-.ing-rubro small { color: var(--sx-gris-suave); font-size: .78rem; text-align: right; }
-.ing-rubro small.ya { color: #8A6430; font-weight: 600; }
-.ing-rubro.on { border-color: var(--sx-azul); background: #F4FAFD; }
-.ing-rubro.on u { border-color: var(--sx-azul); background: radial-gradient(var(--sx-azul) 45%, #fff 50%); }
-.ing-rubro:has(input:focus-visible) { box-shadow: 0 0 0 3px rgba(16, 120, 176, .25); }
-/* Elegido un rubro, los otros desaparecen */
-.ing-rubros.elegido .ing-rubro:not(.on) { display: none; }
+.ing-proveedores { display: flex; flex-direction: column; gap: 5px; }
+.ing-proveedor { display: grid; grid-template-columns: 20px auto minmax(0, 1fr); gap: 10px; align-items: center; margin: 0; padding: 7px 12px; border: 1px solid #D8E2EA; border-radius: 10px; background: #fff; cursor: pointer; }
+.ing-proveedor:hover { border-color: var(--sx-azul); }
+.ing-proveedor input { position: absolute; opacity: 0; pointer-events: none; }
+.ing-proveedor u { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #C9D9E5; }
+.ing-proveedor b { color: var(--sx-azul-oscuro); font-size: .92rem; }
+.ing-proveedor small { color: var(--sx-gris-suave); font-size: .78rem; text-align: right; }
+.ing-proveedor small.ya { color: #8A6430; font-weight: 600; }
+.ing-proveedor.on { border-color: var(--sx-azul); background: #F4FAFD; }
+.ing-proveedor.on u { border-color: var(--sx-azul); background: radial-gradient(var(--sx-azul) 45%, #fff 50%); }
+.ing-proveedor:has(input:focus-visible) { box-shadow: 0 0 0 3px rgba(16, 120, 176, .25); }
+/* Elegido un proveedor, los otros desaparecen */
+.ing-proveedores.elegido .ing-proveedor:not(.on) { display: none; }
 .ing-cambiar { display: none; align-self: flex-start; padding: 0; border: 0; background: none; color: var(--sx-azul); font-weight: 700; font-size: .82rem; cursor: pointer; }
 .ing-cambiar:hover { text-decoration: underline; }
-.ing-rubros.elegido .ing-cambiar { display: inline; }
+.ing-proveedores.elegido .ing-cambiar { display: inline; }
 
 #ingRenglones { display: flex; flex-direction: column; gap: 8px; }
 .ing-reng { display: grid; grid-template-columns: minmax(0, 1fr) 110px 26px; gap: 10px; align-items: center; }

@@ -93,7 +93,7 @@ public class InventarioItem
     public string Ingrediente { get; set; } = string.Empty;
     public string Unidad { get; set; } = string.Empty;
 
-    public Rubro? Rubro { get; set; }
+    public Proveedor? Proveedor { get; set; }
 
     /// <summary>Lo que dice el sistema.</summary>
     public decimal StockActual { get; set; }

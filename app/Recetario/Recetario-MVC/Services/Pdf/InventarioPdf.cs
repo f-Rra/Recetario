@@ -8,7 +8,7 @@ using RecetarioMVC.ViewModels;
 namespace RecetarioMVC.Services.Pdf;
 
 /// <summary>
-/// La planilla para contar a mano: los ingredientes del depósito por rubro, con un casillero en
+/// La planilla para contar a mano: los ingredientes del depósito por proveedor, con un casillero en
 /// blanco. Va a ciegas: no dice cuánto hay según el sistema, para que se cuente lo que se ve y no
 /// lo que debería haber.
 /// </summary>
@@ -47,10 +47,10 @@ public static class InventarioPdf
     private static void Tabla(IContainer contenedor, InventarioViewModel inventario)
     {
         var grupos = inventario.Ingredientes
-            .GroupBy(i => i.Rubro)
-            // Primero los rubros con nombre; lo que no tiene rubro, al final
+            .GroupBy(i => i.Proveedor)
+            // Primero los proveedores con nombre; lo que no tiene proveedor, al final
             .OrderBy(g => g.Key is null)
-            .ThenBy(g => g.Key is Rubro.Carnes or Rubro.Congelados)
+            .ThenBy(g => g.Key is Proveedor.Carnes or Proveedor.Congelados)
             .ToList();
 
         contenedor.Table(tabla =>
@@ -72,7 +72,7 @@ public static class InventarioPdf
             foreach (var grupo in grupos)
             {
                 tabla.Cell().ColumnSpan(3).PaddingTop(8).PaddingBottom(2).PaddingHorizontal(8)
-                    .Text(grupo.Key is { } rubro ? NombreRubro.De(rubro) : "Sin rubro")
+                    .Text(grupo.Key is { } proveedor ? NombreProveedor.De(proveedor) : "Sin proveedor")
                     .FontSize(9.5f).Bold().FontColor(EstiloPdf.AzulOscuro).LetterSpacing(0.08f);
 
                 foreach (var item in grupo)

@@ -123,7 +123,7 @@ public class StockService : IStockService
                 Codigo = i.Codigo,
                 Ingrediente = i.Descripcion,
                 Unidad = i.Unidad.Abreviatura,
-                Rubro = i.Rubro,
+                Proveedor = i.Proveedor,
                 StockActual = i.StockActual
             })
             .ToListAsync();

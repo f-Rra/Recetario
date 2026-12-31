@@ -101,10 +101,10 @@ public class FaltantesService : IFaltantesService
         }
 
         var ids = datos.Keys.ToList();
-        var stockYRubro = await _context.Ingredientes
+        var stockYProveedor = await _context.Ingredientes
             .Where(i => ids.Contains(i.IdIngrediente))
-            .ToDictionaryAsync(i => i.IdIngrediente, i => new { i.StockActual, i.Rubro });
-        var stock = stockYRubro.ToDictionary(i => i.Key, i => i.Value.StockActual);
+            .ToDictionaryAsync(i => i.IdIngrediente, i => new { i.StockActual, i.Proveedor });
+        var stock = stockYProveedor.ToDictionary(i => i.Key, i => i.Value.StockActual);
 
         // Lo que se espera recibir y no se controló: entra a la mañana de su día (lo atrasado, hoy)
         var ingresos = (await _context.IngresosDetalle
@@ -148,9 +148,9 @@ public class FaltantesService : IFaltantesService
 
             // Sin ingreso cargado, lo habitual del proveedor: es la mejor pista de cuándo llega
             EntregaHabitual? habitual = null;
-            if (cubre is null && stockYRubro[id].Rubro is Rubro rubro
-                && NombreRubro.ProximaEntrega(rubro, primero) is DateOnly entrega)
-                habitual = new EntregaHabitual(rubro, entrega);
+            if (cubre is null && stockYProveedor[id].Proveedor is Proveedor proveedor
+                && NombreProveedor.ProximaEntrega(proveedor, primero) is DateOnly entrega)
+                habitual = new EntregaHabitual(proveedor, entrega);
 
             resultado.Faltantes.Add(new FaltanteDeSemana
             {

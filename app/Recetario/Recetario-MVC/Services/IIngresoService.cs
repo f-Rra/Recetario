@@ -5,7 +5,7 @@ namespace RecetarioMVC.Services;
 /// <summary>Lo que se espera recibir de los proveedores, día por día.</summary>
 public interface IIngresoService
 {
-    /// <summary>Los de esas fechas (ambas incluidas), por día y dentro del día por rubro.</summary>
+    /// <summary>Los de esas fechas (ambas incluidas), por día y dentro del día por proveedor.</summary>
     Task<List<IngresoItem>> ListarAsync(DateOnly desde, DateOnly hasta);
 
     /// <summary>Los que falta controlar, de hoy y de antes: lo que la bodega tiene que recibir.</summary>

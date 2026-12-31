@@ -64,9 +64,9 @@
                 @foreach (var deposito in depositos)
                 {
                     var grupos = Model.Lista.Where(i => i.Deposito == deposito)
-                        .GroupBy(i => i.Rubro)
+                        .GroupBy(i => i.Proveedor)
                         .OrderBy(g => g.Key is null)
-                        .ThenBy(g => g.Key is Rubro.Carnes or Rubro.Congelados)
+                        .ThenBy(g => g.Key is Proveedor.Carnes or Proveedor.Congelados)
                         .ToList();
 
                     <div id="deposito-@((int)deposito)" role="tabpanel" hidden="@(deposito != abierto)">
@@ -77,13 +77,13 @@
 
                         @foreach (var grupo in grupos)
                         {
-                            // Se abre el rubro del elegido; en el otro depósito, el primero
+                            // Se abre el proveedor del elegido; en el otro depósito, el primero
                             var desplegado = buscando || grupo.Any(i => i.IdIngrediente == sel?.IdIngrediente)
                                 || (deposito != abierto && grupo == grupos[0]);
                             <details class="rcl-sector" open="@desplegado">
                                 <summary>
                                     <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                                    @(grupo.Key is { } rubro ? NombreRubro.De(rubro) : "Sin rubro")
+                                    @(grupo.Key is { } proveedor ? NombreProveedor.De(proveedor) : "Sin proveedor")
                                     <small>@grupo.Count()</small>
                                 </summary>
                                 @foreach (var item in grupo)
@@ -114,7 +114,7 @@
                 <header class="igr-ficha-cab">
                     <div>
                         <div class="rcl-rotulo">
-                            @sel.Codigo · @NombreDeposito.De(sel.Deposito)@(sel.Rubro is { } r ? " · " + NombreRubro.De(r) : "")
+                            @sel.Codigo · @NombreDeposito.De(sel.Deposito)@(sel.Proveedor is { } r ? " · " + NombreProveedor.De(r) : "")
                         </div>
                         <h2>@sel.Descripcion</h2>
                     </div>

@@ -30,15 +30,15 @@ public class IngredienteFormViewModel : IValidatableObject
     [Display(Name = "Stock mínimo")]
     public decimal StockMinimo { get; set; }
 
-    [Display(Name = "Rubro")]
-    public Models.Rubro? Rubro { get; set; }
+    [Display(Name = "Proveedor")]
+    public Models.Proveedor? Proveedor { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (Rubro is { } rubro && Deposito is { } deposito && Helpers.NombreRubro.DepositoDe(rubro) != deposito)
+        if (Proveedor is { } proveedor && Deposito is { } deposito && Helpers.NombreProveedor.DepositoDe(proveedor) != deposito)
             yield return new ValidationResult(
-                $"{Helpers.NombreRubro.De(rubro)} se guarda en {Helpers.NombreDeposito.De(Helpers.NombreRubro.DepositoDe(rubro)).ToLower()}.",
-                [nameof(Rubro)]);
+                $"{Helpers.NombreProveedor.De(proveedor)} se guarda en {Helpers.NombreDeposito.De(Helpers.NombreProveedor.DepositoDe(proveedor)).ToLower()}.",
+                [nameof(Proveedor)]);
     }
 }
 
@@ -51,7 +51,7 @@ public class IngredienteListaItem
     public string Unidad { get; set; } = string.Empty;
     public decimal StockActual { get; set; }
     public decimal StockMinimo { get; set; }
-    public Models.Rubro? Rubro { get; set; }
+    public Models.Proveedor? Proveedor { get; set; }
     public string Estado { get; set; } = string.Empty;
 }
 
@@ -82,7 +82,7 @@ public class IngredienteDetalleViewModel
     public Models.Deposito Deposito { get; set; }
     public decimal StockActual { get; set; }
     public decimal StockMinimo { get; set; }
-    public Models.Rubro? Rubro { get; set; }
+    public Models.Proveedor? Proveedor { get; set; }
     public string Estado { get; set; } = string.Empty;
 
     /// <summary>Recetas que llevan este ingrediente.</summary>

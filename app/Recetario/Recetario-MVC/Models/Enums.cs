@@ -48,7 +48,7 @@ public enum FilaMenu
 }
 
 /// <summary>De qué proveedor llega la mercadería; cada uno tiene sus días.</summary>
-public enum Rubro
+public enum Proveedor
 {
     Verduleria = 1,
     Secos = 2,

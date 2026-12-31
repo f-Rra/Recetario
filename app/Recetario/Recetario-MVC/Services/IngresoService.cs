@@ -22,7 +22,7 @@ public class IngresoService : IIngresoService
     public Task<List<IngresoItem>> ListarAsync(DateOnly desde, DateOnly hasta) =>
         Proyectar(_context.Ingresos
             .Where(i => i.Fecha >= desde && i.Fecha <= hasta)
-            .OrderBy(i => i.Fecha).ThenBy(i => i.Rubro).ThenBy(i => i.IdIngreso));
+            .OrderBy(i => i.Fecha).ThenBy(i => i.Proveedor).ThenBy(i => i.IdIngreso));
 
     public Task<List<IngresoItem>> ListarPorRecibirAsync()
     {
@@ -48,7 +48,7 @@ public class IngresoService : IIngresoService
             {
                 IdIngreso = i.IdIngreso,
                 Fecha = i.Fecha,
-                Rubro = i.Rubro,
+                Proveedor = i.Proveedor,
                 FechaControl = i.FechaControl,
                 ControladoPor = i.ControladoPor == null ? null : i.ControladoPor.Nombre + " " + i.ControladoPor.Apellido,
                 Detalles = i.Detalles
@@ -156,8 +156,8 @@ public class IngresoService : IIngresoService
 
     public async Task<string?> CrearAsync(IngresoFormViewModel modelo, string usuarioId)
     {
-        if (modelo.Fecha is not DateOnly fecha || modelo.Rubro is not Rubro rubro || !Enum.IsDefined(rubro))
-            return "Elegí la fecha y el rubro.";
+        if (modelo.Fecha is not DateOnly fecha || modelo.Proveedor is not Proveedor proveedor || !Enum.IsDefined(proveedor))
+            return "Elegí la fecha y el proveedor.";
 
         if (fecha < _reloj.Hoy())
             return "La fecha no puede ser anterior a hoy.";
@@ -189,7 +189,7 @@ public class IngresoService : IIngresoService
         _context.Ingresos.Add(new Ingreso
         {
             Fecha = fecha,
-            Rubro = rubro,
+            Proveedor = proveedor,
             UsuarioId = usuarioId,
             Detalles = cantidades.Select(c => new IngresoDetalle
             {

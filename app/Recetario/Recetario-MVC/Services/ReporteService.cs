@@ -115,14 +115,14 @@ public class ReporteService : IReporteService
     private async Task IngresosAsync(ReporteViewModel reporte)
     {
         var (desde, hasta) = Limites(reporte.Mes);
-        reporte.Columnas = ["Ingrediente", "Rubro", "Pedido / recibido", "Diferencia"];
+        reporte.Columnas = ["Ingrediente", "Proveedor", "Pedido / recibido", "Diferencia"];
 
         var renglones = await _context.IngresosDetalle.AsNoTracking()
             .Where(d => d.Ingreso.FechaControl >= desde && d.Ingreso.FechaControl < hasta && d.CantidadRecibida != null)
             .Select(d => new
             {
                 d.Ingrediente.Descripcion,
-                d.Ingreso.Rubro,
+                d.Ingreso.Proveedor,
                 Unidad = d.Unidad.Abreviatura,
                 Esperada = d.CantidadEsperada,
                 Recibida = d.CantidadRecibida!.Value
@@ -137,11 +137,11 @@ public class ReporteService : IReporteService
 
         // La barra es la parte del pedido que no coincidió: así se comparan kilos con litros
         var distintos = renglones
-            .GroupBy(r => new { r.Descripcion, r.Rubro, r.Unidad })
+            .GroupBy(r => new { r.Descripcion, r.Proveedor, r.Unidad })
             .Select(g => new
             {
                 g.Key.Descripcion,
-                g.Key.Rubro,
+                g.Key.Proveedor,
                 g.Key.Unidad,
                 Esperada = g.Sum(r => r.Esperada),
                 Recibida = g.Sum(r => r.Recibida)
@@ -166,7 +166,7 @@ public class ReporteService : IReporteService
         var maximo = distintos.Max(x => x.Parte);
         reporte.Filas = distintos.Select(d => new FilaReporte(
             d.x.Descripcion,
-            NombreRubro.De(d.x.Rubro),
+            NombreProveedor.De(d.x.Proveedor),
             $"{FormatoCantidad.Formatear(d.x.Esperada, d.x.Unidad)} / {FormatoCantidad.Formatear(d.x.Recibida, d.x.Unidad)}",
             Largo(d.Parte, maximo),
             ConSigno(d.x.Recibida - d.x.Esperada, d.x.Unidad))).ToList();
