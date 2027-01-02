@@ -57,6 +57,7 @@ builder.Services.AddScoped<RecetarioMVC.Services.IMenuService, RecetarioMVC.Serv
 builder.Services.AddScoped<RecetarioMVC.Services.IFaltantesService, RecetarioMVC.Services.FaltantesService>();
 builder.Services.AddScoped<RecetarioMVC.Services.IServicioService, RecetarioMVC.Services.ServicioService>();
 builder.Services.AddScoped<RecetarioMVC.Services.IReporteService, RecetarioMVC.Services.ReporteService>();
+builder.Services.AddScoped<RecetarioMVC.Services.Catalogo.ImportadorCatalogo>();
 
 // El reloj de la aplicación: siempre da la hora de Argentina, esté donde esté el servidor
 builder.Services.AddSingleton<TimeProvider, RecetarioMVC.Helpers.RelojArgentina>();
@@ -110,6 +111,20 @@ app.MapControllerRoute(
 using (var scope = app.Services.CreateScope())
 {
     await DbSeeder.SeedAsync(scope.ServiceProvider);
+
+    // "dotnet run -- importar-catalogo archivo.xlsx" carga el catálogo y termina, sin levantar la web
+    if (args is ["importar-catalogo", var archivo])
+    {
+        var importador = scope.ServiceProvider.GetRequiredService<RecetarioMVC.Services.Catalogo.ImportadorCatalogo>();
+        var resumen = await importador.ImportarAsync(RecetarioMVC.Services.Catalogo.LectorCatalogo.Leer(archivo));
+
+        foreach (var aviso in resumen.Avisos)
+            Console.WriteLine($"Aviso: {aviso}");
+        Console.WriteLine($"Rubros nuevos: {resumen.RubrosNuevos}. Subrubros nuevos: {resumen.SubrubrosNuevos}. " +
+                          $"Ingredientes nuevos: {resumen.IngredientesNuevos}. " +
+                          $"Artículos nuevos: {resumen.ArticulosNuevos}, actualizados: {resumen.ArticulosActualizados}.");
+        return;
+    }
 }
 
 app.Run();
