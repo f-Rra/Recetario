@@ -10,7 +10,7 @@ namespace RecetarioMVC.Controllers;
 
 // Una sola pantalla: la lista y la ficha del elegido, que se edita en el lugar.
 // El alta es un modal, así que todo vuelve siempre al Index.
-[Authorize(Roles = DbSeeder.RolAdmin)]
+[Authorize(Roles = DbSeeder.AdminYCocina)]
 public class IngredientesController : Controller
 {
     private readonly IIngredienteService _ingredientes;

@@ -65,7 +65,7 @@ public class DbSeederTests
     }
 
     [Fact]
-    public async Task SeSiembranLosDosRoles_AdminYBodeguero()
+    public async Task SeSiembranLosTresRoles()
     {
         using var servicios = CrearServicios(ConClave("ClaveDePrueba1"));
 
@@ -73,24 +73,8 @@ public class DbSeederTests
 
         var roles = servicios.GetRequiredService<RoleManager<IdentityRole>>();
         Assert.True(await roles.RoleExistsAsync(DbSeeder.RolAdmin));
+        Assert.True(await roles.RoleExistsAsync(DbSeeder.RolCocina));
         Assert.True(await roles.RoleExistsAsync(DbSeeder.RolBodeguero));
-    }
-
-    [Fact]
-    public async Task ElRolCocinaQueHabia_SeBorraYSusCuentasNoPasanAAdmin()
-    {
-        using var servicios = CrearServicios(ConClave("ClaveDePrueba1"));
-        var roles = servicios.GetRequiredService<RoleManager<IdentityRole>>();
-        var usuarios = servicios.GetRequiredService<UserManager<ApplicationUser>>();
-        await roles.CreateAsync(new IdentityRole("Cocina"));
-        var cocinero = new ApplicationUser { UserName = "coco@test", Email = "coco@test", Nombre = "Coco", Apellido = "Test" };
-        await usuarios.CreateAsync(cocinero);
-        await usuarios.AddToRoleAsync(cocinero, "Cocina");
-
-        await DbSeeder.SeedAsync(servicios);
-
-        Assert.False(await roles.RoleExistsAsync("Cocina"));
-        Assert.False(await usuarios.IsInRoleAsync(cocinero, DbSeeder.RolAdmin));
     }
 
     [Fact]

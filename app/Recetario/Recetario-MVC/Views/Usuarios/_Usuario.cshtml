@@ -1,7 +1,13 @@
 @model UsuarioListaViewModel
 @using RecetarioMVC.Data
 @{
-    var rol = Model.Rol == DbSeeder.RolAdmin ? "Administrador" : Model.Rol == DbSeeder.RolBodeguero ? "Bodeguero" : "Sin rol";
+    var rol = Model.Rol switch
+    {
+        DbSeeder.RolAdmin => "Administrador",
+        DbSeeder.RolCocina => "Cocina",
+        DbSeeder.RolBodeguero => "Bodeguero",
+        _ => "Sin rol"
+    };
     var estado = !Model.Activo ? "eq-baja" : rol == "Sin rol" ? "eq-sin" : "";
 }
 @* Una credencial: al frente quién es, al dorso lo que se puede cambiar *@
@@ -14,6 +20,10 @@
             @if (Model.Rol == DbSeeder.RolBodeguero)
             {
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6.5 12 11l9-4.500zM2.5 8.500v9L11 22v-9.200zm19 0L13 12.800V22l8.500-4.500z" /></svg>
+            }
+            else if (Model.Rol == DbSeeder.RolCocina)
+            {
+                <partial name="~/Views/Responsables/_Gorro.cshtml" />
             }
             else
             {

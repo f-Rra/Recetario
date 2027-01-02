@@ -22,7 +22,7 @@
 <div class="rep">
     <nav class="rep-lista" aria-label="Reportes">
         <h1>Reportes</h1>
-        @foreach (var r in reportes)
+        @foreach (var r in reportes.Where(r => Model.Disponibles.Contains(r.Tipo)))
         {
             <a asp-action="Index" asp-route-tipo="@r.Tipo" asp-route-mes="@Mes(Model.Mes)"
                class="@(r.Tipo == Model.Tipo ? "activo" : "")" aria-current="@(r.Tipo == Model.Tipo ? "page" : null)">

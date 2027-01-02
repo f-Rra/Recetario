@@ -28,7 +28,7 @@ public class UsuariosController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Crear(CrearUsuarioViewModel modelo)
     {
-        if (modelo.Rol is not (DbSeeder.RolAdmin or DbSeeder.RolBodeguero))
+        if (modelo.Rol is not (DbSeeder.RolAdmin or DbSeeder.RolCocina or DbSeeder.RolBodeguero))
             ModelState.AddModelError(nameof(modelo.Rol), "Elegí un rol válido.");
 
         if (!ModelState.IsValid)
@@ -114,7 +114,7 @@ public class UsuariosController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Administradores, después bodega y al final las cuentas sin rol
+    // Administradores, cocina, bodega y al final las cuentas sin rol
     private async Task<List<UsuarioListaViewModel>> ListarAsync()
     {
         var idActual = _userManager.GetUserId(User);
@@ -139,7 +139,7 @@ public class UsuariosController : Controller
         }
 
         return lista
-            .OrderBy(u => u.Rol == DbSeeder.RolAdmin ? 0 : u.Rol == DbSeeder.RolBodeguero ? 1 : 2)
+            .OrderBy(u => u.Rol switch { DbSeeder.RolAdmin => 0, DbSeeder.RolCocina => 1, DbSeeder.RolBodeguero => 2, _ => 3 })
             .ToList();
     }
 }

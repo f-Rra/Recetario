@@ -17,11 +17,10 @@ public class PermisosDeLosControladoresTests
         "Acceso.Login", "Acceso.Denegado", "Home.Error", "Home.Estado"
     ];
 
-    // Controladores enteros que son solo del Admin
-    private static readonly string[] SoloAdmin =
-    [
-        "Comandas", "Ingredientes", "Ingresos", "Menu", "Recetas", "Reportes", "Responsables", "Servicio", "Stock", "Usuarios"
-    ];
+    // Controladores enteros de cada perfil, y los que usan los dos
+    private static readonly string[] SoloAdmin = ["Ingresos", "Stock", "Usuarios"];
+    private static readonly string[] SoloCocina = ["Comandas", "Menu", "Recetas", "Responsables", "Servicio"];
+    private static readonly string[] AdminYCocina = ["Ingredientes", "Reportes"];
 
     private static IEnumerable<Type> Controladores() =>
         typeof(HomeController).Assembly.GetTypes()
@@ -60,16 +59,24 @@ public class PermisosDeLosControladoresTests
     }
 
     [Fact]
-    public void LosControladoresDeAdministracion_SonSoloParaElAdmin()
+    public void LosControladoresDeAdministracion_SonSoloParaElAdmin() => TodosPiden(SoloAdmin, DbSeeder.RolAdmin);
+
+    [Fact]
+    public void LosControladoresDeCocina_SonSoloParaCocina() => TodosPiden(SoloCocina, DbSeeder.RolCocina);
+
+    [Fact]
+    public void LosControladoresCompartidos_SonParaAdministracionYCocina() => TodosPiden(AdminYCocina, DbSeeder.AdminYCocina);
+
+    private static void TodosPiden(string[] nombres, string esperado)
     {
-        var controladores = Controladores().Where(c => SoloAdmin.Contains(Nombre(c))).ToList();
-        Assert.Equal(SoloAdmin.Length, controladores.Count);
+        var controladores = Controladores().Where(c => nombres.Contains(Nombre(c))).ToList();
+        Assert.Equal(nombres.Length, controladores.Count);
 
         foreach (var c in controladores)
         {
             foreach (var m in Acciones(c))
             {
-                Assert.True(RolesQuePide(c, m) == DbSeeder.RolAdmin, $"{Nombre(c)}.{m.Name} no pide el rol Admin.");
+                Assert.True(RolesQuePide(c, m) == esperado, $"{Nombre(c)}.{m.Name} no pide {esperado}.");
             }
         }
     }
@@ -78,7 +85,7 @@ public class PermisosDeLosControladoresTests
     // ya no alcanza: tiene que pedir roles. Las excepciones son salir de la
     // cuenta y el inicio, que cada uno deriva a su pantalla.
     [Fact]
-    public void ElBodeguero_NoEntraANingunaPantallaDeLaCocina()
+    public void ElBodeguero_NoEntraAOtrasPantallas()
     {
         var abiertasAlBodeguero = (from c in Controladores()
                                    where Nombre(c) is not ("Acceso" or "Home" or "Bodega")

@@ -7,7 +7,7 @@ using RecetarioMVC.ViewModels;
 namespace RecetarioMVC.Controllers;
 
 // Una tarjeta por persona; el alta y la edición van en el dorso de cada una
-[Authorize(Roles = DbSeeder.RolAdmin)]
+[Authorize(Roles = DbSeeder.RolCocina)]
 public class ResponsablesController : Controller
 {
     private readonly IPersonaService _personas;

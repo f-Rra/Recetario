@@ -9,8 +9,8 @@
         : null;
     var esAdmin = User.IsInRole(DbSeeder.RolAdmin);
 
-    // La barra es del administrador: el bodeguero tiene sus propias pantallas
-    (string Texto, string Icono, string Controlador, string Accion, bool Activo)[] secciones = esAdmin
+    // Cada uno con lo suyo: el bodeguero no usa esta barra, tiene sus propias pantallas
+    (string Texto, string Icono, string Controlador, string Accion, bool Activo)[] secciones = User.IsInRole(DbSeeder.RolCocina)
         ?
         [
             ("Inicio", "grilla", "Home", "Index", controllerActual == "Home"),
@@ -19,8 +19,14 @@
             ("Sobrantes", "reloj", "Servicio", "Index", controllerActual == "Servicio"),
             ("Recetas", "libro", "Recetas", "Index", controllerActual == "Recetas"),
             ("Ingredientes", "olla", "Ingredientes", "Index", controllerActual == "Ingredientes"),
-            ("Stock", "caja", "Stock", "Index", controllerActual is "Stock" or "Ingresos"),
             ("Equipo", "credencial", "Responsables", "Index", controllerActual == "Responsables"),
+            ("Reportes", "barras", "Reportes", "Index", controllerActual == "Reportes"),
+        ]
+        : esAdmin
+        ?
+        [
+            ("Stock", "caja", "Stock", "Index", controllerActual is "Stock" or "Ingresos"),
+            ("Ingredientes", "olla", "Ingredientes", "Index", controllerActual == "Ingredientes"),
             ("Reportes", "barras", "Reportes", "Index", controllerActual == "Reportes"),
         ]
         :

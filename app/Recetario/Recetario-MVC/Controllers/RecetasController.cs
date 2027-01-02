@@ -9,7 +9,7 @@ using RecetarioMVC.ViewModels;
 
 namespace RecetarioMVC.Controllers;
 
-[Authorize(Roles = DbSeeder.RolAdmin)]
+[Authorize(Roles = DbSeeder.RolCocina)]
 public class RecetasController : Controller
 {
     private readonly IRecetaService _recetas;

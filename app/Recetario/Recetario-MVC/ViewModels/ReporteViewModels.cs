@@ -14,6 +14,9 @@ public class ReporteViewModel
 {
     public TipoReporte Tipo { get; set; }
 
+    /// <summary>Los reportes que puede ver quien está mirando.</summary>
+    public TipoReporte[] Disponibles { get; set; } = [];
+
     /// <summary>El primer día del mes que se muestra.</summary>
     public DateOnly Mes { get; set; }
 

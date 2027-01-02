@@ -6,7 +6,14 @@ namespace RecetarioMVC.Data;
 
 public static class DbSeeder
 {
+    // Administración: compras, stock e inventario
     public const string RolAdmin = "Admin";
+
+    // El jefe de cocina: menú, comandas, sobrantes, recetas y equipo
+    public const string RolCocina = "Cocina";
+
+    // Lo que usan los dos. Cada uno ve solo lo suyo en todo lo demás
+    public const string AdminYCocina = RolAdmin + "," + RolCocina;
 
     // El bodeguero tiene su propio perfil: entrega la mercadería desde el celular y no ve nada más
     public const string RolBodeguero = "Bodeguero";
@@ -39,12 +46,7 @@ public static class DbSeeder
 
     private static async Task SeedRolesAsync(RoleManager<IdentityRole> roleManager)
     {
-        // El rol Cocina ya no existe: las cuentas que lo tenían quedan sin rol, no pasan a Admin
-        var cocina = await roleManager.FindByNameAsync("Cocina");
-        if (cocina is not null)
-            await roleManager.DeleteAsync(cocina);
-
-        foreach (var rol in new[] { RolAdmin, RolBodeguero })
+        foreach (var rol in new[] { RolAdmin, RolCocina, RolBodeguero })
         {
             if (!await roleManager.RoleExistsAsync(rol))
                 await roleManager.CreateAsync(new IdentityRole(rol));

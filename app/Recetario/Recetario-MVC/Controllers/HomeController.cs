@@ -23,8 +23,12 @@ public class HomeController : Controller
         if (User.IsInRole(DbSeeder.RolBodeguero))
             return RedirectToAction("Index", "Bodega");
 
+        // Administración todavía no tiene un inicio propio: entra al stock
+        if (User.IsInRole(DbSeeder.RolAdmin))
+            return RedirectToAction("Index", "Stock");
+
         // Una cuenta sin rol no tiene ninguna pantalla
-        if (!User.IsInRole(DbSeeder.RolAdmin))
+        if (!User.IsInRole(DbSeeder.RolCocina))
             return Forbid();
 
         return View(await _menuDelDia.ObtenerHoyAsync());
