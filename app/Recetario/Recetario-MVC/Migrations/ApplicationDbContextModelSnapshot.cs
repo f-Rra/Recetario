@@ -917,6 +917,30 @@ namespace RecetarioMVC.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RecetarioMVC.Models.Rubro", b =>
+                {
+                    b.Property<int>("IdRubro")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdRubro"));
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<int>("Orden")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdRubro");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("Rubros", (string)null);
+                });
+
             modelBuilder.Entity("RecetarioMVC.Models.Sobrante", b =>
                 {
                     b.Property<int>("IdSobrante")
@@ -980,6 +1004,33 @@ namespace RecetarioMVC.Migrations
 
                             t.HasCheckConstraint("CK_Sobrantes_Lugar", "Lugar IN (1, 2)");
                         });
+                });
+
+            modelBuilder.Entity("RecetarioMVC.Models.Subrubro", b =>
+                {
+                    b.Property<int>("IdSubrubro")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdSubrubro"));
+
+                    b.Property<int>("IdRubro")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<int>("Orden")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdSubrubro");
+
+                    b.HasIndex("IdRubro", "Nombre")
+                        .IsUnique();
+
+                    b.ToTable("Subrubros", (string)null);
                 });
 
             modelBuilder.Entity("RecetarioMVC.Models.Unidad", b =>
@@ -1424,6 +1475,17 @@ namespace RecetarioMVC.Migrations
                     b.Navigation("Usuario");
                 });
 
+            modelBuilder.Entity("RecetarioMVC.Models.Subrubro", b =>
+                {
+                    b.HasOne("RecetarioMVC.Models.Rubro", "Rubro")
+                        .WithMany("Subrubros")
+                        .HasForeignKey("IdRubro")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Rubro");
+                });
+
             modelBuilder.Entity("RecetarioMVC.Models.Clasificacion", b =>
                 {
                     b.Navigation("Recetas");
@@ -1453,6 +1515,11 @@ namespace RecetarioMVC.Migrations
                     b.Navigation("Ingredientes");
 
                     b.Navigation("Procedimientos");
+                });
+
+            modelBuilder.Entity("RecetarioMVC.Models.Rubro", b =>
+                {
+                    b.Navigation("Subrubros");
                 });
 #pragma warning restore 612, 618
         }
