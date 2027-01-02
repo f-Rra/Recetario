@@ -1,0 +1,278 @@
+@model ProductosPaginaViewModel
+@using RecetarioMVC.Helpers
+@using RecetarioMVC.Models
+@{
+    ViewData["Title"] = "Productos";
+    ViewData["SinTitulo"] = true;
+    var sel = Model.Seleccionado;
+    var buscando = !string.IsNullOrEmpty(Model.Busqueda);
+    var unidades = (List<Unidad>)ViewBag.Unidades;
+}
+
+<div class="pro">
+    <div class="igr-cabecera">
+        <h1>
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M4 10l12-6 12 6-12 6zM4 10v12l12 6V16M28 10v12l-12 6" />
+                <path class="igr-rojo" d="M10 7l12 6v5" />
+            </svg>
+            Productos <small>@Model.Total</small>
+        </h1>
+        <button type="button" class="btn btn-primary rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#modalCrear">
+            <i class="bi bi-plus-lg"></i> Nuevo producto
+        </button>
+    </div>
+
+    <div class="pro-grilla">
+        <nav class="pro-caja pro-rubros" aria-label="Rubros" data-recordar="rubros">
+            <a asp-action="Index" asp-route-rubro="0" aria-current="@(!buscando && Model.Rubro == 0 ? "true" : "false")">
+                Todos <small>@Model.Total</small>
+            </a>
+            @foreach (var rubro in Model.Rubros)
+            {
+                var abierto = !buscando && Model.Rubro == rubro.IdRubro;
+                <a asp-action="Index" asp-route-rubro="@rubro.IdRubro" aria-current="@(abierto && Model.Subrubro is null ? "true" : "false")">
+                    <i class="bi @(abierto ? "bi-caret-down-fill" : "bi-caret-right-fill")" aria-hidden="true"></i>
+                    @rubro.Nombre <small>@rubro.Productos</small>
+                </a>
+                if (abierto)
+                {
+                    foreach (var sub in rubro.Subrubros)
+                    {
+                        <a class="pro-sub" asp-action="Index" asp-route-rubro="@rubro.IdRubro" asp-route-subrubro="@sub.IdSubrubro"
+                           aria-current="@(Model.Subrubro == sub.IdSubrubro ? "true" : "false")">
+                            @sub.Nombre <small>@sub.Productos</small>
+                        </a>
+                    }
+                }
+            }
+            @if (Model.TotalSinRubro > 0)
+            {
+                <a asp-action="Index" asp-route-rubro="@ProductosPaginaViewModel.SinRubro"
+                   aria-current="@(!buscando && Model.Rubro == ProductosPaginaViewModel.SinRubro ? "true" : "false")">
+                    Sin rubro <small>@Model.TotalSinRubro</small>
+                </a>
+            }
+        </nav>
+
+        <aside class="pro-caja pro-lista">
+            <form method="get" class="rcl-busca" role="search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" name="busqueda" value="@Model.Busqueda" placeholder="Buscar producto…" aria-label="Buscar producto" />
+            </form>
+
+            <div class="pro-items" data-recordar="lista">
+                @if (Model.Lista.Count == 0)
+                {
+                    <p class="rcl-vacia">@(buscando ? "Sin resultados." : "Todavía no hay productos acá.")</p>
+                }
+                @foreach (var grupo in Model.Lista.GroupBy(i => i.Subrubro))
+                {
+                    <div class="pro-grupo">@grupo.Key</div>
+                    @foreach (var item in grupo)
+                    {
+                        <a class="pro-item" asp-action="Index" asp-route-id="@item.IdIngrediente" asp-route-rubro="@Model.Rubro"
+                           asp-route-subrubro="@Model.Subrubro" asp-route-busqueda="@Model.Busqueda"
+                           aria-current="@(item.IdIngrediente == sel?.Datos.IdIngrediente ? "true" : "false")">
+                            <span>@item.Nombre</span>
+                            <small class="@(item.Falta ? "igr-falta" : "")">@FormatoCantidad.Formatear(item.Stock, item.Unidad)</small>
+                        </a>
+                    }
+                }
+            </div>
+        </aside>
+
+        <section class="pro-caja pro-ficha" aria-label="Datos del producto">
+            @if (sel is null)
+            {
+                <div class="rcl-sin-vista">
+                    <i class="bi bi-box-seam"></i>
+                    <p>@(buscando ? "Probá con otra búsqueda." : "Cuando cargues un producto lo vas a ver acá.")</p>
+                </div>
+            }
+            else
+            {
+                var datos = sel.Datos;
+                <header class="pro-franja">
+                    <div>
+                        <div class="pro-rotulo">@(sel.Rubro is null ? "Sin rubro" : $"{sel.Rubro} · {sel.Subrubro}")</div>
+                        <h2>@datos.Descripcion</h2>
+                    </div>
+                    <div class="pro-stock">
+                        <span class="pro-rotulo">En stock</span>
+                        <b>@FormatoCantidad.Formatear(datos.StockActual, sel.Unidad)</b>
+                    </div>
+                    <button type="button" class="rcl-redondo" title="Eliminar" aria-label="Eliminar @datos.Descripcion"
+                            data-bs-toggle="modal" data-bs-target="#modalEliminar">
+                        <i class="bi bi-trash3"></i>
+                    </button>
+                </header>
+
+                <div class="pro-cuerpo">
+                    <form id="datos" asp-action="Editar" method="post" class="igr-campos pro-campos">
+                        <input type="hidden" name="Datos.IdIngrediente" value="@datos.IdIngrediente" />
+                        <input type="hidden" name="Datos.Codigo" value="@datos.Codigo" />
+                        <input type="hidden" name="Datos.StockActual" value="@datos.StockActual.ToString("0.####")" />
+
+                        <div class="pro-renglon">
+                            <label class="pro-rotulo" for="nombre">Nombre</label>
+                            <input id="nombre" name="Datos.Descripcion" value="@datos.Descripcion" class="form-control form-control-sm" maxlength="100" required autocomplete="off" />
+                        </div>
+                        <div class="pro-renglon">
+                            <span class="pro-rotulo">Rubro</span>
+                            <partial name="_Rubro" model='(Model.Rubros, sel.IdRubro, datos.IdSubrubro, "Datos.IdSubrubro")' />
+                        </div>
+                        <div class="pro-renglon">
+                            <span class="pro-rotulo">Se guarda en</span>
+                            <div class="igr-opciones">
+                                @foreach (var deposito in Enum.GetValues<Deposito>())
+                                {
+                                    <input type="radio" id="dep@((int)deposito)" name="Datos.Deposito" value="@((int)deposito)" checked="@(datos.Deposito == deposito)" data-deposito />
+                                    <label for="dep@((int)deposito)">@NombreDeposito.De(deposito)</label>
+                                }
+                            </div>
+                        </div>
+                        <div class="pro-renglon">
+                            <span class="pro-rotulo">Proveedor</span>
+                            <div class="igr-opciones">
+                                @foreach (var proveedor in Enum.GetValues<Proveedor>())
+                                {
+                                    <span data-proveedor-de="@((int)NombreProveedor.DepositoDe(proveedor))" hidden="@(NombreProveedor.DepositoDe(proveedor) != datos.Deposito)">
+                                        <input type="radio" id="prov@((int)proveedor)" name="Datos.Proveedor" value="@((int)proveedor)" checked="@(datos.Proveedor == proveedor)" />
+                                        <label for="prov@((int)proveedor)">@NombreProveedor.De(proveedor)</label>
+                                    </span>
+                                }
+                                <span>
+                                    <input type="radio" id="prov0" name="Datos.Proveedor" value="" checked="@(datos.Proveedor is null)" data-sin-proveedor />
+                                    <label for="prov0">Sin proveedor</label>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="pro-renglon">
+                            <span class="pro-rotulo">Se mide en</span>
+                            <div class="igr-opciones pro-cortas">
+                                @foreach (var unidad in unidades)
+                                {
+                                    <input type="radio" id="uni@(unidad.IdUnidad)" name="Datos.IdUnidad" value="@unidad.IdUnidad" checked="@(datos.IdUnidad == unidad.IdUnidad)" />
+                                    <label for="uni@(unidad.IdUnidad)" title="@unidad.Nombre">@unidad.Abreviatura</label>
+                                }
+                            </div>
+                        </div>
+                        <div class="pro-renglon">
+                            <span class="pro-rotulo">Stock mínimo</span>
+                            <div class="igr-contador">
+                                <button type="button" data-paso="-1" aria-label="Restar uno">−</button>
+                                <input name="Datos.StockMinimo" value="@datos.StockMinimo.ToString("0.####")" inputmode="decimal" autocomplete="off" aria-label="Stock mínimo" />
+                                <button type="button" data-paso="1" aria-label="Sumar uno">+</button>
+                            </div>
+                        </div>
+                        <div class="pro-renglon">
+                            <span class="pro-rotulo">Se usa en recetas</span>
+                            <div class="igr-opciones pro-cortas">
+                                <input type="radio" id="usaSi" name="Datos.UsaEnRecetas" value="true" checked="@datos.UsaEnRecetas" />
+                                <label for="usaSi">Sí</label>
+                                <input type="radio" id="usaNo" name="Datos.UsaEnRecetas" value="false" checked="@(!datos.UsaEnRecetas)" />
+                                <label for="usaNo">No</label>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="pro-rotulo">Artículos (@sel.Articulos.Count)</div>
+                    @foreach (var articulo in sel.Articulos)
+                    {
+                        <div class="pro-articulo @(articulo.Activo ? "" : "pro-baja")">
+                            <div class="pro-art-fila">
+                                <b>@(articulo.Marca ?? "Sin marca")</b>
+                                <span>@PresentacionDeArticulo.Texto(articulo.Envase, articulo.SueltasPorEnvase, articulo.Contenido, sel.Unidad)</span>
+                                @if (articulo.Principal)
+                                {
+                                    <span class="pro-tag">Principal</span>
+                                }
+                                @if (!articulo.Activo)
+                                {
+                                    <span class="pro-tag">Ya no se compra</span>
+                                }
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" data-editar>Editar</button>
+                            </div>
+                            <partial name="_Articulo" model="(datos.IdIngrediente, sel.Unidad, articulo)" />
+                        </div>
+                    }
+                    <div class="pro-articulo pro-nuevo">
+                        <button type="button" class="btn btn-outline-primary rounded-pill px-3" data-editar>+ Agregar artículo</button>
+                        <partial name="_Articulo" model="(datos.IdIngrediente, sel.Unidad, new ArticuloFila(0, null, null, null, null, true, false))" />
+                    </div>
+
+                    <footer class="pro-pie">
+                        <span class="igr-usos">
+                            @(sel.Recetas == 0 ? "" : $"Se usa en {sel.Recetas} {(sel.Recetas == 1 ? "receta" : "recetas")}.")
+                        </span>
+                        <button type="submit" form="datos" class="btn btn-primary rounded-pill px-4">Guardar cambios</button>
+                    </footer>
+                </div>
+            }
+        </section>
+    </div>
+</div>
+
+<div class="modal fade" id="modalCrear" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <form asp-action="Crear" method="post" class="modal-content">
+            <input type="hidden" name="Codigo" value="@Model.Nuevo.Codigo" />
+            <div class="modal-header">
+                <h5 class="modal-title">Nuevo producto · @Model.Nuevo.Codigo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <span class="igr-rotulo">Rubro</span>
+                    <partial name="_Rubro" model='(Model.Rubros, (int?)null, (int?)null, "IdSubrubro")' />
+                </div>
+                <partial name="~/Views/Ingredientes/_Form.cshtml" model="(IngredienteFormViewModel)Model.Nuevo" />
+                <div class="igr-campos mt-2">
+                    <fieldset>
+                        <legend class="igr-rotulo">Se usa en recetas</legend>
+                        <div class="igr-opciones">
+                            <input type="radio" id="nuevoSi" name="UsaEnRecetas" value="true" checked />
+                            <label for="nuevoSi">Sí</label>
+                            <input type="radio" id="nuevoNo" name="UsaEnRecetas" value="false" />
+                            <label for="nuevoNo">No</label>
+                        </div>
+                    </fieldset>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (sel is not null)
+{
+    <div class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Eliminar producto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    Se va a eliminar <b>@sel.Datos.Descripcion</b> con sus artículos. Esta acción no se puede deshacer.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <form asp-action="Eliminar" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@sel.Datos.IdIngrediente" />
+                        <button type="submit" class="btn btn-primary">Eliminar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/ingredientes.js" asp-append-version="true"></script>
+    <script src="~/js/productos.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,21 @@
+@model (List<RubroOpcion> Rubros, int? IdRubro, int? IdSubrubro, string Campo)
+@* El rubro solo sirve para achicar la lista de subrubros, que es lo que se guarda *@
+<div class="pro-par" data-rubro>
+    <select class="form-select form-select-sm" aria-label="Rubro">
+        <option value="">Sin rubro</option>
+        @foreach (var rubro in Model.Rubros)
+        {
+            <option value="@rubro.IdRubro" selected="@(rubro.IdRubro == Model.IdRubro)">@rubro.Nombre</option>
+        }
+    </select>
+    <select class="form-select form-select-sm" name="@Model.Campo" aria-label="Subrubro">
+        <option value="">Subrubro…</option>
+        @foreach (var rubro in Model.Rubros)
+        {
+            foreach (var sub in rubro.Subrubros)
+            {
+                <option value="@sub.IdSubrubro" data-de="@rubro.IdRubro" selected="@(sub.IdSubrubro == Model.IdSubrubro)">@sub.Nombre</option>
+            }
+        }
+    </select>
+</div>

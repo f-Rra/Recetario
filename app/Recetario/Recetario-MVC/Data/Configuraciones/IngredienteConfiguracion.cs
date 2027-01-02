@@ -32,6 +32,11 @@ public class IngredienteConfiguracion : IEntityTypeConfiguration<Ingrediente>
         builder.Property(i => i.TamanoEnvase).HasPrecision(10, 4);
         builder.HasIndex(i => i.Codigo).IsUnique();
 
+        builder.HasOne(i => i.Subrubro)
+               .WithMany()
+               .HasForeignKey(i => i.IdSubrubro)
+               .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasOne(i => i.Unidad)
                .WithMany()
                .HasForeignKey(i => i.IdUnidad)

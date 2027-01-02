@@ -26,9 +26,9 @@ public class IngredienteService : IIngredienteService
     /// Todos los que coinciden, sin paginar: lo necesitan el stock —que muestra
     /// los dos depósitos a la vez— y los combos de ingrediente.
     /// </summary>
-    public async Task<List<IngredienteListaItem>> ListarAsync(string? busqueda)
+    public async Task<List<IngredienteListaItem>> ListarAsync(string? busqueda, bool soloDeRecetas = false)
     {
-        return ConEstado(await Consulta(busqueda).ToListAsync());
+        return ConEstado(await Consulta(busqueda, soloDeRecetas).ToListAsync());
     }
 
     public async Task<Paginado<IngredienteListaItem>> ListarPaginadoAsync(string? busqueda, int pagina)
@@ -42,9 +42,12 @@ public class IngredienteService : IIngredienteService
     /// El desempate por id hace el orden total: dos ingredientes con la misma
     /// descripción no pueden saltar de página ni desaparecer entre dos.
     /// </summary>
-    private IQueryable<IngredienteListaItem> Consulta(string? busqueda)
+    private IQueryable<IngredienteListaItem> Consulta(string? busqueda, bool soloDeRecetas = false)
     {
         var query = _context.Ingredientes.AsQueryable();
+
+        if (soloDeRecetas)
+            query = query.Where(i => i.UsaEnRecetas);
 
         if (!string.IsNullOrWhiteSpace(busqueda))
             query = query.Where(i => i.Codigo.Contains(busqueda) || i.Descripcion.Contains(busqueda));
@@ -256,6 +259,8 @@ public class IngredienteService : IIngredienteService
             : $"No se puede cambiar la unidad: el ingrediente {uso} en {ingrediente.Unidad}. " +
               "Si la unidad está mal, creá un ingrediente nuevo con la correcta.";
     }
+
+    public Task<bool> TieneArticulosAsync(int id) => _context.Articulos.AnyAsync(a => a.IdIngrediente == id);
 
     public async Task<string?> EliminarAsync(int id)
     {

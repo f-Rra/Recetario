@@ -46,6 +46,7 @@ builder.Services.Configure<SecurityStampValidatorOptions>(options =>
 
 builder.Services.AddScoped<RecetarioMVC.Services.IMenuDelDiaService, RecetarioMVC.Services.MenuDelDiaService>();
 builder.Services.AddScoped<RecetarioMVC.Services.IIngredienteService, RecetarioMVC.Services.IngredienteService>();
+builder.Services.AddScoped<RecetarioMVC.Services.IProductoService, RecetarioMVC.Services.ProductoService>();
 builder.Services.AddScoped<RecetarioMVC.Services.IRecetaService, RecetarioMVC.Services.RecetaService>();
 builder.Services.AddScoped<RecetarioMVC.Services.IComandaService, RecetarioMVC.Services.ComandaService>();
 builder.Services.AddScoped<RecetarioMVC.Services.IComandaDiaService, RecetarioMVC.Services.ComandaDiaService>();

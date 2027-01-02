@@ -136,7 +136,10 @@ public class RecetaService : IRecetaService
         _context.Clasificaciones.OrderBy(c => c.Nombre).ToListAsync();
 
     public Task<List<Ingrediente>> ListarIngredientesAsync() =>
-        _context.Ingredientes.Include(i => i.Unidad).OrderBy(i => i.Descripcion).ToListAsync();
+        // Lo marcado fuera de recetas no se ofrece, salvo que alguna ya lo lleve
+        _context.Ingredientes.Include(i => i.Unidad)
+            .Where(i => i.UsaEnRecetas || _context.IngredientesReceta.Any(r => r.IdIngrediente == i.IdIngrediente))
+            .OrderBy(i => i.Descripcion).ToListAsync();
 
     public async Task<string> GenerarCodigoAsync()
     {

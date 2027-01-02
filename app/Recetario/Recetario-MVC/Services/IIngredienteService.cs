@@ -6,7 +6,7 @@ namespace RecetarioMVC.Services;
 public interface IIngredienteService
 {
     /// <summary>Todos los que coinciden: el stock y los combos los necesitan completos.</summary>
-    Task<List<IngredienteListaItem>> ListarAsync(string? busqueda);
+    Task<List<IngredienteListaItem>> ListarAsync(string? busqueda, bool soloDeRecetas = false);
 
     /// <summary>De a una página, para el listado de ingredientes.</summary>
     Task<Paginado<IngredienteListaItem>> ListarPaginadoAsync(string? busqueda, int pagina);
@@ -26,6 +26,8 @@ public interface IIngredienteService
     /// uso (recetas, stock, precios o historial), o null si el cambio es válido.
     /// </summary>
     Task<string?> ValidarCambioDeUnidadAsync(int id, int idUnidadNueva);
+
+    Task<bool> TieneArticulosAsync(int id);
 
     /// <returns>null si se eliminó; mensaje de error si está referenciado o no existe.</returns>
     Task<string?> EliminarAsync(int id);

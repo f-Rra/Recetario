@@ -1,0 +1,38 @@
+@model (int IdIngrediente, string Unidad, ArticuloFila Articulo)
+@using RecetarioMVC.Helpers
+@{
+    var a = Model.Articulo;
+    var envases = PresentacionDeArticulo.Envases.ToList();
+    if (a.Envase is not null && !envases.Contains(a.Envase))
+    {
+        envases.Add(a.Envase);
+    }
+}
+<form asp-action="GuardarArticulo" method="post" class="pro-editor" hidden>
+    <input type="hidden" name="IdIngrediente" value="@Model.IdIngrediente" />
+    <input type="hidden" name="IdArticulo" value="@a.IdArticulo" />
+    <label>Marca<input name="Marca" value="@a.Marca" maxlength="60" class="form-control form-control-sm" autocomplete="off" /></label>
+    <label>
+        Se cuenta en
+        <select name="Envase" class="form-select form-select-sm">
+            <option value="">Elegir…</option>
+            @foreach (var envase in envases)
+            {
+                <option selected="@(envase == a.Envase)">@envase</option>
+            }
+        </select>
+    </label>
+    <label>Sueltas que trae<input name="SueltasPorEnvase" value="@a.SueltasPorEnvase" type="number" min="1" class="form-control form-control-sm" placeholder="Ninguna" /></label>
+    <label>Contenido (@Model.Unidad)<input name="Contenido" value="@a.Contenido?.ToString("0.####")" inputmode="decimal" class="form-control form-control-sm" autocomplete="off" /></label>
+    <div class="pro-editor-pie">
+        <label class="pro-check"><input type="checkbox" name="Activo" value="true" checked="@a.Activo" /> Se compra</label>
+        <input type="hidden" name="Activo" value="false" />
+        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 ms-auto" data-cancelar>Cancelar</button>
+        @if (a is { IdArticulo: > 0, Activo: true, Principal: false })
+        {
+            <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-3" name="idArticulo" value="@a.IdArticulo"
+                    formaction="@Url.Action("HacerPrincipal")">Hacer principal</button>
+        }
+        <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3">Guardar artículo</button>
+    </div>
+</form>

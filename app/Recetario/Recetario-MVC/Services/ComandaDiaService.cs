@@ -207,6 +207,7 @@ public class ComandaDiaService : IComandaDiaService
             .Select(p => new OpcionIdNombre(p.IdPersona, p.Nombre + " " + p.Apellido))
             .ToListAsync();
         modelo.Ingredientes = await _context.Ingredientes
+            .Where(i => i.UsaEnRecetas || _context.IngredientesReceta.Any(r => r.IdIngrediente == i.IdIngrediente))
             .OrderBy(i => i.Descripcion)
             .Select(i => new IngredienteOpcion(i.IdIngrediente, i.Descripcion, i.Unidad.Abreviatura))
             .ToListAsync();

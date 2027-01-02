@@ -22,6 +22,16 @@ public class Ingrediente
     /// </summary>
     public Proveedor? Proveedor { get; set; }
 
+    /// <summary>
+    /// Si aparece en cocina: en la pantalla de ingredientes, las recetas y las comandas. Lo de
+    /// limpieza o descartables queda solo en los productos de administración.
+    /// </summary>
+    public bool UsaEnRecetas { get; set; } = true;
+
+    /// <summary>Dónde se lista como producto. Null mientras no se sepa.</summary>
+    public int? IdSubrubro { get; set; }
+
+    public Subrubro? Subrubro { get; set; }
     public Unidad Unidad { get; set; } = null!;
     public List<Articulo> Articulos { get; set; } = [];
 }

@@ -18,9 +18,9 @@ public class PermisosDeLosControladoresTests
     ];
 
     // Controladores enteros de cada perfil, y los que usan los dos
-    private static readonly string[] SoloAdmin = ["Ingresos", "Stock", "Usuarios"];
-    private static readonly string[] SoloCocina = ["Comandas", "Menu", "Recetas", "Responsables", "Servicio"];
-    private static readonly string[] AdminYCocina = ["Ingredientes", "Reportes"];
+    private static readonly string[] SoloAdmin = ["Ingresos", "Productos", "Stock", "Usuarios"];
+    private static readonly string[] SoloCocina = ["Comandas", "Ingredientes", "Menu", "Recetas", "Responsables", "Servicio"];
+    private static readonly string[] AdminYCocina = ["Reportes"];
 
     private static IEnumerable<Type> Controladores() =>
         typeof(HomeController).Assembly.GetTypes()

@@ -409,6 +409,9 @@ namespace RecetarioMVC.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int?>("IdSubrubro")
+                        .HasColumnType("int");
+
                     b.Property<int>("IdUnidad")
                         .HasColumnType("int");
 
@@ -428,10 +431,15 @@ namespace RecetarioMVC.Migrations
                         .HasPrecision(10, 4)
                         .HasColumnType("decimal(10,4)");
 
+                    b.Property<bool>("UsaEnRecetas")
+                        .HasColumnType("bit");
+
                     b.HasKey("IdIngrediente");
 
                     b.HasIndex("Codigo")
                         .IsUnique();
+
+                    b.HasIndex("IdSubrubro");
 
                     b.HasIndex("IdUnidad");
 
@@ -1230,11 +1238,18 @@ namespace RecetarioMVC.Migrations
 
             modelBuilder.Entity("RecetarioMVC.Models.Ingrediente", b =>
                 {
+                    b.HasOne("RecetarioMVC.Models.Subrubro", "Subrubro")
+                        .WithMany()
+                        .HasForeignKey("IdSubrubro")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("RecetarioMVC.Models.Unidad", "Unidad")
                         .WithMany()
                         .HasForeignKey("IdUnidad")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Subrubro");
 
                     b.Navigation("Unidad");
                 });

@@ -21,6 +21,9 @@ public class ImportadorCatalogo
         "supercongelados", "pastas"
     ];
 
+    // Lo que de entrada no aparece en cocina. También se corrige en cada producto
+    private static readonly HashSet<string> RubrosFueraDeRecetas = ["descartables", "limpieza", "golosinas", "bebidas"];
+
     private readonly ApplicationDbContext _context;
     private readonly IIngredienteService _ingredientes;
 
@@ -75,6 +78,7 @@ public class ImportadorCatalogo
                     Descripcion = Recortar(primera.Ingrediente, 100),
                     IdUnidad = unidad.IdUnidad,
                     Unidad = unidad,
+                    UsaEnRecetas = !RubrosFueraDeRecetas.Contains(Clave(primera.Rubro)),
                     Deposito = RubrosDeCamara.Contains(Clave(primera.Rubro)) ? Deposito.Camara : Deposito.Bodega
                 };
                 _context.Ingredientes.Add(ingrediente);
@@ -147,6 +151,9 @@ public class ImportadorCatalogo
 
             articulo.Descripcion = texto;
             articulo.Subrubro = subrubro;
+            // El producto se lista donde está su primer artículo; si ya tiene lugar, no se mueve
+            if (ingrediente.IdSubrubro is null)
+                ingrediente.Subrubro ??= subrubro;
             articulo.Orden = ordenArticulo[subrubro] = ordenArticulo.GetValueOrDefault(subrubro) + 1;
             Completar(articulo, fila, unidades.First(u => u.IdUnidad == ingrediente.IdUnidad), resumen);
         }

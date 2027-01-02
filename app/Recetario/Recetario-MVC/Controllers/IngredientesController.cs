@@ -10,7 +10,7 @@ namespace RecetarioMVC.Controllers;
 
 // Una sola pantalla: la lista y la ficha del elegido, que se edita en el lugar.
 // El alta es un modal, así que todo vuelve siempre al Index.
-[Authorize(Roles = DbSeeder.AdminYCocina)]
+[Authorize(Roles = DbSeeder.RolCocina)]
 public class IngredientesController : Controller
 {
     private readonly IIngredienteService _ingredientes;
@@ -80,7 +80,10 @@ public class IngredientesController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Eliminar(int id, string? busqueda)
     {
-        var error = await _ingredientes.EliminarAsync(id);
+        // Borrarlo se llevaría los artículos que cargó administración
+        var error = await _ingredientes.TieneArticulosAsync(id)
+            ? "No se puede eliminar: tiene artículos cargados. Pedíselo a administración."
+            : await _ingredientes.EliminarAsync(id);
         if (error is null)
             TempData["Exito"] = "Ingrediente eliminado.";
         else
@@ -98,7 +101,7 @@ public class IngredientesController : Controller
     /// </summary>
     private async Task<IngredientesPaginaViewModel> ArmarPaginaAsync(string? busqueda, int? id)
     {
-        var lista = await _ingredientes.ListarAsync(busqueda);
+        var lista = await _ingredientes.ListarAsync(busqueda, soloDeRecetas: true);
 
         // El primero que se ve: bodega antes que cámara, y por proveedor como en la lista
         var elegido = id.HasValue && lista.Any(i => i.IdIngrediente == id.Value)
