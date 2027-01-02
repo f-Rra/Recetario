@@ -246,6 +246,60 @@ namespace RecetarioMVC.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("RecetarioMVC.Models.Articulo", b =>
+                {
+                    b.Property<int>("IdArticulo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdArticulo"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal?>("Contenido")
+                        .HasPrecision(10, 4)
+                        .HasColumnType("decimal(10,4)");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("Envase")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("IdIngrediente")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdSubrubro")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Marca")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<int>("Orden")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SueltasPorEnvase")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdArticulo");
+
+                    b.HasIndex("IdIngrediente");
+
+                    b.HasIndex("IdSubrubro");
+
+                    b.ToTable("Articulos", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Articulos_Contenido", "Contenido IS NULL OR Contenido > 0");
+
+                            t.HasCheckConstraint("CK_Articulos_SueltasPorEnvase", "SueltasPorEnvase IS NULL OR SueltasPorEnvase > 0");
+                        });
+                });
+
             modelBuilder.Entity("RecetarioMVC.Models.Clasificacion", b =>
                 {
                     b.Property<int>("IdClasificacion")
@@ -1128,6 +1182,25 @@ namespace RecetarioMVC.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("RecetarioMVC.Models.Articulo", b =>
+                {
+                    b.HasOne("RecetarioMVC.Models.Ingrediente", "Ingrediente")
+                        .WithMany("Articulos")
+                        .HasForeignKey("IdIngrediente")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RecetarioMVC.Models.Subrubro", "Subrubro")
+                        .WithMany()
+                        .HasForeignKey("IdSubrubro")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Ingrediente");
+
+                    b.Navigation("Subrubro");
+                });
+
             modelBuilder.Entity("RecetarioMVC.Models.Comanda", b =>
                 {
                     b.HasOne("RecetarioMVC.Models.Persona", "Persona")
@@ -1498,6 +1571,11 @@ namespace RecetarioMVC.Migrations
                     b.Navigation("Modificaciones");
 
                     b.Navigation("Pasos");
+                });
+
+            modelBuilder.Entity("RecetarioMVC.Models.Ingrediente", b =>
+                {
+                    b.Navigation("Articulos");
                 });
 
             modelBuilder.Entity("RecetarioMVC.Models.Ingreso", b =>

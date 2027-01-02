@@ -23,4 +23,5 @@ public class Ingrediente
     public Proveedor? Proveedor { get; set; }
 
     public Unidad Unidad { get; set; } = null!;
+    public List<Articulo> Articulos { get; set; } = [];
 }

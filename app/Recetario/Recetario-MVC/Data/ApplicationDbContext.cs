@@ -17,6 +17,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Ingrediente> Ingredientes => Set<Ingrediente>();
     public DbSet<Rubro> Rubros => Set<Rubro>();
     public DbSet<Subrubro> Subrubros => Set<Subrubro>();
+    public DbSet<Articulo> Articulos => Set<Articulo>();
     public DbSet<Receta> Recetas => Set<Receta>();
     public DbSet<IngredienteReceta> IngredientesReceta => Set<IngredienteReceta>();
     public DbSet<Procedimiento> Procedimientos => Set<Procedimiento>();
